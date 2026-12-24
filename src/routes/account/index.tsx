@@ -70,6 +70,11 @@ function AccountOverviewPage() {
   const firstName = profile.full_name.split(" ")[0];
   const licence = verificationSummary(profile);
   const isVerified = profile.verification_status === "verified";
+  const isOnHold = profile.status === "suspended";
+  let licenceText = licence.text;
+  if (isVerified && isOnHold) {
+    licenceText = "Your licence is checked, but you can't book while your account is on hold.";
+  }
 
   let messagesText = "Messages from Flux.";
   if (newMessages > 0) {
@@ -87,13 +92,13 @@ function AccountOverviewPage() {
               <BadgeCheckIcon aria-hidden="true" className="size-5 text-sky-300" />
               Licence check
             </CardTitle>
-            <CardDescription>{licence.text}</CardDescription>
+            <CardDescription>{licenceText}</CardDescription>
           </CardHeader>
           <CardContent>
             <StatusBadge value={profile.verification_status} label={licence.label} />
           </CardContent>
           <CardFooter>
-            {isVerified && (
+            {isVerified && !isOnHold && (
               <Button render={<Link to="/cars" />} nativeButton={false}>
                 Find a car <ArrowRightIcon data-icon="inline-end" />
               </Button>
