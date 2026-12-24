@@ -29,6 +29,7 @@ const ACCOUNT_LINKS: AccountLink[] = [
   { label: "Bookings", to: "/account/bookings" },
   { label: "Details and licence", to: "/account/profile" },
   { label: "Help", to: "/account/help" },
+  { label: "Complaints", to: "/account/complaints" },
   { label: "Messages", to: "/account/inbox" },
   { label: "Fines", to: "/account/fines" },
 ];

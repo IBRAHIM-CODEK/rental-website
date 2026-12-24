@@ -129,7 +129,7 @@ function CarPage() {
           <PriceBox car={car} />
           <Button
             variant="secondary"
-            render={<Link to="/account/help" search={{ car: car.id, tab: "questions" }} />} nativeButton={false}
+            render={<Link to="/account/help" search={{ car: car.id }} />} nativeButton={false}
           >
             <MessageCircleQuestionIcon data-icon="inline-start" />
             Ask a question about this car

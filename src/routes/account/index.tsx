@@ -11,6 +11,7 @@ import {
   CarFrontIcon,
   LifeBuoyIcon,
   MailIcon,
+  MessageSquareWarningIcon,
   ReceiptTextIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -97,10 +98,16 @@ function AccountOverviewPage() {
         {bookingsError === "" && <NextBookingCard bookings={bookings} />}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <QuickLink to="/account/bookings" icon={CalendarDaysIcon} title="Bookings" text="Payments, receipts, invoices." />
         <QuickLink to="/account/inbox" icon={MailIcon} title="Messages" text={messagesText} />
-        <QuickLink to="/account/help" icon={LifeBuoyIcon} title="Help" text="Questions and complaints." />
+        <QuickLink to="/account/help" icon={LifeBuoyIcon} title="Help" text="Ask us a question." />
+        <QuickLink
+          to="/account/complaints"
+          icon={MessageSquareWarningIcon}
+          title="Complaints"
+          text="Tell us what went wrong."
+        />
         <QuickLink to="/account/fines" icon={ReceiptTextIcon} title="Traffic fines" text="Fines from your rentals." />
       </div>
     </>
@@ -168,7 +175,7 @@ function NextBookingCard({ bookings }: { bookings: BookingSummary[] | null }) {
 }
 
 interface QuickLinkProps {
-  to: "/account/bookings" | "/account/inbox" | "/account/help" | "/account/fines";
+  to: "/account/bookings" | "/account/inbox" | "/account/help" | "/account/complaints" | "/account/fines";
   icon: typeof MailIcon;
   title: string;
   text: string;

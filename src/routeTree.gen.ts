@@ -20,6 +20,7 @@ import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AccountIndexRouteImport } from './routes/account/index'
+import { Route as AccountComplaintsRouteImport } from './routes/account/complaints'
 import { Route as AccountFinesRouteImport } from './routes/account/fines'
 import { Route as AccountHelpRouteImport } from './routes/account/help'
 import { Route as AccountInboxRouteImport } from './routes/account/inbox'
@@ -91,6 +92,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AccountRouteRoute,
+} as any)
+const AccountComplaintsRoute = AccountComplaintsRouteImport.update({
+  id: '/complaints',
+  path: '/complaints',
   getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountFinesRoute = AccountFinesRouteImport.update({
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/account/complaints': typeof AccountComplaintsRoute
   '/account/fines': typeof AccountFinesRoute
   '/account/help': typeof AccountHelpRoute
   '/account/inbox': typeof AccountInboxRoute
@@ -221,6 +228,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/account/complaints': typeof AccountComplaintsRoute
   '/account/fines': typeof AccountFinesRoute
   '/account/help': typeof AccountHelpRoute
   '/account/inbox': typeof AccountInboxRoute
@@ -252,6 +260,7 @@ export interface FileRoutesById {
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
+  '/account/complaints': typeof AccountComplaintsRoute
   '/account/fines': typeof AccountFinesRoute
   '/account/help': typeof AccountHelpRoute
   '/account/inbox': typeof AccountInboxRoute
@@ -284,6 +293,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/terms'
     | '/welcome'
+    | '/account/complaints'
     | '/account/fines'
     | '/account/help'
     | '/account/inbox'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/terms'
     | '/welcome'
+    | '/account/complaints'
     | '/account/fines'
     | '/account/help'
     | '/account/inbox'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/terms'
     | '/welcome'
+    | '/account/complaints'
     | '/account/fines'
     | '/account/help'
     | '/account/inbox'
@@ -463,6 +475,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/account/'
       preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof AccountRouteRoute
+    }
+    '/account/complaints': {
+      id: '/account/complaints'
+      path: '/complaints'
+      fullPath: '/account/complaints'
+      preLoaderRoute: typeof AccountComplaintsRouteImport
       parentRoute: typeof AccountRouteRoute
     }
     '/account/fines': {
@@ -588,6 +607,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AccountRouteRouteChildren {
+  AccountComplaintsRoute: typeof AccountComplaintsRoute
   AccountFinesRoute: typeof AccountFinesRoute
   AccountHelpRoute: typeof AccountHelpRoute
   AccountInboxRoute: typeof AccountInboxRoute
@@ -599,6 +619,7 @@ interface AccountRouteRouteChildren {
 }
 
 const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountComplaintsRoute: AccountComplaintsRoute,
   AccountFinesRoute: AccountFinesRoute,
   AccountHelpRoute: AccountHelpRoute,
   AccountInboxRoute: AccountInboxRoute,
