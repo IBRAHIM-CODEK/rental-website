@@ -32,6 +32,7 @@ import { carName } from "@/features/cars/carOptions";
 import { formatDate, formatDateTime, formatLabel, formatMoney } from "@/lib/format";
 import { formatSydney } from "@/lib/sydneyTime";
 import { cancelMyBooking, fetchMyBooking } from "@/services/bookingsService";
+import { ONE_WAY_FEE_NOTE, oneWayFeeStillToCome } from "@/features/bookings/oneWayFee";
 import type { BookingBranch, BookingDetails } from "@/types/site";
 
 export const Route = createFileRoute("/account/bookings/$bookingId")({
@@ -204,6 +205,7 @@ function MoneyCard({ booking }: { booking: BookingDetails }) {
           {money.deposit_taken > 0 && <MoneyRow label="Deposit held" value={money.deposit_taken} />}
           {money.refunded > 0 && <MoneyRow label="Refunded to you" value={money.refunded} />}
         </dl>
+        {oneWayFeeStillToCome(booking) && <p className="mt-3 text-xs text-muted-foreground">{ONE_WAY_FEE_NOTE}</p>}
         {booking.pricing_note !== null && (
           <p className="mt-3 text-xs text-muted-foreground">Pricing: {booking.pricing_note}</p>
         )}

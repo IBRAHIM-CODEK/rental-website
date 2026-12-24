@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "contentSecurityPolicy.ts"]
+  "include": ["vite.config.ts", "contentSecurityPolicy.ts", "preloadFont.ts"]
 }

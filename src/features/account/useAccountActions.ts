@@ -13,10 +13,17 @@ import { getSession, loadProfile } from "@/lib/routeGuards";
 export function useAccountActions() {
   const navigate = useNavigate();
 
+  // Loads the profile again after a change. If that fails the change
+  // itself still worked, so it isn't reported: the next page that needs
+  // the profile loads it again.
   async function refreshProfile() {
-    const session = await getSession();
-    if (session !== null) {
-      await loadProfile(session, true);
+    try {
+      const session = await getSession();
+      if (session !== null) {
+        await loadProfile(session, true);
+      }
+    } catch {
+      // See above.
     }
   }
 

@@ -10,7 +10,7 @@
 // a link, a select trigger...). An empty text shows the child as is.
 // ---------------------------------------------------------------------
 import type { ReactElement } from "react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface HintProps {
   text: string;
@@ -22,12 +22,15 @@ export function Hint({ text, side = "top", children }: HintProps) {
   if (text === "") {
     return children;
   }
+  // The provider makes the hint show straight away (delay 0).
   return (
-    <Tooltip>
-      <TooltipTrigger render={children} />
-      <TooltipContent side={side} className="max-w-xs text-balance">
-        {text}
-      </TooltipContent>
-    </Tooltip>
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger render={children} />
+        <TooltipContent side={side} className="max-w-xs text-balance">
+          {text}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

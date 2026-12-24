@@ -54,3 +54,13 @@ export function formatSydney(iso: string | null): string {
 export function addDays(day: string, days: number): string {
   return dayjs(day).add(days, "day").format("YYYY-MM-DD");
 }
+
+// The rental times forms start with: tomorrow 10 am, back three days
+// later at 10 am (Sydney time).
+export function suggestedTimes(): { pickupAt: string; returnAt: string } {
+  const tomorrow = addDays(sydneyToday(), 1);
+  return {
+    pickupAt: sydneyToIso(tomorrow, "10:00"),
+    returnAt: sydneyToIso(addDays(tomorrow, 3), "10:00"),
+  };
+}

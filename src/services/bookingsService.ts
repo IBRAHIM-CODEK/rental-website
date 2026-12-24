@@ -2,6 +2,9 @@
 // The customer's bookings: book a car, see bookings, cancel, invoices.
 // ---------------------------------------------------------------------
 import { callSite } from "./callSite";
+import { carRequestKey } from "./catalogService";
+import { forgetSharedRequest } from "./sharedRequest";
+import { isUuid } from "@/lib/isUuid";
 import type { BookingDetails, BookingSummary, Invoice } from "@/types/site";
 
 export interface NewBooking {
@@ -19,12 +22,12 @@ export interface NewBooking {
 
 // Books the car. Returns the new booking's id and number. The booking
 // is "pending" until Flux confirms it.
-export function bookCar(booking: NewBooking): Promise<{ id: string; booking_number: string }> {
+export async function bookCar(booking: NewBooking): Promise<{ id: string; booking_number: string }> {
   let notes: string | null = null;
   if (booking.notes.trim() !== "") {
     notes = booking.notes.trim();
   }
-  return callSite("site_book_car", {
+  const result = await callSite<{ id: string; booking_number: string }>("site_book_car", {
     target_car_id: booking.carId,
     pickup_branch: booking.pickupBranchId,
     return_branch: booking.returnBranchId,
@@ -34,6 +37,9 @@ export function bookCar(booking: NewBooking): Promise<{ id: string; booking_numb
     agreement_version: booking.agreementVersion,
     notes: notes,
   });
+  // The car's booked times just changed.
+  forgetSharedRequest(carRequestKey(booking.carId));
+  return result;
 }
 
 export function fetchMyBookings(): Promise<BookingSummary[]> {
@@ -43,16 +49,25 @@ export function fetchMyBookings(): Promise<BookingSummary[]> {
 // One booking with its charges, payments, invoices and fines, or null
 // if it isn't one of the customer's.
 export function fetchMyBooking(bookingId: string): Promise<BookingDetails | null> {
+  if (!isUuid(bookingId)) {
+    return Promise.resolve(null);
+  }
   return callSite<BookingDetails | null>("site_my_booking", { target_booking_id: bookingId });
 }
 
-export function cancelMyBooking(bookingId: string, reason: string): Promise<BookingDetails> {
-  return callSite<BookingDetails>("site_cancel_my_booking", {
+export async function cancelMyBooking(bookingId: string, reason: string): Promise<BookingDetails> {
+  const booking = await callSite<BookingDetails>("site_cancel_my_booking", {
     target_booking_id: bookingId,
     reason: reason,
   });
+  // The car is free again for those times.
+  forgetSharedRequest(carRequestKey(booking.car.id));
+  return booking;
 }
 
 export function fetchMyInvoice(invoiceId: string): Promise<Invoice | null> {
+  if (!isUuid(invoiceId)) {
+    return Promise.resolve(null);
+  }
   return callSite<Invoice | null>("site_my_invoice", { target_invoice_id: invoiceId });
 }

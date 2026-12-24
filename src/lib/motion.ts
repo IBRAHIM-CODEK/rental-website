@@ -39,7 +39,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, useGSAP)
 gsap.defaults({ ease: "power3.out", duration: 0.8 });
 
 // The media query for "this person is fine with motion".
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
+const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
 // Runs `setup` only when motion is allowed. If the setting changes while
 // the page is open, GSAP undoes the animations (everything jumps to its
@@ -53,7 +53,7 @@ export function whenMotionAllowed(setup: () => void | (() => void)) {
 
 // For mouse effects (tilt, magnetic buttons): only with a real mouse,
 // never on touch screens, and only when motion is allowed.
-export const FINE_POINTER_MOTION_OK = `${MOTION_OK} and (hover: hover) and (pointer: fine)`;
+const FINE_POINTER_MOTION_OK = `${MOTION_OK} and (hover: hover) and (pointer: fine)`;
 
 export function whenMouseMotionAllowed(setup: () => void | (() => void)) {
   const media = gsap.matchMedia();
@@ -64,7 +64,7 @@ export function whenMouseMotionAllowed(setup: () => void | (() => void)) {
 // The big scroll set pieces (pinned sections, the 3D ring, sideways
 // scrolling) need room, so they only run on wide screens. Phones and
 // tablets get the plain layout of the same content.
-export const WIDE_MOTION_OK = `${MOTION_OK} and (min-width: 1024px)`;
+const WIDE_MOTION_OK = `${MOTION_OK} and (min-width: 1024px)`;
 
 // For components that pick between "wide set piece", "small screen
 // motion" and "no motion". Use it with gsap.matchMedia().add(MOTION_SETS,

@@ -6,7 +6,7 @@
 // error's "hint", so the website can react, e.g. send someone whose
 // account was closed to the "account closed" page.
 // ---------------------------------------------------------------------
-import type { PostgrestError } from "@supabase/supabase-js";
+import type { PostgrestError } from "@supabase/postgrest-js";
 
 // The codes the site_* functions send (see the database migration
 // 20261226000100_customer_website.sql).
@@ -46,6 +46,12 @@ export class SiteError extends Error {
   }
 }
 
+// Postgres error codes (https://www.postgresql.org/docs/current/errcodes-appendix.html).
+const PLAIN_MESSAGE_CODE = "P0001"; // raise exception '...' in a site_* function
+const CHECK_FAILED_CODE = "23514"; // a check rule on a column failed
+
+const UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment.";
+
 // Turns a Supabase error into a SiteError with a friendly message.
 export function toSiteError(error: PostgrestError): SiteError {
   let code: SiteErrorCode | null = null;
@@ -59,6 +65,16 @@ export function toSiteError(error: PostgrestError): SiteError {
   }
   if (/Failed to fetch|NetworkError/i.test(error.message)) {
     return new SiteError("We couldn't reach Flux. Check your connection and try again.", null);
+  }
+  // Messages a site_* function wrote for customers on purpose come with
+  // code P0001 or one of our hint codes. Anything else (a database rule,
+  // an unexpected fault) is technical and can mention table or column
+  // names, so it isn't shown as is.
+  if (error.code !== PLAIN_MESSAGE_CODE && code === null) {
+    if (error.code === CHECK_FAILED_CODE && /phone/i.test(error.message)) {
+      return new SiteError("Enter a phone number, like 0400 000 000.", null);
+    }
+    return new SiteError(UNEXPECTED_MESSAGE, code);
   }
   return new SiteError(error.message, code);
 }

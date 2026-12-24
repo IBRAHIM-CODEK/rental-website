@@ -31,9 +31,9 @@ import { CarPhoto } from "@/features/cars/CarPhoto";
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS, carName } from "@/features/cars/carOptions";
 import { DateTimeInput } from "@/features/cars/DateTimeInput";
 import { useBranches } from "@/features/cars/useCatalog";
-import { formatMoney } from "@/lib/format";
+import { formatLabel, formatMoney } from "@/lib/format";
 import { gsap, SplitText, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { addDays, formatSydney, isoToSydneyDay, sydneyToIso, sydneyToday } from "@/lib/sydneyTime";
+import { formatSydney, isoToSydneyDay, suggestedTimes, sydneyToday } from "@/lib/sydneyTime";
 import { fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
@@ -180,7 +180,7 @@ function InsuranceCard({ car }: { car: CarDetails }) {
       <CardContent className="grid gap-4 text-sm sm:grid-cols-2">
         <div>
           <p className="text-xs text-muted-foreground">Cover</p>
-          <p>{car.insurance_cover ?? "Comprehensive"}</p>
+          <p>{formatLabel(car.insurance_cover ?? "comprehensive")}</p>
         </div>
         <div>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -228,11 +228,7 @@ function startingTimes(pickupAt: string, returnAt: string) {
   if (pickupAt !== "" && returnAt !== "") {
     return { pickupAt, returnAt };
   }
-  const tomorrow = addDays(sydneyToday(), 1);
-  return {
-    pickupAt: sydneyToIso(tomorrow, "10:00"),
-    returnAt: sydneyToIso(addDays(tomorrow, 3), "10:00"),
-  };
+  return suggestedTimes();
 }
 
 function PriceBox({ car }: { car: CarDetails }) {

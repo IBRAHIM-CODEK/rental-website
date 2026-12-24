@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------
 // The signed-in customer's account: profile, details and licence check.
 // ---------------------------------------------------------------------
-import { supabase } from "@/lib/supabaseClient";
+import { getStorage } from "@/lib/supabaseClient";
 import { SiteError } from "@/lib/siteErrors";
 import { callSite } from "./callSite";
 import type { DocumentType, Profile } from "@/types/site";
@@ -99,11 +99,19 @@ export async function uploadVerificationFile(
   }
 
   const storagePath = `${customerId}/${requestId}/${safeFileName(file.name)}`;
-  const { error: uploadError } = await supabase.storage
+  const storage = await getStorage();
+  const { error: uploadError } = await storage
     .from(DOCUMENTS_BUCKET)
     .upload(storagePath, file, { contentType: file.type, upsert: false });
   if (uploadError) {
-    throw new SiteError(`${file.name} couldn't be uploaded: ${uploadError.message}`, null);
+    // Storage's own messages are technical, so they aren't shown as is.
+    // "row-level security": the storage rules refused it (a file with
+    // that name is already there, or the request has its 5 files).
+    let reason = "Check your connection and try again.";
+    if (/row-level security|already exists|Duplicate/i.test(uploadError.message)) {
+      reason = `A request can have up to ${MAX_FILES} files, each with its own name.`;
+    }
+    throw new SiteError(`${file.name} couldn't be uploaded. ${reason}`, null);
   }
 
   await callSite<string>("site_add_verification_file", {

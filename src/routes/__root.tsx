@@ -41,6 +41,19 @@ function RootLayout() {
     return () => arrival.cancel();
   }, [pathname]);
 
+  // After moving to another page, put keyboard and screen-reader focus
+  // at the start of the new page (like a normal page load does), so
+  // they don't stay on the link in the footer they just used. Not on
+  // the first load, and not when only the search part changes.
+  const firstPathname = useRef(pathname);
+  useEffect(() => {
+    if (pathname === firstPathname.current) {
+      return;
+    }
+    firstPathname.current = "";
+    mainRef.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
   return (
     // overflow-x-clip: full-width sections (the home page photos) are as
     // wide as the window, scrollbar included; this stops a sideways scroll.

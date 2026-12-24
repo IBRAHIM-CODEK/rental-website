@@ -4,7 +4,7 @@
 // Cars → Queries, problems to Complaints, where staff answer and
 // resolve them. Their answers show here.
 // ---------------------------------------------------------------------
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
 import { Formik } from "formik";
@@ -17,12 +17,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SelectField, TextareaField, TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
+import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useAccountActions } from "@/features/account/useAccountActions";
 import { carName } from "@/features/cars/carOptions";
 import { formatDateTime } from "@/lib/format";
 import { formatSydney } from "@/lib/sydneyTime";
+import { useLoad } from "@/lib/useLoad";
 import { fetchMyBookings } from "@/services/bookingsService";
 import { fetchCars } from "@/services/catalogService";
 import { askQuestion, fetchMyComplaints, fetchMyQuestions, raiseComplaint } from "@/services/helpService";
@@ -120,17 +122,10 @@ const questionSchema = Yup.object({
 function QuestionsTab({ carId }: { carId: string }) {
   const { handleError } = useAccountActions();
   const profile = useAppSelector((state) => state.auth.profile);
-  const [questions, setQuestions] = useState<Question[] | null>(null);
+  const { data: questions, error: questionsError, reload: loadQuestions } = useLoad(fetchMyQuestions);
   const [carChoices, setCarChoices] = useState<SelectOption[]>([{ value: "", label: "Not about one car" }]);
 
-  const loadQuestions = useCallback(() => {
-    fetchMyQuestions()
-      .then(setQuestions)
-      .catch(() => setQuestions([]));
-  }, []);
-
   useEffect(() => {
-    loadQuestions();
     fetchCars(EMPTY_CAR_SEARCH)
       .then((cars) => {
         const choices = cars.map((car) => ({ value: car.id, label: `${carName(car)} (${car.branch_name})` }));
@@ -139,7 +134,7 @@ function QuestionsTab({ carId }: { carId: string }) {
       .catch(() => {
         // Without the list, customers can still ask a general question.
       });
-  }, [loadQuestions]);
+  }, []);
 
   async function handleSubmit(values: { carId: string; subject: string; message: string }, reset: () => void) {
     let targetCar: string | null = null;
@@ -187,7 +182,8 @@ function QuestionsTab({ carId }: { carId: string }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Your questions</h2>
-        {questions === null && <Skeleton className="h-32 rounded-2xl" />}
+        {questionsError !== "" && <ErrorPanel message={questionsError} onRetry={loadQuestions} />}
+        {questions === null && questionsError === "" && <Skeleton className="h-32 rounded-2xl" />}
         {questions !== null && questions.length === 0 && (
           <p className="text-sm text-muted-foreground">You haven't asked anything yet.</p>
         )}
@@ -234,17 +230,10 @@ const complaintSchema = Yup.object({
 
 function ComplaintsTab({ bookingId }: { bookingId: string }) {
   const { handleError } = useAccountActions();
-  const [complaints, setComplaints] = useState<Complaint[] | null>(null);
+  const { data: complaints, error: complaintsError, reload: loadComplaints } = useLoad(fetchMyComplaints);
   const [bookingChoices, setBookingChoices] = useState<SelectOption[] | null>(null);
 
-  const loadComplaints = useCallback(() => {
-    fetchMyComplaints()
-      .then(setComplaints)
-      .catch(() => setComplaints([]));
-  }, []);
-
   useEffect(() => {
-    loadComplaints();
     fetchMyBookings()
       .then((bookings) => {
         setBookingChoices(
@@ -255,7 +244,7 @@ function ComplaintsTab({ bookingId }: { bookingId: string }) {
         );
       })
       .catch(() => setBookingChoices([]));
-  }, [loadComplaints]);
+  }, []);
 
   async function handleSubmit(values: { bookingId: string; title: string; description: string }, reset: () => void) {
     try {
@@ -305,7 +294,8 @@ function ComplaintsTab({ bookingId }: { bookingId: string }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Problems you reported</h2>
-        {complaints === null && <Skeleton className="h-32 rounded-2xl" />}
+        {complaintsError !== "" && <ErrorPanel message={complaintsError} onRetry={loadComplaints} />}
+        {complaints === null && complaintsError === "" && <Skeleton className="h-32 rounded-2xl" />}
         {complaints !== null && complaints.length === 0 && (
           <p className="text-sm text-muted-foreground">Nothing reported. We hope it stays that way.</p>
         )}

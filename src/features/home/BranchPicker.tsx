@@ -15,6 +15,7 @@
 import { useRef, useState } from "react";
 import { ArrowUpRightIcon, MapPinIcon } from "lucide-react";
 import { gsap, useGSAP, whenMotionAllowed, whenMouseMotionAllowed } from "@/lib/motion";
+import { carCountText } from "@/features/cars/carOptions";
 import type { Branch } from "@/types/site";
 
 interface BranchPickerProps {
@@ -167,9 +168,3 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
   );
 }
 
-function carCountText(count: number): string {
-  if (count === 1) {
-    return "1 car";
-  }
-  return `${count} cars`;
-}

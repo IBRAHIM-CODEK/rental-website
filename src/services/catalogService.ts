@@ -3,6 +3,8 @@
 // Anyone can call these, signed in or not.
 // ---------------------------------------------------------------------
 import { callSite } from "./callSite";
+import { sharedRequest } from "./sharedRequest";
+import { isUuid } from "@/lib/isUuid";
 import type { Branch, CarDetails, CarSummary, Quote, RentalTerms } from "@/types/site";
 
 // What the car search can filter by. Empty text / null = any.
@@ -31,8 +33,10 @@ function emptyToNull(value: string): string | null {
   return value;
 }
 
+// Callers at the same moment share one request (the home page asks
+// from several places at once).
 export function fetchBranches(): Promise<Branch[]> {
-  return callSite<Branch[]>("site_branches");
+  return sharedRequest("site_branches", 0, () => callSite<Branch[]>("site_branches"));
 }
 
 export function fetchCars(search: CarSearch): Promise<CarSummary[]> {
@@ -49,8 +53,23 @@ export function fetchCars(search: CarSearch): Promise<CarSummary[]> {
 }
 
 // One car, or null if it isn't on the website (any more).
+// The car page and the booking page after it both need the car: the
+// answer is reused for a few seconds so going from one to the other
+// doesn't ask twice. Booking or cancelling forgets it (bookingsService).
+const CAR_KEEP_MS = 15_000;
+
+export function carRequestKey(carId: string): string {
+  return `site_car:${carId}`;
+}
+
+// An id that can't be a car's (a mistyped link) is "no such car".
 export function fetchCar(carId: string): Promise<CarDetails | null> {
-  return callSite<CarDetails | null>("site_car", { target_car_id: carId });
+  if (!isUuid(carId)) {
+    return Promise.resolve(null);
+  }
+  return sharedRequest(carRequestKey(carId), CAR_KEEP_MS, () =>
+    callSite<CarDetails | null>("site_car", { target_car_id: carId }),
+  );
 }
 
 export interface QuoteRequest {

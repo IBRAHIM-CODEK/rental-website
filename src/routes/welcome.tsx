@@ -89,7 +89,8 @@ function WelcomePage() {
       if (session !== null) {
         dispatch(setProfile({ loginId: session.user.id, profile: profile }));
       }
-      await navigate({ to: safeRedirect(search.redirect) });
+      // href: the address can include ?pickup=... .
+      await navigate({ href: safeRedirect(search.redirect) });
     } catch (error) {
       const code = getErrorCode(error);
       if (code === "admin_login") {

@@ -31,8 +31,8 @@ export function buildContentSecurityPolicy(supabaseUrl: string): string {
     // Data comes only from our Supabase project (Google sign-in is a
     // full-page redirect, so it needs no entry here).
     `connect-src 'self' ${supabaseUrl} ${supabaseSocketUrl}`,
-    // The map on the branches page.
-    "frame-src https://www.openstreetmap.org",
+    // The website shows no other sites inside its pages.
+    "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
