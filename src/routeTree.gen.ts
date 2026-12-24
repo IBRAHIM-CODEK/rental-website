@@ -10,8 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteRouteImport } from './routes/account/route'
 import { Route as AccountClosedRouteImport } from './routes/account-closed'
 import { Route as BranchesRouteImport } from './routes/branches'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as NewPasswordRouteImport } from './routes/new-password'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -33,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRouteRoute = AccountRouteRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountClosedRoute = AccountClosedRouteImport.update({
   id: '/account-closed',
   path: '/account-closed',
@@ -41,6 +49,16 @@ const AccountClosedRoute = AccountClosedRouteImport.update({
 const BranchesRoute = BranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewPasswordRoute = NewPasswordRouteImport.update({
+  id: '/new-password',
+  path: '/new-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -64,29 +82,29 @@ const WelcomeRoute = WelcomeRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
-  id: '/account/',
-  path: '/account/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountFinesRoute = AccountFinesRouteImport.update({
-  id: '/account/fines',
-  path: '/account/fines',
-  getParentRoute: () => rootRouteImport,
+  id: '/fines',
+  path: '/fines',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountHelpRoute = AccountHelpRouteImport.update({
-  id: '/account/help',
-  path: '/account/help',
-  getParentRoute: () => rootRouteImport,
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountInboxRoute = AccountInboxRouteImport.update({
-  id: '/account/inbox',
-  path: '/account/inbox',
-  getParentRoute: () => rootRouteImport,
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountProfileRoute = AccountProfileRouteImport.update({
-  id: '/account/profile',
-  path: '/account/profile',
-  getParentRoute: () => rootRouteImport,
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const BookCarIdRoute = BookCarIdRouteImport.update({
   id: '/book/$carId',
@@ -104,27 +122,30 @@ const CarsCarIdRoute = CarsCarIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountBookingsIndexRoute = AccountBookingsIndexRouteImport.update({
-  id: '/account/bookings/',
-  path: '/account/bookings/',
-  getParentRoute: () => rootRouteImport,
+  id: '/bookings/',
+  path: '/bookings/',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 const AccountBookingsBookingIdRoute =
   AccountBookingsBookingIdRouteImport.update({
-    id: '/account/bookings/$bookingId',
-    path: '/account/bookings/$bookingId',
-    getParentRoute: () => rootRouteImport,
+    id: '/bookings/$bookingId',
+    path: '/bookings/$bookingId',
+    getParentRoute: () => AccountRouteRoute,
   } as any)
 const AccountInvoicesInvoiceIdRoute =
   AccountInvoicesInvoiceIdRouteImport.update({
-    id: '/account/invoices/$invoiceId',
-    path: '/account/invoices/$invoiceId',
-    getParentRoute: () => rootRouteImport,
+    id: '/invoices/$invoiceId',
+    path: '/invoices/$invoiceId',
+    getParentRoute: () => AccountRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/account-closed': typeof AccountClosedRoute
   '/branches': typeof BranchesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/new-password': typeof NewPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
@@ -145,6 +166,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account-closed': typeof AccountClosedRoute
   '/branches': typeof BranchesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/new-password': typeof NewPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
@@ -164,8 +187,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/account-closed': typeof AccountClosedRoute
   '/branches': typeof BranchesRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/new-password': typeof NewPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/terms': typeof TermsRoute
@@ -186,8 +212,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/account-closed'
     | '/branches'
+    | '/forgot-password'
+    | '/new-password'
     | '/sign-in'
     | '/sign-up'
     | '/terms'
@@ -208,6 +237,8 @@ export interface FileRouteTypes {
     | '/'
     | '/account-closed'
     | '/branches'
+    | '/forgot-password'
+    | '/new-password'
     | '/sign-in'
     | '/sign-up'
     | '/terms'
@@ -226,8 +257,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/account-closed'
     | '/branches'
+    | '/forgot-password'
+    | '/new-password'
     | '/sign-in'
     | '/sign-up'
     | '/terms'
@@ -247,23 +281,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRouteRoute: typeof AccountRouteRouteWithChildren
   AccountClosedRoute: typeof AccountClosedRoute
   BranchesRoute: typeof BranchesRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  NewPasswordRoute: typeof NewPasswordRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   TermsRoute: typeof TermsRoute
   WelcomeRoute: typeof WelcomeRoute
-  AccountFinesRoute: typeof AccountFinesRoute
-  AccountHelpRoute: typeof AccountHelpRoute
-  AccountInboxRoute: typeof AccountInboxRoute
-  AccountProfileRoute: typeof AccountProfileRoute
   BookCarIdRoute: typeof BookCarIdRoute
   CarsCarIdRoute: typeof CarsCarIdRoute
-  AccountIndexRoute: typeof AccountIndexRoute
   CarsIndexRoute: typeof CarsIndexRoute
-  AccountBookingsBookingIdRoute: typeof AccountBookingsBookingIdRoute
-  AccountInvoicesInvoiceIdRoute: typeof AccountInvoicesInvoiceIdRoute
-  AccountBookingsIndexRoute: typeof AccountBookingsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -273,6 +302,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account-closed': {
@@ -287,6 +323,20 @@ declare module '@tanstack/react-router' {
       path: '/branches'
       fullPath: '/branches'
       preLoaderRoute: typeof BranchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-password': {
+      id: '/new-password'
+      path: '/new-password'
+      fullPath: '/new-password'
+      preLoaderRoute: typeof NewPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -319,38 +369,38 @@ declare module '@tanstack/react-router' {
     }
     '/account/': {
       id: '/account/'
-      path: '/account'
+      path: '/'
       fullPath: '/account/'
       preLoaderRoute: typeof AccountIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/fines': {
       id: '/account/fines'
-      path: '/account/fines'
+      path: '/fines'
       fullPath: '/account/fines'
       preLoaderRoute: typeof AccountFinesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/help': {
       id: '/account/help'
-      path: '/account/help'
+      path: '/help'
       fullPath: '/account/help'
       preLoaderRoute: typeof AccountHelpRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/inbox': {
       id: '/account/inbox'
-      path: '/account/inbox'
+      path: '/inbox'
       fullPath: '/account/inbox'
       preLoaderRoute: typeof AccountInboxRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/profile': {
       id: '/account/profile'
-      path: '/account/profile'
+      path: '/profile'
       fullPath: '/account/profile'
       preLoaderRoute: typeof AccountProfileRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/book/$carId': {
       id: '/book/$carId'
@@ -375,47 +425,68 @@ declare module '@tanstack/react-router' {
     }
     '/account/bookings/': {
       id: '/account/bookings/'
-      path: '/account/bookings'
+      path: '/bookings'
       fullPath: '/account/bookings/'
       preLoaderRoute: typeof AccountBookingsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/bookings/$bookingId': {
       id: '/account/bookings/$bookingId'
-      path: '/account/bookings/$bookingId'
+      path: '/bookings/$bookingId'
       fullPath: '/account/bookings/$bookingId'
       preLoaderRoute: typeof AccountBookingsBookingIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
     '/account/invoices/$invoiceId': {
       id: '/account/invoices/$invoiceId'
-      path: '/account/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
       fullPath: '/account/invoices/$invoiceId'
       preLoaderRoute: typeof AccountInvoicesInvoiceIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AccountClosedRoute: AccountClosedRoute,
-  BranchesRoute: BranchesRoute,
-  SignInRoute: SignInRoute,
-  SignUpRoute: SignUpRoute,
-  TermsRoute: TermsRoute,
-  WelcomeRoute: WelcomeRoute,
+interface AccountRouteRouteChildren {
+  AccountFinesRoute: typeof AccountFinesRoute
+  AccountHelpRoute: typeof AccountHelpRoute
+  AccountInboxRoute: typeof AccountInboxRoute
+  AccountProfileRoute: typeof AccountProfileRoute
+  AccountIndexRoute: typeof AccountIndexRoute
+  AccountBookingsBookingIdRoute: typeof AccountBookingsBookingIdRoute
+  AccountInvoicesInvoiceIdRoute: typeof AccountInvoicesInvoiceIdRoute
+  AccountBookingsIndexRoute: typeof AccountBookingsIndexRoute
+}
+
+const AccountRouteRouteChildren: AccountRouteRouteChildren = {
   AccountFinesRoute: AccountFinesRoute,
   AccountHelpRoute: AccountHelpRoute,
   AccountInboxRoute: AccountInboxRoute,
   AccountProfileRoute: AccountProfileRoute,
-  BookCarIdRoute: BookCarIdRoute,
-  CarsCarIdRoute: CarsCarIdRoute,
   AccountIndexRoute: AccountIndexRoute,
-  CarsIndexRoute: CarsIndexRoute,
   AccountBookingsBookingIdRoute: AccountBookingsBookingIdRoute,
   AccountInvoicesInvoiceIdRoute: AccountInvoicesInvoiceIdRoute,
   AccountBookingsIndexRoute: AccountBookingsIndexRoute,
+}
+
+const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
+  AccountRouteRouteChildren,
+)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AccountRouteRoute: AccountRouteRouteWithChildren,
+  AccountClosedRoute: AccountClosedRoute,
+  BranchesRoute: BranchesRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  NewPasswordRoute: NewPasswordRoute,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
+  TermsRoute: TermsRoute,
+  WelcomeRoute: WelcomeRoute,
+  BookCarIdRoute: BookCarIdRoute,
+  CarsCarIdRoute: CarsCarIdRoute,
+  CarsIndexRoute: CarsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
