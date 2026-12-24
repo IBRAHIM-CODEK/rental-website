@@ -4,11 +4,13 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./slices/authSlice";
 import carSearchReducer from "./slices/carSearchSlice";
+import catalogReducer from "./slices/catalogSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     carSearch: carSearchReducer,
+    catalog: catalogReducer,
   },
 });
 

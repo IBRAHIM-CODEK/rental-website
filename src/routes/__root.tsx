@@ -32,7 +32,7 @@ function PageNotFound() {
     <div className="flex flex-col items-center gap-4 py-24 text-center">
       <h1 className="text-2xl font-semibold">We can't find that page</h1>
       <p className="text-muted-foreground">The link may be old, or the page has moved.</p>
-      <Button render={<Link to="/" />}>Go to the home page</Button>
+      <Button render={<Link to="/" />} nativeButton={false}>Go to the home page</Button>
     </div>
   );
 }
