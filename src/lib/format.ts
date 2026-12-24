@@ -66,6 +66,16 @@ export function formatMoney(amount: number): string {
   return amount.toLocaleString("en-AU", { style: "currency", currency: "AUD" });
 }
 
+// A price for showing off, like a daily rate on a card: whole dollars
+// without ".00" ("$59"), cents only when there are some ("$87.29").
+// Use formatMoney for quotes, payments and invoices.
+export function formatPrice(amount: number): string {
+  if (Number.isInteger(amount)) {
+    return amount.toLocaleString("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
+  }
+  return formatMoney(amount);
+}
+
 // How many days from today until a calendar day like "2027-03-01".
 // 0 = today, negative = already passed.
 export function daysUntil(day: string): number {

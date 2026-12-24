@@ -13,6 +13,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "^5.3.1",
+    "@gsap/react": "^2.1.2",
     "@reduxjs/toolkit": "^2.16.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
@@ -21,6 +22,7 @@
     "cn": "^0.5.2",
     "dayjs": "^1.11.23",
     "formik": "^2.4.9",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.94.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",

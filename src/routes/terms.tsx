@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { createFileRoute } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
@@ -19,12 +20,14 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   const { terms, status, reload } = useRentalTerms();
+  // The agreement and the fee cards rise in once they have loaded.
+  const scope = usePageEntrance<HTMLDivElement>("[data-slot=card]", terms !== null);
 
   return (
-    <>
+    <div ref={scope} className="flex flex-col gap-8">
       <PageTitle title="Rental terms" description="What you agree to when you book a Flux car." />
       <TermsContent terms={terms} status={status} onRetry={reload} />
-    </>
+    </div>
   );
 }
 

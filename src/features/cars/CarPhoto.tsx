@@ -26,12 +26,14 @@ export function CarPhoto({ imageUrl, alt, className, priority = "lazy" }: CarPho
   if (imageUrl === null || imageUrl === "" || failed) {
     return (
       <div
+        // No photo yet: a soft teal glow (the admin panel's chart colour)
+        // behind a car outline, so the card still looks finished.
         className={cn(
-          "flex items-center justify-center bg-gradient-to-br from-muted to-card text-muted-foreground",
+          "flex items-center justify-center bg-muted/60 bg-[radial-gradient(ellipse_at_50%_45%,color-mix(in_oklch,var(--chart-3)_28%,transparent),transparent_65%)] text-sky-200/70",
           className,
         )}
       >
-        <CarFrontIcon aria-hidden="true" className="size-12 opacity-60" />
+        <CarFrontIcon aria-hidden="true" strokeWidth={1.25} className="size-16" />
       </div>
     );
   }

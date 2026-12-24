@@ -16,6 +16,7 @@ import { FilterSelect } from "@/components/shared/FilterSelect";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { CarCard, photoPriorityForCard } from "@/features/cars/CarCard";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 import { CarSearchBar } from "@/features/cars/CarSearchBar";
 import {
   CATEGORY_CHOICES,
@@ -72,13 +73,17 @@ function CarsPage() {
     description = `Free from ${formatSydney(filters.pickupAt)} to ${formatSydney(filters.returnAt)} (Sydney time).`;
   }
 
+  // The title, search and filters rise in when the page opens. The
+  // results are left alone: they change with every filter.
+  const scope = usePageEntrance<HTMLDivElement>(":scope > :nth-child(-n+3)");
+
   let countText = `${cars.length} cars`;
   if (cars.length === 1) {
     countText = "1 car";
   }
 
   return (
-    <>
+    <div ref={scope} className="flex flex-col gap-8">
       <PageTitle title="Find a car" description={description} />
       <CarSearchBar onSearch={change} buttonLabel="Update" />
 
@@ -131,7 +136,7 @@ function CarsPage() {
           ))}
         </div>
       </CarResults>
-    </>
+    </div>
   );
 }
 

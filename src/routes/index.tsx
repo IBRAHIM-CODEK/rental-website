@@ -1,172 +1,167 @@
 // ---------------------------------------------------------------------
-// Home page: what Flux is, a search for where and when, some cars to
-// start with, how booking works and the branches.
+// Home page. From top to bottom:
+//   1. the hero: night photo, headline and the car search
+//   2. four facts about renting with Flux
+//   3. car types (photo cards with real counts and prices)
+//   4. a few cars to start with
+//   5. live numbers (cars, branches, cities, lowest rate)
+//   6. the four steps from search to keys
+//   7. a closing call to action
+//   8. the branches
+// Everything shown comes from the database; nothing is made up.
+// The animations are in each section's file (features/home/*), and
+// only run when the visitor's device allows motion.
 // ---------------------------------------------------------------------
-import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { pageTitle } from "@/lib/pageTitle";
-import { ArrowRightIcon, BadgeCheckIcon, CalendarCheckIcon, KeyRoundIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { pageTitle } from "@/lib/pageTitle";
 import { LoadingCards } from "@/components/shared/LoadingCards";
-import { CarCard } from "@/features/cars/CarCard";
-import { CarSearchBar } from "@/features/cars/CarSearchBar";
+import { CarCard, photoPriorityForCard } from "@/features/cars/CarCard";
 import { useBranches } from "@/features/cars/useCatalog";
-import { EMPTY_CAR_SEARCH, changeCarSearch } from "@/store/slices/carSearchSlice";
+import { BranchPicker } from "@/features/home/BranchPicker";
+import { CarTypes } from "@/features/home/CarTypes";
+import { ClosingBanner } from "@/features/home/ClosingBanner";
+import { FleetNumbers } from "@/features/home/FleetNumbers";
+import { HomeHero } from "@/features/home/HomeHero";
+import { HowItWorks } from "@/features/home/HowItWorks";
+import { PromiseStrip } from "@/features/home/PromiseStrip";
+import { useStaggerIn } from "@/features/home/useStaggerIn";
+import { countCities, useHomeCatalog, type CarTypeSummary } from "@/features/home/useHomeCatalog";
+import { changeCarSearch } from "@/store/slices/carSearchSlice";
 import { useAppDispatch } from "@/store/hooks";
-import { fetchCars } from "@/services/catalogService";
 import type { CarSearch } from "@/services/catalogService";
-import type { CarSummary } from "@/types/site";
+import type { CarCategory, CarSummary } from "@/types/site";
 
 export const Route = createFileRoute("/")({
   head: () => pageTitle("Rent a car"),
   component: HomePage,
 });
 
-// How many cars the home page shows.
-const FEATURED_CAR_COUNT = 6;
-
-const STEPS = [
-  {
-    icon: BadgeCheckIcon,
-    title: "Get your licence checked",
-    text: "Sign up and send a photo of your driving licence. We check it once, usually within a day.",
-  },
-  {
-    icon: CalendarCheckIcon,
-    title: "Book online",
-    text: "Pick a car and your times, see the full price straight away and sign the agreement online.",
-  },
-  {
-    icon: KeyRoundIcon,
-    title: "Pick it up",
-    text: "We confirm your booking. Pay at the branch when you collect the keys.",
-  },
-];
-
 function HomePage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { branches } = useBranches();
-  const [cars, setCars] = useState<CarSummary[] | null>(null);
+  const catalog = useHomeCatalog();
 
-  // A few cars to start with (the cheapest, from any branch).
-  useEffect(() => {
-    let cancelled = false;
-    fetchCars(EMPTY_CAR_SEARCH)
-      .then((found) => {
-        if (!cancelled) {
-          setCars(found.slice(0, FEATURED_CAR_COUNT));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCars([]);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  function handleSearch(changes: Partial<CarSearch>) {
+  // Every way into the car list from here (the search, a car type, a
+  // branch) sets the search first, then opens the list.
+  function openCarList(changes: Partial<CarSearch>) {
     dispatch(changeCarSearch(changes));
     void navigate({ to: "/cars" });
   }
 
+  // null while the cars are still loading (the cards show placeholders).
+  let carTypes: CarTypeSummary[] | null = null;
+  if (catalog.featuredCars !== null) {
+    carTypes = catalog.carTypes;
+  }
+
   return (
     <>
-      {/* The big welcome at the top */}
-      <section className="relative -mt-2 overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/35 via-card to-background px-5 py-12 sm:px-10 sm:py-16">
-        <div className="flex max-w-2xl flex-col gap-4">
-          <p className="text-sm font-medium text-sky-300">Car rental across Australia</p>
-          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            The right car, booked in minutes.
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            See every car, its real price and when it's free. Book online and pick it up at your
-            nearest Flux branch.
-          </p>
-        </div>
-        <div className="mt-8">
-          <CarSearchBar onSearch={handleSearch} />
-        </div>
-      </section>
+      <HomeHero onSearch={openCarList} />
 
-      {/* A few cars */}
-      <section className="flex flex-col gap-5">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">Cars from great prices</h2>
-            <p className="text-muted-foreground">Prices per day, GST included.</p>
-          </div>
-          <Button variant="ghost" render={<Link to="/cars" />} nativeButton={false}>
-            All cars <ArrowRightIcon data-icon="inline-end" />
-          </Button>
-        </div>
-        <FeaturedCars cars={cars} />
-      </section>
+      <div className="flex flex-col gap-24 pt-4 sm:gap-32">
+        <PromiseStrip />
 
-      {/* How it works */}
-      <section className="grid gap-4 md:grid-cols-3">
-        {STEPS.map((step, index) => (
-          <div key={step.title} className="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                <step.icon aria-hidden="true" className="size-5" />
-              </span>
-              <span className="text-sm text-muted-foreground">Step {index + 1}</span>
-            </div>
-            <h3 className="font-semibold">{step.title}</h3>
-            <p className="text-sm text-muted-foreground">{step.text}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* Branches */}
-      {branches.length > 0 && (
-        <section className="flex flex-col gap-5">
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-tight">Our branches</h2>
-            <Button variant="ghost" render={<Link to="/branches" />} nativeButton={false}>
-              Opening hours <ArrowRightIcon data-icon="inline-end" />
-            </Button>
-          </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {branches.map((branch) => (
-              <li key={branch.id}>
-                <button
-                  type="button"
-                  onClick={() => handleSearch({ branchId: branch.id })}
-                  className="flex w-full items-start gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
-                >
-                  <MapPinIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-sky-300" />
-                  <span className="flex flex-col">
-                    <span className="font-medium">{branch.name}</span>
-                    <span className="text-sm text-muted-foreground">
-                      {branch.city} · {branch.car_count} cars
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="types-title" className="flex flex-col gap-8">
+          <SectionHeading
+            id="types-title"
+            title="Choose a car type"
+            text="From small city cars to people-movers. Prices are per day and include GST."
+          />
+          <CarTypes carTypes={carTypes} onChoose={(category: CarCategory) => openCarList({ category })} />
         </section>
-      )}
+
+        <section aria-labelledby="cars-title" className="flex flex-col gap-8">
+          <SectionHeading
+            id="cars-title"
+            title="Good value right now"
+            text="The lowest daily rates on the website today."
+            action={
+              <Button variant="outline" render={<Link to="/cars" />} nativeButton={false}>
+                All cars <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            }
+          />
+          <FeaturedCars cars={catalog.featuredCars} failed={catalog.failed} />
+        </section>
+
+        <FleetNumbers
+          totalCars={catalog.totalCars}
+          branchCount={branches.length}
+          cityCount={countCities(branches)}
+          lowestDailyRate={catalog.lowestDailyRate}
+        />
+
+        <HowItWorks />
+
+        <ClosingBanner />
+
+        {branches.length > 0 && (
+          <section aria-labelledby="branches-title" className="flex flex-col gap-8">
+            <SectionHeading
+              id="branches-title"
+              title="Pick up near you"
+              text="Choose a branch to see the cars waiting there."
+              action={
+                <Button variant="outline" render={<Link to="/branches" />} nativeButton={false}>
+                  Opening hours <ArrowRightIcon data-icon="inline-end" />
+                </Button>
+              }
+            />
+            <BranchPicker branches={branches} onChoose={(branchId) => openCarList({ branchId })} />
+          </section>
+        )}
+      </div>
     </>
   );
 }
 
-function FeaturedCars({ cars }: { cars: CarSummary[] | null }) {
+interface SectionHeadingProps {
+  id: string;
+  title: string;
+  text: string;
+  action?: React.ReactNode;
+}
+
+function SectionHeading({ id, title, text, action }: SectionHeadingProps) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex max-w-2xl flex-col gap-3">
+        <h2 id={id} className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {title}
+        </h2>
+        <p className="text-muted-foreground">{text}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+interface FeaturedCarsProps {
+  cars: CarSummary[] | null;
+  failed: boolean;
+}
+
+function FeaturedCars({ cars, failed }: FeaturedCarsProps) {
+  const scope = useStaggerIn<HTMLDivElement>("[data-car]", cars !== null && cars.length > 0);
+
   if (cars === null) {
-    return <LoadingCards count={3} />;
+    return <LoadingCards count={4} className="h-80" />;
+  }
+  if (failed) {
+    return <p className="text-muted-foreground">The cars couldn't load. Refresh the page to try again.</p>;
   }
   if (cars.length === 0) {
     return <p className="text-muted-foreground">No cars are on the website right now. Check back soon.</p>;
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {cars.map((car) => (
-        <CarCard key={car.id} car={car} />
+    <div ref={scope} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {cars.map((car, index) => (
+        <div key={car.id} data-car className="flex">
+          <CarCard car={car} photoPriority={photoPriorityForCard(index)} />
+        </div>
       ))}
     </div>
   );

@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,15 +25,17 @@ export const Route = createFileRoute("/branches")({
 
 function BranchesPage() {
   const { branches, status, retry } = useBranches();
+  // The branch cards rise in once they have loaded.
+  const scope = usePageEntrance<HTMLDivElement>("[data-slot=card]", branches.length > 0);
 
   return (
-    <>
+    <div ref={scope} className="flex flex-col gap-8">
       <PageTitle
         title="Branches"
         description="Pick up your car at any of these. Opening hours are Sydney time."
       />
       <BranchList branches={branches} status={status} onRetry={retry} />
-    </>
+    </div>
   );
 }
 

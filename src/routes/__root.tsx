@@ -20,7 +20,9 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <div className="flex min-h-screen flex-col">
+    // overflow-x-clip: full-width sections (the home page photos) are as
+    // wide as the window, scrollbar included; this stops a sideways scroll.
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       {/* Puts the current page's title in the browser tab. */}
       <HeadContent />
       {/* Keyboard users can jump past the header straight to the page.
