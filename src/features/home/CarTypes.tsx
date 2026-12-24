@@ -3,23 +3,25 @@
 // website, with how many there are and the lowest daily rate.
 // Choosing a card opens the car list filtered to that type.
 //
-// Two layouts, the same cards:
-//   * Wide screens with motion allowed: a 3D ring. The section stays on
-//     screen (pinned) while scrolling turns the ring one card at a time,
-//     and the name of the card in front is set very large on the left.
-//     Cards turned away fade back. Tabbing to a card scrolls the ring
-//     round to it, so keyboard users get the same tour.
-//   * Everyone else (phones, tablets, reduced motion): a plain grid.
-//     With motion allowed the cards are uncovered from the bottom up.
+// With motion allowed, the cards stand on a 3D ring:
+//   * Drag it sideways (mouse or finger) to turn it; let go and it
+//     glides on and settles on a card. The arrow buttons and tabbing to
+//     a card turn it too, and the type in front is set very large.
+//   * Wide screens: the section also stays on screen (pinned) while
+//     scrolling turns the ring one card at a time.
+//   * Phones: no pinning (scrolling stays normal); the ring turns round
+//     and round as you swipe.
+// With motion turned off, the same cards are a plain grid.
 // The ring's own CSS is in home.css (the [data-ring="on"] rules).
 // ---------------------------------------------------------------------
 import { useRef, type CSSProperties } from "react";
-import { ArrowUpRightIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { CATEGORY_LABELS } from "@/features/cars/carOptions";
 import { formatPrice } from "@/lib/format";
-import { gsap, MOTION_SETS, remeasureScroll, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Draggable, gsap, MOTION_SETS, remeasureScroll, ScrollTrigger, useGSAP } from "@/lib/motion";
 import type { CarCategory } from "@/types/site";
 import type { CarTypeSummary } from "./useHomeCatalog";
 import "./home.css";
@@ -30,9 +32,10 @@ interface CarTypesProps {
   onChoose: (category: CarCategory) => void;
 }
 
-// Ring size. The radius is worked out so the cards just touch, plus a gap.
-const RING_CARD_WIDTH = 300;
-const RING_GAP = 90;
+// Ring sizes. The radius is worked out so the cards just touch, plus
+// the gap.
+const RING_WIDE = { cardWidth: 300, gap: 90, perspective: 1500 };
+const RING_NARROW = { cardWidth: 200, gap: 36, perspective: 900 };
 // A ring needs enough cards to go round; with fewer, keep the grid.
 const RING_MIN_CARDS = 4;
 
@@ -49,13 +52,15 @@ export function CarTypes({ carTypes, onChoose }: CarTypesProps) {
       media.add(MOTION_SETS, (context) => {
         const { wide } = context.conditions as { wide: boolean; narrow: boolean };
         const section = scope.current;
-        if (section === null) {
+        const stage = section?.querySelector<HTMLElement>("[data-ring-stage]");
+        const track = section?.querySelector<HTMLElement>("[data-ring-track]");
+        if (!section || !stage || !track) {
           return;
         }
 
-        if (!wide || count < RING_MIN_CARDS) {
-          // Small screens: uncover the grid cards from the bottom up.
-          const trigger = { trigger: "[data-ring-track]", start: "top 80%", once: true };
+        if (count < RING_MIN_CARDS) {
+          // Too few cards for a ring: uncover the grid cards instead.
+          const trigger = { trigger: track, start: "top 80%", once: true };
           gsap.from("[data-type-card]", {
             clipPath: "inset(100% 0% 0% 0% round 1.5rem)",
             duration: 1.1,
@@ -64,63 +69,60 @@ export function CarTypes({ carTypes, onChoose }: CarTypesProps) {
             clearProps: "clipPath",
             scrollTrigger: trigger,
           });
-          gsap.from("[data-type-photo]", { scale: 1.3, duration: 1.5, stagger: 0.08, ease: "expo.out", scrollTrigger: trigger });
           return;
         }
 
-        // --- The ring ---
+        // --- Set the ring up ---
+        const size = wide ? RING_WIDE : RING_NARROW;
         const step = 360 / count;
-        const radius = RING_CARD_WIDTH / 2 / Math.tan(Math.PI / count) + RING_GAP;
+        const radius = size.cardWidth / 2 / Math.tan(Math.PI / count) + size.gap;
         section.dataset.ring = "on";
-        section.style.setProperty("--ring-card-width", `${RING_CARD_WIDTH}px`);
+        section.style.setProperty("--ring-card-width", `${size.cardWidth}px`);
         section.style.setProperty("--ring-step", `${step}deg`);
         section.style.setProperty("--ring-radius", `${radius}px`);
+        section.style.setProperty("--ring-perspective", `${size.perspective}px`);
 
         const items = gsap.utils.toArray<HTMLElement>("[data-ring-track] > li");
         const labels = gsap.utils.toArray<HTMLElement>("[data-ring-label]");
+        // Scrolling (wide screens) turns the ring from the first card to
+        // the last; dragging on a phone can go round and round.
         const fullTurn = -step * (count - 1);
 
-        // Fade cards by how far they face away from the front, and mark
-        // the one in front so its big name shows.
+        // Which card faces the front for a given turn (wraps round).
+        function frontIndex(rotation: number) {
+          return gsap.utils.wrap(0, count, Math.round(-rotation / step));
+        }
+
+        // Draw the ring at a turn: rotate it, fade cards by how far they
+        // face away, and show the big name of the one in front.
         let shown = -1;
         function paint(rotation: number) {
+          gsap.set(track!, { rotationY: rotation });
           items.forEach((item, index) => {
-            let angle = (index * step + rotation) % 360;
-            if (angle > 180) angle -= 360;
-            if (angle < -180) angle += 360;
+            const angle = gsap.utils.wrap(-180, 180, index * step + rotation);
             const away = Math.min(Math.abs(angle) / 150, 1);
             gsap.set(item, { opacity: 1 - away * 0.85 });
           });
-          const front = Math.round(-rotation / step);
+          const front = frontIndex(rotation);
           if (front !== shown) {
             shown = front;
-            labels.forEach((label, index) => {
-              label.toggleAttribute("data-active", index === front);
-            });
+            labels.forEach((label, index) => label.toggleAttribute("data-active", index === front));
           }
         }
 
-        gsap.set("[data-ring-track]", { rotationX: -7, rotationY: 0 });
+        // The turn the ring is showing now. glideTo eases it to a new turn.
+        const ring = { rotation: 0 };
+        function glideTo(rotation: number, duration = 0.7) {
+          gsap.to(ring, {
+            rotation,
+            duration,
+            ease: "power3.out",
+            overwrite: true,
+            onUpdate: () => paint(ring.rotation),
+          });
+        }
+        gsap.set(track, { rotationX: -7 });
         paint(0);
-
-        const turn = gsap.to("[data-ring-track]", {
-          rotationY: fullTurn,
-          ease: "none",
-          onUpdate() {
-            paint(Number(gsap.getProperty("[data-ring-track]", "rotationY")));
-          },
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: `+=${(count - 1) * 55}%`,
-            pin: true,
-            scrub: 1,
-            // Settle on the nearest card. inertia: false stops a jump (like
-            // the keyboard one below) from being read as a fast fling
-            // that carries on to the last card.
-            snap: { snapTo: 1 / (count - 1), inertia: false, duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
-          },
-        });
 
         // The ring arrives: cards fly in from deep in the screen.
         gsap.from("[data-type-card]", {
@@ -132,25 +134,116 @@ export function CarTypes({ carTypes, onChoose }: CarTypesProps) {
           scrollTrigger: { trigger: section, start: "top 70%", once: true },
         });
 
-        // Keyboard: tabbing to a card scrolls to where it is in front.
-        function bringToFront(event: FocusEvent) {
-          const item = (event.target as HTMLElement).closest("li");
-          const index = items.indexOf(item as HTMLElement);
-          const trigger = turn.scrollTrigger;
-          if (index < 0 || trigger === undefined) {
+        // Wide screens: the section stays on screen while scrolling turns
+        // the ring. Settle on the nearest card; inertia: false stops a jump
+        // (keyboard, buttons, dragging) being read as a fast fling.
+        let scroller: ScrollTrigger | null = null;
+        if (wide) {
+          scroller = ScrollTrigger.create({
+            trigger: section,
+            start: "top top",
+            end: `+=${(count - 1) * 55}%`,
+            pin: true,
+            snap: { snapTo: 1 / (count - 1), inertia: false, duration: { min: 0.2, max: 0.6 }, ease: "power2.inOut" },
+            onUpdate: (self) => glideTo(self.progress * fullTurn, 0.5),
+          });
+        }
+
+        // Turn to a card. Wide screens move the page to where that card is
+        // in front (so scrolling and dragging never disagree); phones turn
+        // the ring the short way round.
+        function showCard(index: number) {
+          if (scroller !== null) {
+            const target = gsap.utils.clamp(0, count - 1, index);
+            const top = scroller.start + (target / (count - 1)) * (scroller.end - scroller.start);
+            window.scrollTo({ top, behavior: "instant" });
             return;
           }
-          const top = trigger.start + (index / (count - 1)) * (trigger.end - trigger.start);
+          const current = Math.round(-ring.rotation / step);
+          const difference = gsap.utils.wrap(-count / 2, count / 2, index - current);
+          glideTo(-(current + difference) * step);
+        }
+
+        // --- Dragging, with a mouse or a finger ---
+        // A hidden "proxy" element is what actually gets dragged; we read
+        // how far it moved and turn the ring by that much. Only sideways
+        // drags count, so a finger can still scroll the page up and down.
+        const proxy = document.createElement("div");
+        const DEGREES_PER_PIXEL = wide ? 0.28 : 0.4;
+        let startRotation = 0;
+        let startScroll = 0;
+        const [dragger] = Draggable.create(proxy, {
+          trigger: stage,
+          type: "x",
+          inertia: true,
+          cursor: "grab",
+          activeCursor: "grabbing",
+          // Let go: keep gliding, then land exactly on a card, at most two
+          // cards on from where it was let go (a hard fling doesn't spin
+          // the ring round and round).
+          throwResistance: 2500,
+          maxDuration: 1.1,
+          snap: {
+            x(endX: number) {
+              const toRotation = (x: number) => startRotation + (x - dragger.startX) * DEGREES_PER_PIXEL;
+              const released = toRotation(dragger.x);
+              const wanted = gsap.utils.clamp(released - 2 * step, released + 2 * step, toRotation(endX));
+              const landing = Math.round(wanted / step) * step;
+              return dragger.startX + (landing - startRotation) / DEGREES_PER_PIXEL;
+            },
+          },
+          onPress() {
+            startRotation = ring.rotation;
+            startScroll = window.scrollY;
+            gsap.killTweensOf(ring);
+          },
+          onDrag: follow,
+          onThrowUpdate: follow,
+        });
+
+        function follow(this: Draggable) {
+          const rotation = startRotation + (this.x - this.startX) * DEGREES_PER_PIXEL;
+          if (scroller !== null) {
+            // Turn by scrolling, so the pinned section and the ring agree.
+            const perDegree = (scroller.end - scroller.start) / -fullTurn;
+            const top = gsap.utils.clamp(scroller.start, scroller.end, startScroll + (startRotation - rotation) * perDegree);
+            window.scrollTo({ top, behavior: "instant" });
+            return;
+          }
+          gsap.killTweensOf(ring);
+          ring.rotation = rotation;
+          paint(rotation);
+        }
+
+        // --- Buttons and keyboard ---
+        function onButton(event: MouseEvent) {
+          const button = (event.target as HTMLElement).closest<HTMLElement>("[data-ring-turn]");
+          if (button === null) {
+            return;
+          }
+          const direction = Number(button.dataset.ringTurn);
+          showCard(frontIndex(ring.rotation) + direction);
+        }
+        function onFocus(event: FocusEvent) {
+          const item = (event.target as HTMLElement).closest("li");
+          const index = items.indexOf(item as HTMLElement);
+          if (index < 0) {
+            return;
+          }
           // The browser scrolls a focused element into view itself, right
           // after this event; wait a frame so our position wins.
-          requestAnimationFrame(() => window.scrollTo({ top, behavior: "instant" }));
+          requestAnimationFrame(() => showCard(index));
         }
-        section.addEventListener("focusin", bringToFront);
+        section.addEventListener("click", onButton);
+        track.addEventListener("focusin", onFocus);
 
         remeasureScroll();
 
         return () => {
-          section.removeEventListener("focusin", bringToFront);
+          section.removeEventListener("click", onButton);
+          track.removeEventListener("focusin", onFocus);
+          dragger.kill();
+          scroller?.kill();
           delete section.dataset.ring;
           labels.forEach((label) => label.removeAttribute("data-active"));
           gsap.set(items, { clearProps: "opacity" });
@@ -211,7 +304,19 @@ export function CarTypes({ carTypes, onChoose }: CarTypesProps) {
                 </div>
               ))}
             </div>
-            <p className="mt-10 text-sm text-muted-foreground">Scroll to turn. Choose a card to see those cars.</p>
+          </div>
+
+          {/* Ring mode only: turn buttons and how to use it. */}
+          <div data-ring-only className="mt-2">
+            <div className="flex items-center gap-3">
+              <Button data-ring-turn="-1" variant="outline" size="icon-lg" aria-label="Previous car type">
+                <ArrowLeftIcon />
+              </Button>
+              <Button data-ring-turn="1" variant="outline" size="icon-lg" aria-label="Next car type">
+                <ArrowRightIcon />
+              </Button>
+              <p className="ml-2 text-sm text-muted-foreground">Drag the ring to turn it. Choose a card to see those cars.</p>
+            </div>
           </div>
         </div>
 

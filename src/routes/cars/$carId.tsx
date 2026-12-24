@@ -3,7 +3,7 @@
 // price box. Picking times shows the full price straight away; "Book
 // this car" goes on to the booking page with those times.
 // ---------------------------------------------------------------------
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
@@ -28,11 +28,11 @@ import { HelpTip } from "@/components/shared/HelpTip";
 import { QuoteSummary } from "@/features/booking/QuoteSummary";
 import { useQuote } from "@/features/booking/useQuote";
 import { CarPhoto } from "@/features/cars/CarPhoto";
-import { usePageEntrance } from "@/lib/usePageEntrance";
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS, carName } from "@/features/cars/carOptions";
 import { DateTimeInput } from "@/features/cars/DateTimeInput";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatMoney } from "@/lib/format";
+import { gsap, SplitText, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { addDays, formatSydney, isoToSydneyDay, sydneyToIso, sydneyToday } from "@/lib/sydneyTime";
 import { fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -56,8 +56,33 @@ export const Route = createFileRoute("/cars/$carId")({
 function CarPage() {
   const car = Route.useLoaderData();
   const name = carName(car);
-  // The two columns (photo and details, then the price box) rise in.
-  const scope = usePageEntrance<HTMLDivElement>(":scope > div > *");
+  const scope = useRef<HTMLDivElement>(null);
+
+  // The page opens in well under a second and nothing waits for it: the
+  // photo is uncovered from a window in its middle as it settles, the
+  // name rises letter by letter, and the rest (facts, price box) rises
+  // in behind. Only when the browser allows motion.
+  useGSAP(
+    () => {
+      whenMotionAllowed(() => {
+        const opening = gsap.timeline({ defaults: { ease: "expo.out" } });
+        opening.from("[data-car-photo]", {
+          clipPath: "inset(18% 22% 18% 22% round 1.5rem)",
+          scale: 1.08,
+          duration: 1,
+          clearProps: "clipPath,transform",
+        });
+        const title = SplitText.create("[data-car-title]", { type: "chars", mask: "chars" });
+        opening.from(title.chars, { yPercent: 110, duration: 0.7, stagger: 0.02 }, 0.1);
+        opening.from(
+          "[data-car-rise]",
+          { opacity: 0, y: 18, duration: 0.6, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" },
+          0.2,
+        );
+      });
+    },
+    { scope, dependencies: [car.id] },
+  );
 
   return (
     <div ref={scope} className="flex flex-col gap-8">
@@ -68,14 +93,16 @@ function CarPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-6">
-          <CarPhoto imageUrl={car.image_url} alt={name} priority="main" className="aspect-[16/9] w-full rounded-3xl border" />
+          <div data-car-photo className="overflow-hidden rounded-3xl">
+            <CarPhoto imageUrl={car.image_url} alt={name} priority="main" className="aspect-[16/9] w-full rounded-3xl border" />
+          </div>
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{CATEGORY_LABELS[car.category]}</Badge>
               <span className="text-sm text-muted-foreground">{car.year}</span>
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 data-car-title data-split-room className="text-4xl font-semibold tracking-tight sm:text-5xl">
               {car.make} {car.model}
             </h1>
             <p className="text-lg">
@@ -84,12 +111,14 @@ function CarPage() {
             </p>
           </div>
 
-          <CarFacts car={car} />
-          <InsuranceCard car={car} />
-          <BookedTimes car={car} />
+          <div data-car-rise className="flex flex-col gap-6">
+            <CarFacts car={car} />
+            <InsuranceCard car={car} />
+            <BookedTimes car={car} />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        <div data-car-rise className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           <PriceBox car={car} />
           <Button
             variant="secondary"
