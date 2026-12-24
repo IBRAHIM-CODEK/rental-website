@@ -148,6 +148,12 @@ function FilePicker({ files, onChange, max, disabled }: FilePickerProps) {
     onChange(files.filter((_, fileIndex) => fileIndex !== index));
   }
 
+  // Screen readers read the hint, and the problem when there is one.
+  let describedBy = "verification-files-help";
+  if (problem !== "") {
+    describedBy = "verification-files-help verification-files-problem";
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor="verification-files">Photos of the document</Label>
@@ -158,11 +164,17 @@ function FilePicker({ files, onChange, max, disabled }: FilePickerProps) {
         accept={ALLOWED_FILE_TYPES.join(",")}
         disabled={disabled || files.length >= max}
         onChange={handlePick}
+        aria-describedby={describedBy}
+        aria-invalid={problem !== ""}
       />
-      <p className="text-xs text-muted-foreground">
+      <p id="verification-files-help" className="text-xs text-muted-foreground">
         Front and back, clear and readable. Up to {max} files, 10 MB each.
       </p>
-      {problem !== "" && <p className="text-xs text-destructive">{problem}</p>}
+      {problem !== "" && (
+        <p id="verification-files-problem" role="alert" className="text-xs text-destructive">
+          {problem}
+        </p>
+      )}
       {files.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {files.map((file, index) => (
@@ -187,18 +199,19 @@ function FilePicker({ files, onChange, max, disabled }: FilePickerProps) {
   );
 }
 
-// Uploads the files one by one. Returns how many made it.
-async function uploadAll(customerId: string, requestId: string, files: File[]): Promise<number> {
-  let uploaded = 0;
+// Uploads the files one by one and returns the ones that failed (each
+// failure is also shown as a message), so they can be tried again.
+async function uploadAll(customerId: string, requestId: string, files: File[]): Promise<File[]> {
+  const failed: File[] = [];
   for (const file of files) {
     try {
       await uploadVerificationFile(customerId, requestId, file);
-      uploaded++;
     } catch (error) {
+      failed.push(file);
       toast.error(getErrorMessage(error));
     }
   }
-  return uploaded;
+  return failed;
 }
 
 // ---------------------------------------------------------------------
@@ -232,9 +245,12 @@ function SendVerificationForm({ profile }: { profile: Profile }) {
       handleError(error);
       return;
     }
-    const uploaded = await uploadAll(profile.id, requestId, files);
-    if (uploaded === files.length) {
+    const failed = await uploadAll(profile.id, requestId, files);
+    if (failed.length === 0) {
       toast.success("Sent. We'll check it soon and let you know.");
+    } else {
+      // The request was made, so the page now shows "add photos" for it.
+      toast.info("Your request was sent. Add the photos that didn't upload below.");
     }
     setFiles([]);
     await refreshProfile();
@@ -300,11 +316,12 @@ function AddFilesForm({ customerId, requestId, roomFor, isOnHold, missingFiles }
 
   async function handleAdd() {
     setBusy(true);
-    const uploaded = await uploadAll(customerId, requestId, files);
-    if (uploaded > 0) {
+    const failed = await uploadAll(customerId, requestId, files);
+    if (failed.length < files.length) {
       toast.success("Added. We'll check them with your request.");
     }
-    setFiles([]);
+    // Keep the ones that failed in the list so they can be tried again.
+    setFiles(failed);
     setBusy(false);
     await refreshProfile();
   }

@@ -3,6 +3,7 @@
 // Flux, and traffic fines.
 // ---------------------------------------------------------------------
 import { callSite } from "./callSite";
+import { sharedRequest } from "./sharedRequest";
 import type { Complaint, InboxMessage, MyFine, Question } from "@/types/site";
 
 export function raiseComplaint(bookingId: string, title: string, description: string): Promise<string> {
@@ -30,8 +31,10 @@ export function fetchMyQuestions(): Promise<Question[]> {
   return callSite<Question[]>("site_my_questions");
 }
 
+// The header's bell and the Messages page ask at the same moment when
+// the page opens: they share one request.
 export function fetchMyInbox(): Promise<InboxMessage[]> {
-  return callSite<InboxMessage[]>("site_my_inbox");
+  return sharedRequest("site_my_inbox", 0, () => callSite<InboxMessage[]>("site_my_inbox"));
 }
 
 // Marks every message as read.

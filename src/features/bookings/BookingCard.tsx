@@ -9,6 +9,7 @@ import { carName } from "@/features/cars/carOptions";
 import { formatMoney } from "@/lib/format";
 import { formatSydney } from "@/lib/sydneyTime";
 import type { BookingSummary } from "@/types/site";
+import { oneWayFeeStillToCome } from "./oneWayFee";
 import { bookingStatusLabel } from "./bookingText";
 
 export function BookingCard({ booking }: { booking: BookingSummary }) {
@@ -41,6 +42,9 @@ export function BookingCard({ booking }: { booking: BookingSummary }) {
         <span className="text-lg font-semibold">{formatMoney(booking.total_amount)}</span>
         {owed > 0 && booking.status !== "cancelled" && (
           <span className="text-sm text-amber-300">{formatMoney(owed)} to pay</span>
+        )}
+        {oneWayFeeStillToCome(booking) && (
+          <span className="text-xs text-muted-foreground">+ one-way fee at pickup</span>
         )}
       </div>
     </Link>

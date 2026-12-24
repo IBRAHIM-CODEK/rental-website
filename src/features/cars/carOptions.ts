@@ -66,3 +66,11 @@ export function carName(car: { make: string; model: string; year?: number }): st
   }
   return `${car.make} ${car.model} ${car.year}`;
 }
+
+// 1 -> "1 car", 4 -> "4 cars"
+export function carCountText(count: number): string {
+  if (count === 1) {
+    return "1 car";
+  }
+  return `${count} cars`;
+}

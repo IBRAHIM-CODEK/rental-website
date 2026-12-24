@@ -2,7 +2,6 @@
 // Account overview: the licence check, the next booking, and quick
 // links to everything else.
 // ---------------------------------------------------------------------
-import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
 import {
@@ -14,16 +13,16 @@ import {
   MailIcon,
   ReceiptTextIcon,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { verificationSummary } from "@/features/account/verificationText";
 import { bookingStatusLabel } from "@/features/bookings/bookingText";
 import { carName } from "@/features/cars/carOptions";
-import { getErrorMessage } from "@/lib/siteErrors";
+import { useLoad } from "@/lib/useLoad";
 import { formatSydney } from "@/lib/sydneyTime";
 import { fetchMyBookings } from "@/services/bookingsService";
 import { useAppSelector } from "@/store/hooks";
@@ -44,26 +43,7 @@ function upcomingBookings(bookings: BookingSummary[]): BookingSummary[] {
 function AccountOverviewPage() {
   const profile = useAppSelector((state) => state.auth.profile);
   const newMessages = useAppSelector((state) => state.auth.newMessages);
-  const [bookings, setBookings] = useState<BookingSummary[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchMyBookings()
-      .then((found) => {
-        if (!cancelled) {
-          setBookings(found);
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setBookings([]);
-          toast.error(getErrorMessage(error));
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: bookings, error: bookingsError, reload: reloadBookings } = useLoad(fetchMyBookings);
 
   if (profile === null) {
     return null;
@@ -113,7 +93,8 @@ function AccountOverviewPage() {
           </CardFooter>
         </Card>
 
-        <NextBookingCard bookings={bookings} />
+        {bookingsError !== "" && <ErrorPanel message={bookingsError} onRetry={reloadBookings} />}
+        {bookingsError === "" && <NextBookingCard bookings={bookings} />}
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,7 +6,7 @@
 // again (signed in, a customer, account not closed or on hold).
 // ---------------------------------------------------------------------
 import { redirect } from "@tanstack/react-router";
-import type { Session } from "@supabase/supabase-js";
+import type { Session } from "@supabase/auth-js";
 import { supabase } from "@/lib/supabaseClient";
 import { fetchMyProfile } from "@/services/accountService";
 import { store } from "@/store/store";

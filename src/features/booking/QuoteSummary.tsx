@@ -28,9 +28,10 @@ export function QuoteSummary({ quote }: QuoteSummaryProps) {
         </div>
         {quote.pricing_note !== null && quote.daily_rate !== quote.base_daily_rate && (
           <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-            <dt>
-              Usual rate {formatMoney(quote.base_daily_rate)} a day · {quote.pricing_note}
-            </dt>
+            <dt>Usual rate</dt>
+            <dd>
+              {formatMoney(quote.base_daily_rate)} a day · {quote.pricing_note}
+            </dd>
           </div>
         )}
         {quote.one_way_fee > 0 && (

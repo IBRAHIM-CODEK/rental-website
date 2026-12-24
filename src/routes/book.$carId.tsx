@@ -15,6 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { CheckboxField, TextareaField, TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { PageTitle } from "@/components/shared/PageTitle";
@@ -77,7 +78,7 @@ function BookPage() {
   const car = Route.useLoaderData();
   const search = Route.useSearch();
   const profile = useAppSelector((state) => state.auth.profile);
-  const { terms, reload } = useRentalTerms();
+  const { terms, status: termsStatus, reload } = useRentalTerms();
   const { branches } = useBranches();
 
   const pickupAt = search.pickup ?? "";
@@ -150,6 +151,7 @@ function BookPage() {
           car={car}
           profile={profile}
           terms={terms}
+          termsFailed={termsStatus === "failed"}
           onTermsChanged={reload}
           canBook={blockers.length === 0 && quoteIsBookable}
           booking={{ pickupAt, returnAt, returnBranchId }}
@@ -214,15 +216,20 @@ interface AgreementCardProps {
   car: CarDetails;
   profile: Profile;
   terms: RentalTerms | null;
+  // The agreement couldn't be loaded (show Try again, not a skeleton).
+  termsFailed: boolean;
   onTermsChanged: () => void;
   canBook: boolean;
   booking: { pickupAt: string; returnAt: string; returnBranchId: string };
 }
 
-function AgreementCard({ car, profile, terms, onTermsChanged, canBook, booking }: AgreementCardProps) {
+function AgreementCard({ car, profile, terms, termsFailed, onTermsChanged, canBook, booking }: AgreementCardProps) {
   const navigate = useNavigate();
   const { handleError, refreshProfile } = useAccountActions();
 
+  if (terms === null && termsFailed) {
+    return <ErrorPanel message="The rental agreement didn't load, so you can't sign it yet." onRetry={onTermsChanged} />;
+  }
   if (terms === null) {
     return <Skeleton className="h-[32rem] rounded-2xl" />;
   }
@@ -277,8 +284,11 @@ function AgreementCard({ car, profile, terms, onTermsChanged, canBook, booking }
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
+        {/* A scrollable box: keyboard users can focus it to scroll, and
+            role="region" gives screen readers its name. */}
         <div
           tabIndex={0}
+          role="region"
           aria-label="Rental agreement text"
           className="max-h-72 overflow-y-auto rounded-xl border bg-background/60 p-4 text-sm leading-relaxed whitespace-pre-line text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >

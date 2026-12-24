@@ -90,7 +90,8 @@ function SignInPage() {
         await navigate({ to: "/account-closed" });
         return;
       }
-      await navigate({ to: goTo });
+      // href: goTo is a whole address that can include ?pickup=... .
+      await navigate({ href: goTo });
     } catch (loadError) {
       setSignInError(getErrorMessage(loadError));
     }

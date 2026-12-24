@@ -53,7 +53,9 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
     const cities = fleet.cityCount.toLocaleString("en-AU");
     figures.push({ text: cities, spoken: cities, label: "cities with a branch" });
     if (fleet.lowestDailyRate !== null) {
-      const price = formatPrice(Math.round(fleet.lowestDailyRate));
+      // The exact rate: whole dollars as "$59", cents only when there
+      // are some ("$86.25"), so the big number is never rounded wrong.
+      const price = formatPrice(fleet.lowestDailyRate);
       figures.push({ text: price, spoken: price, label: "a day, the lowest rate free right now, GST included" });
     }
   }

@@ -7,8 +7,15 @@
 import { useRentalTerms } from "@/features/cars/useCatalog";
 
 export function BusinessDetails() {
-  const { terms } = useRentalTerms();
+  const { terms, status } = useRentalTerms();
 
+  if (terms === null && status === "failed") {
+    return (
+      <p className="text-muted-foreground">
+        Our contact details didn't load. Signed-in customers can reach us from the Help page.
+      </p>
+    );
+  }
   if (terms === null) {
     return <p className="text-muted-foreground">Loading our contact details…</p>;
   }

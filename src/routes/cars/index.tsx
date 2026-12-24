@@ -3,7 +3,7 @@
 // cars free for that whole time are shown. The search lives in Redux,
 // so it is still there after looking at a car.
 // ---------------------------------------------------------------------
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
@@ -50,21 +50,37 @@ function toText(value: number | null): string {
   return String(value);
 }
 
+// How long to wait after the last key press in the search box.
+const TYPING_PAUSE_MS = 250;
+
 function CarsPage() {
   const dispatch = useAppDispatch();
   const { filters, cars, loadStatus, errorMessage } = useAppSelector((state) => state.carSearch);
 
-  // Search again whenever a filter changes. The search box waits until
-  // the visitor stops typing for a moment.
+  // Search again whenever a filter changes: straight away, except while
+  // the visitor is typing in the search box (then wait until they stop
+  // for a moment).
+  const lastSearchedText = useRef<string | null>(null);
   useEffect(() => {
+    let wait = 0;
+    if (lastSearchedText.current !== null && lastSearchedText.current !== filters.text) {
+      wait = TYPING_PAUSE_MS;
+    }
     const timer = window.setTimeout(() => {
+      lastSearchedText.current = filters.text;
       void dispatch(searchCars(filters));
-    }, 250);
+    }, wait);
     return () => window.clearTimeout(timer);
   }, [dispatch, filters]);
 
   function change(changes: Partial<CarSearch>) {
     dispatch(changeCarSearch(changes));
+  }
+
+  const [clearCount, setClearCount] = useState(0);
+  function clearAll() {
+    dispatch(clearCarSearch());
+    setClearCount(clearCount + 1);
   }
 
   const hasTimes = filters.pickupAt !== "" && filters.returnAt !== "";
@@ -85,7 +101,9 @@ function CarsPage() {
   return (
     <div ref={scope} className="flex flex-col gap-8">
       <PageTitle title="Find a car" description={description} />
-      <CarSearchBar onSearch={change} buttonLabel="Update" />
+      {/* key: Clear all starts the search bar afresh, so it doesn't keep
+          showing the place and times that were just cleared. */}
+      <CarSearchBar key={clearCount} onSearch={change} buttonLabel="Update" />
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
@@ -120,7 +138,7 @@ function CarsPage() {
           options={PRICE_CHOICES}
           onChange={(value) => change({ maxDailyRate: toNumberOrNull(value) })}
         />
-        <Button variant="ghost" size="sm" onClick={() => dispatch(clearCarSearch())}>
+        <Button variant="ghost" size="sm" onClick={clearAll}>
           <XIcon data-icon="inline-start" />
           Clear all
         </Button>

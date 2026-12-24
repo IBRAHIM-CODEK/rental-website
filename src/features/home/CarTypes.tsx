@@ -17,7 +17,7 @@
 import { useRef, type CSSProperties } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SitePhoto } from "@/components/shared/SitePhoto";
-import { CATEGORY_LABELS } from "@/features/cars/carOptions";
+import { CATEGORY_LABELS, carCountText } from "@/features/cars/carOptions";
 import { formatPrice } from "@/lib/format";
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -377,9 +377,3 @@ function TypeCard({ type, onChoose }: { type: CarTypeSummary; onChoose: (categor
   );
 }
 
-function carCountText(count: number): string {
-  if (count === 1) {
-    return "1 car";
-  }
-  return `${count} cars`;
-}

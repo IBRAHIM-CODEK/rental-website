@@ -14,7 +14,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingCards } from "@/components/shared/LoadingCards";
-import { CarCard, photoPriorityForCard } from "@/features/cars/CarCard";
+import { CarCard } from "@/features/cars/CarCard";
 import { gsap, MOTION_SETS, remeasureScroll, useGSAP } from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
 
@@ -120,9 +120,10 @@ function FeaturedCarsRow({ cars, failed }: FeaturedCarsProps) {
   }
   return (
     <div data-car-row className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 sm:pb-16 lg:grid-cols-4">
-      {cars.map((car, index) => (
+      {cars.map((car) => (
         <div key={car.id} data-car className="flex sm:even:translate-y-16">
-          <CarCard car={car} photoPriority={photoPriorityForCard(index)} />
+          {/* Far down the home page: photos load as they get near the screen. */}
+          <CarCard car={car} />
         </div>
       ))}
     </div>

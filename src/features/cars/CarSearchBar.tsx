@@ -9,7 +9,7 @@ import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
-import { addDays, isoToSydneyDay, sydneyToIso, sydneyToday } from "@/lib/sydneyTime";
+import { isoToSydneyDay, suggestedTimes, sydneyToday } from "@/lib/sydneyTime";
 import { useAppSelector } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
 import { citiesOf, isInCity } from "./cities";
@@ -34,15 +34,6 @@ function placeValue(branchId: string, city: string): string {
   return "";
 }
 
-// Tomorrow 10 am and three days later, as a starting suggestion.
-function suggestedTimes(): { pickupAt: string; returnAt: string } {
-  const tomorrow = addDays(sydneyToday(), 1);
-  return {
-    pickupAt: sydneyToIso(tomorrow, "10:00"),
-    returnAt: sydneyToIso(addDays(tomorrow, 3), "10:00"),
-  };
-}
-
 export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchBarProps) {
   const filters = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
@@ -61,6 +52,11 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Free cars can only be found for a whole time span.
+    if ((pickupAt === "") !== (returnAt === "")) {
+      setProblem("Pick both a pickup and a return time, or clear both.");
+      return;
+    }
     if (pickupAt !== "" && returnAt !== "" && returnAt <= pickupAt) {
       setProblem("The return has to be after the pickup.");
       return;

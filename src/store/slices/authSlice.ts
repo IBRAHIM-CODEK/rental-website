@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import type { Session } from "@supabase/supabase-js";
+import type { Session } from "@supabase/auth-js";
 import type { Profile } from "@/types/site";
 
 interface AuthState {

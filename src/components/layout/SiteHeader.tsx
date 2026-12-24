@@ -24,45 +24,26 @@
 // index.css ([data-site-header] rules). Nothing moves for people who
 // turned on "Reduce motion".
 // ---------------------------------------------------------------------
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import type { LinkProps } from "@tanstack/react-router";
 import { ArrowUpRightIcon, BellIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Hint } from "@/components/shared/Hint";
 import { mouseMotionAllowed } from "@/lib/lightMotion";
 import { supabase } from "@/lib/supabaseClient";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearSession } from "@/store/slices/authSlice";
+import { AccountButtonFace, ACCOUNT_BUTTON_CLASS } from "./AccountButtonFace";
+import { Brand } from "./Brand";
+import { ACCOUNT_LINKS, PUBLIC_LINKS } from "./headerLinks";
 import { useNewMessageCount } from "./useNewMessageCount";
 
-interface NavLink {
-  label: string;
-  to: LinkProps["to"];
-}
-
-// The links everyone sees.
-const PUBLIC_LINKS: NavLink[] = [
-  { label: "Cars", to: "/cars" },
-  { label: "Branches", to: "/branches" },
-];
-
-// The links customers see once signed in.
-const ACCOUNT_LINKS: NavLink[] = [
-  { label: "My bookings", to: "/account/bookings" },
-  { label: "Help", to: "/account/help" },
-];
+// The two menus are downloaded only when needed, so every page loads
+// faster: the phone menu when the Menu button is first pressed (or
+// pointed at), the account menu once someone is signed in.
+const loadPhoneMenu = () => import("./PhoneMenu");
+const PhoneMenu = lazy(loadPhoneMenu);
+const AccountMenu = lazy(() => import("./AccountMenu"));
 
 // One look for the three islands. data-scrolled on the header gives
 // them the frosted background (see index.css).
@@ -70,23 +51,6 @@ const ISLAND_CLASS = "header-island flex items-center rounded-full border p-1";
 
 // Scrolled further than this, scrolling down hides the header.
 const HIDE_AFTER = 160;
-
-// The logo and name, linking to the home page.
-function Brand() {
-  return (
-    <Link
-      to="/"
-      className="group flex items-center gap-2 rounded-full py-1 pr-3 pl-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-    >
-      <img
-        src="/favicon.png"
-        alt=""
-        className="size-8 shrink-0 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-[360deg] motion-reduce:transition-none"
-      />
-      <span className="text-lg font-semibold tracking-[-0.04em]">Flux</span>
-    </Link>
-  );
-}
 
 // A word drawn twice, one copy under the other: pointing at the link
 // rolls the first copy up and the teal one into its place (index.css,
@@ -111,6 +75,10 @@ export function SiteHeader() {
   const profile = useAppSelector((state) => state.auth.profile);
   const newMessages = useNewMessageCount();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Becomes true the first time the menu opens, then stays true so the
+  // menu can play its closing animation.
+  const [menuLoaded, setMenuLoaded] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
 
@@ -126,7 +94,17 @@ export function SiteHeader() {
   if (profile !== null) {
     firstName = profile.full_name.split(" ")[0];
   }
-  const initial = firstName.charAt(0).toUpperCase();
+  let email = "";
+  if (profile !== null) {
+    email = profile.email;
+  } else if (session !== null && session.user.email !== undefined) {
+    email = session.user.email;
+  }
+
+  function openMenu() {
+    setMenuLoaded(true);
+    setMenuOpen(true);
+  }
 
   async function handleSignOut() {
     setMenuOpen(false);
@@ -272,12 +250,12 @@ export function SiteHeader() {
           )}
 
           {isSignedIn && !isClosed && (
-            <Hint text={inboxLabel}>
-              <Button
+            <Button
                 variant="ghost"
                 size="icon"
                 className="relative rounded-full"
                 aria-label={inboxLabel}
+                title={inboxLabel}
                 render={<Link to="/account/inbox" />}
                 nativeButton={false}
               >
@@ -288,118 +266,50 @@ export function SiteHeader() {
                   </span>
                 )}
               </Button>
-            </Hint>
           )}
 
           {isSignedIn && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                className="hidden items-center gap-2 rounded-full py-1 pr-3.5 pl-1 text-sm outline-none hover:bg-white/[0.06] focus-visible:ring-3 focus-visible:ring-ring/50 md:flex"
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-7 items-center justify-center rounded-full bg-sky-300 text-xs font-semibold text-background"
-                >
-                  {initial}
+            <Suspense
+              fallback={
+                <span className={ACCOUNT_BUTTON_CLASS}>
+                  <AccountButtonFace firstName={firstName} />
                 </span>
-                {firstName}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel>{profile?.email ?? session.user.email}</DropdownMenuLabel>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => void navigate({ to: "/account" })}>My account</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void navigate({ to: "/account/bookings" })}>
-                  My bookings
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => void navigate({ to: "/account/profile" })}>
-                  Details and licence
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => void handleSignOut()}>Sign out</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              }
+            >
+              <AccountMenu firstName={firstName} email={email} onSignOut={() => void handleSignOut()} />
+            </Suspense>
           )}
 
           {/* Menu button (phones) */}
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger className="flex items-center gap-2 rounded-full py-2 pr-3 pl-4 text-sm font-medium outline-none hover:bg-white/[0.06] focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden">
-              Menu
-              <span aria-hidden="true" className="flex w-4 flex-col gap-1">
-                <span className="h-0.5 rounded-full bg-current" />
-                <span className="h-0.5 w-2/3 self-end rounded-full bg-current" />
-              </span>
-            </SheetTrigger>
-            <SheetContent
-              side="top"
-              className="phone-menu overflow-y-auto border-none data-[side=top]:h-dvh bg-background bg-[radial-gradient(ellipse_at_80%_0%,color-mix(in_oklch,var(--chart-3)_22%,transparent),transparent_60%)]"
-            >
-              <SheetHeader className="px-5 pt-5">
-                <SheetTitle>
-                  <Brand />
-                </SheetTitle>
-              </SheetHeader>
-              <nav aria-label="Main" className="flex flex-col px-5 pt-6">
-                {links.map((link, index) => (
-                  <Link
-                    key={link.label}
-                    to={link.to}
-                    onClick={() => setMenuOpen(false)}
-                    style={{ "--i": index } as CSSProperties}
-                    className="phone-menu-link flex items-center justify-between border-b border-white/[0.07] py-4 text-[clamp(2.5rem,12vw,3.75rem)] leading-none font-semibold tracking-[-0.05em] text-foreground/70 outline-none focus-visible:text-sky-300 aria-[current=page]:text-foreground"
-                  >
-                    {link.label}
-                    <ArrowUpRightIcon aria-hidden="true" className="size-7 text-sky-300" />
-                  </Link>
-                ))}
-                {isSignedIn && !isClosed && (
-                  <Link
-                    to="/account"
-                    onClick={() => setMenuOpen(false)}
-                    activeOptions={{ exact: true }}
-                    style={{ "--i": links.length } as CSSProperties}
-                    className="phone-menu-link flex items-center justify-between border-b border-white/[0.07] py-4 text-[clamp(2.5rem,12vw,3.75rem)] leading-none font-semibold tracking-[-0.05em] text-foreground/70 outline-none focus-visible:text-sky-300 aria-[current=page]:text-foreground"
-                  >
-                    My account
-                    <ArrowUpRightIcon aria-hidden="true" className="size-7 text-sky-300" />
-                  </Link>
-                )}
-              </nav>
-              <div
-                className="phone-menu-link mt-auto flex flex-col gap-3 px-5 pt-10 pb-8"
-                style={{ "--i": links.length + 1 } as CSSProperties}
-              >
-                {!isSignedIn && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="rounded-full"
-                      render={<Link to="/sign-in" onClick={() => setMenuOpen(false)} />}
-                      nativeButton={false}
-                    >
-                      Sign in
-                    </Button>
-                    <Button
-                      size="lg"
-                      className="rounded-full"
-                      render={<Link to="/sign-up" onClick={() => setMenuOpen(false)} />}
-                      nativeButton={false}
-                    >
-                      Sign up
-                    </Button>
-                  </div>
-                )}
-                {isSignedIn && (
-                  <Button size="lg" variant="secondary" className="rounded-full" onClick={() => void handleSignOut()}>
-                    Sign out
-                  </Button>
-                )}
-                <p className="text-sm text-muted-foreground">Prices include GST. Times are Sydney time.</p>
-              </div>
-            </SheetContent>
-          </Sheet>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={openMenu}
+            onPointerEnter={() => void loadPhoneMenu()}
+            onFocus={() => void loadPhoneMenu()}
+            className="flex items-center gap-2 rounded-full py-2 pr-3 pl-4 text-sm font-medium outline-none hover:bg-white/[0.06] focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+          >
+            Menu
+            <span aria-hidden="true" className="flex w-4 flex-col gap-1">
+              <span className="h-0.5 rounded-full bg-current" />
+              <span className="h-0.5 w-2/3 self-end rounded-full bg-current" />
+            </span>
+          </button>
+          {menuLoaded && (
+            <Suspense fallback={null}>
+              <PhoneMenu
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
+                links={links}
+                isSignedIn={isSignedIn}
+                isClosed={isClosed}
+                onSignOut={() => void handleSignOut()}
+                returnFocusTo={menuButtonRef}
+              />
+            </Suspense>
+          )}
         </div>
       </div>
     </header>

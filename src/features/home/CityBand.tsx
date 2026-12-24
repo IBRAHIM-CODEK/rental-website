@@ -21,6 +21,7 @@ import { ArrowUpRightIcon, CarFrontIcon } from "lucide-react";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { isInCity } from "@/features/cars/cities";
 import { gsap, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { carCountText } from "@/features/cars/carOptions";
 import type { Branch } from "@/types/site";
 
 interface CityBandProps {
@@ -151,12 +152,6 @@ function carsInCity(branches: Branch[], city: string): number {
   return total;
 }
 
-function carCountText(count: number): string {
-  if (count === 1) {
-    return "1 car";
-  }
-  return `${count} cars`;
-}
 
 // The car-type photos set into the words like inline pictures.
 const PILL_PHOTOS = ["suv", "luxury", "compact", "van", "economy", "midsize"];
