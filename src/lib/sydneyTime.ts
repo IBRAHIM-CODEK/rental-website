@@ -5,6 +5,13 @@
 //
 // The database stores times as ISO text ("2027-01-06T23:00:00Z"). These
 // helpers turn the date and time a customer picks into that, and back.
+//
+// Daylight saving: on the morning clocks go forward, 2:30 am doesn't
+// exist and becomes 3:30 am; on the morning they go back, 2:30 am
+// happens twice and the first one is used. That is the same rule as the
+// modern Temporal API's default ("compatible"). Temporal isn't in Safari
+// yet, so dayjs is kept instead of loading a polyfill; switch these
+// helpers to Temporal.ZonedDateTime once every browser has it.
 // ---------------------------------------------------------------------
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";

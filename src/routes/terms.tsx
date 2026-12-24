@@ -3,6 +3,7 @@
 // the fees in it (from the admin panel's rental settings).
 // ---------------------------------------------------------------------
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
@@ -12,6 +13,7 @@ import { formatMoney } from "@/lib/format";
 import type { RentalTerms } from "@/types/site";
 
 export const Route = createFileRoute("/terms")({
+  head: () => pageTitle("Rental terms"),
   component: TermsPage,
 });
 

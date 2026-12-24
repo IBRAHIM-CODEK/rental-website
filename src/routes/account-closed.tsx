@@ -3,6 +3,7 @@
 // the admin panel). Nothing else on the website works for them.
 // ---------------------------------------------------------------------
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { BanIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthCard } from "@/features/account/AuthCard";
@@ -12,6 +13,7 @@ import { useAppDispatch } from "@/store/hooks";
 import { clearSession } from "@/store/slices/authSlice";
 
 export const Route = createFileRoute("/account-closed")({
+  head: () => pageTitle("Account closed"),
   component: AccountClosedPage,
 });
 

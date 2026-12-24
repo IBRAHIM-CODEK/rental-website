@@ -3,6 +3,7 @@
 // returning a car there, and a link to its cars.
 // ---------------------------------------------------------------------
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +18,7 @@ import { changeCarSearch } from "@/store/slices/carSearchSlice";
 import type { Branch } from "@/types/site";
 
 export const Route = createFileRoute("/branches")({
+  head: () => pageTitle("Branches and opening hours"),
   component: BranchesPage,
 });
 

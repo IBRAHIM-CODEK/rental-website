@@ -9,7 +9,8 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import type { ChangeEvent } from "react";
-import { Form, Formik } from "formik";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { BadgeCheckIcon, CircleAlertIcon, FileIcon, HourglassIcon, XIcon } from "lucide-react";
@@ -250,9 +251,18 @@ function SendVerificationForm({ profile }: { profile: Profile }) {
       onSubmit={handleSubmit}
     >
       {(formik) => (
-        <Form noValidate className="flex flex-col gap-5">
+        <Form className="flex flex-col gap-5">
           <SelectField name="documentType" label="Document" options={DOCUMENT_TYPE_CHOICES} disabled={isOnHold} />
-          <TextField name="documentNumber" label="Document number" autoComplete="off" disabled={isOnHold} />
+          <TextField
+            name="documentNumber"
+            label="Document number"
+            autoComplete="off"
+            spellCheck={false}
+            autoCapitalize="characters"
+            autoCorrect="off"
+            required
+            disabled={isOnHold}
+          />
           <FilePicker files={files} onChange={setFiles} max={MAX_FILES} disabled={isOnHold} />
           <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." disabled={isOnHold} className="self-start">
             Send for checking

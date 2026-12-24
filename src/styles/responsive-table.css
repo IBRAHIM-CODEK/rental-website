@@ -1,0 +1,64 @@
+/* =====================================================================
+   Tables that stay readable on a phone (components/ui/table.tsx).
+
+   On a wide screen it is a normal table that scrolls sideways if it
+   must, with the column headings stuck to the top.
+
+   When the table's own box is narrower than 30rem (a phone), each row
+   becomes a small card: the headings row is
+   hidden and every cell shows its column name before its value, taken
+   from the cell's data-label attribute.
+
+   It uses a container query, so it reacts to the space the table has,
+   not to the size of the whole window.
+   ===================================================================== */
+
+[data-slot="table-container"] {
+  container-type: inline-size;
+}
+
+[data-slot="table-container"] thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--card);
+}
+
+@container (width < 30rem) {
+  [data-slot="table"].stack-on-narrow,
+  .stack-on-narrow :is(thead, tbody, tr, th, td) {
+    display: block;
+  }
+
+  /* The headings move into each cell, so hide the headings row
+     (from screen readers too, or they would hear it twice). */
+  .stack-on-narrow thead {
+    display: none;
+  }
+
+  .stack-on-narrow tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .stack-on-narrow tbody tr:last-child {
+    border: 1px solid var(--border);
+  }
+
+  .stack-on-narrow td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: 0;
+    text-align: end;
+    white-space: normal;
+  }
+
+  .stack-on-narrow td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    text-align: start;
+  }
+}

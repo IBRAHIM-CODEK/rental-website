@@ -4,11 +4,13 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { TextField } from "@/components/form/FormFields";
+import { PasswordField, TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { GoogleIcon } from "@/components/shared/GoogleIcon";
 import { AuthCard } from "@/features/account/AuthCard";
@@ -24,6 +26,7 @@ interface SignInSearch {
 }
 
 export const Route = createFileRoute("/sign-in")({
+  head: () => pageTitle("Sign in"),
   component: SignInPage,
   validateSearch: (search: Record<string, unknown>): SignInSearch => {
     const result: SignInSearch = {};
@@ -101,9 +104,17 @@ function SignInPage() {
     <AuthCard title="Sign in" description="Welcome back. Sign in to book and manage your rentals.">
       <Formik initialValues={{ email: "", password: "" }} validationSchema={signInSchema} onSubmit={handleSubmit}>
         {(formik) => (
-          <Form noValidate className="flex flex-col gap-5">
-            <TextField name="email" label="Email" type="email" autoComplete="email" />
-            <TextField name="password" label="Password" type="password" autoComplete="current-password" />
+          <Form className="flex flex-col gap-5">
+            <TextField
+              name="email"
+              label="Email"
+              type="email"
+              autoComplete="username"
+              required
+              spellCheck={false}
+              enterKeyHint="next"
+            />
+            <PasswordField name="password" label="Password" autoComplete="current-password" />
 
             {signInError !== "" && (
               <p role="alert" className="text-sm text-destructive">

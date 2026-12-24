@@ -6,6 +6,7 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { CarFrontIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { FilterSelect } from "@/components/shared/FilterSelect";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { PageTitle } from "@/components/shared/PageTitle";
-import { CarCard } from "@/features/cars/CarCard";
+import { CarCard, photoPriorityForCard } from "@/features/cars/CarCard";
 import { CarSearchBar } from "@/features/cars/CarSearchBar";
 import {
   CATEGORY_CHOICES,
@@ -28,6 +29,7 @@ import { changeCarSearch, clearCarSearch, searchCars } from "@/store/slices/carS
 import type { CarSearch } from "@/services/catalogService";
 
 export const Route = createFileRoute("/cars/")({
+  head: () => pageTitle("Find a car"),
   component: CarsPage,
 });
 
@@ -124,8 +126,8 @@ function CarsPage() {
           {countText}
         </p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.map((car) => (
-            <CarCard key={car.id} car={car} />
+          {cars.map((car, index) => (
+            <CarCard key={car.id} car={car} photoPriority={photoPriorityForCard(index)} />
           ))}
         </div>
       </CarResults>

@@ -4,6 +4,7 @@
 // wrong one is marked void and a new one issued.
 // ---------------------------------------------------------------------
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { ArrowLeftIcon, PrinterIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/account/invoices/$invoiceId")({
     }
     return invoice;
   },
+  head: ({ loaderData }) => pageTitle(loaderData ? `Invoice ${loaderData.invoice_number}` : "Invoice"),
   component: InvoicePage,
   pendingComponent: () => <Skeleton className="h-[40rem] rounded-2xl" />,
   notFoundComponent: () => <p className="py-20 text-center">Invoice not found.</p>,

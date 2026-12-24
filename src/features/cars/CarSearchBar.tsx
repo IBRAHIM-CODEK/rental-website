@@ -59,8 +59,11 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
     earliestReturnDay = isoToSydneyDay(pickupAt);
   }
 
+  // <search> marks this as the site's search area for screen readers.
   return (
+    <search>
     <form
+      aria-label="Search for a car"
       onSubmit={handleSubmit}
       className="grid gap-4 rounded-2xl border bg-card/90 p-4 shadow-lg backdrop-blur md:grid-cols-[1.1fr_1fr_1fr_auto] md:items-end"
     >
@@ -92,5 +95,6 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
         </p>
       )}
     </form>
+    </search>
   );
 }

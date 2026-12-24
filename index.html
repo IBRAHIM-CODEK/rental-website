@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The site is always dark: tell the browser before any CSS loads, so
+         the first paint, the scrollbars and form controls are dark too
+         (no white flash). -->
+    <meta name="color-scheme" content="dark" />
+    <!-- Let phones scale text with the system text size setting. All sizes
+         are in rem, so the layout grows with it. -->
+    <meta name="text-scale" content="scale" />
     <meta
       name="description"
       content="Rent a car from Flux: pick a car, see the price straight away and book online."

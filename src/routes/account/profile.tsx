@@ -4,7 +4,9 @@
 // which Flux staff check in the admin panel (Users → Verification).
 // ---------------------------------------------------------------------
 import { createFileRoute } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -23,6 +25,7 @@ import { setProfile } from "@/store/slices/authSlice";
 import type { Profile } from "@/types/site";
 
 export const Route = createFileRoute("/account/profile")({
+  head: () => pageTitle("Details and licence"),
   component: ProfilePage,
 });
 
@@ -111,13 +114,14 @@ function DetailsCard({ profile }: { profile: Profile }) {
           enableReinitialize
         >
           {(formik) => (
-            <Form noValidate className="flex flex-col gap-5">
+            <Form className="flex flex-col gap-5">
               <fieldset disabled={isOnHold} className="grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <TextField
                     name="fullName"
                     label="Full name"
                     autoComplete="name"
+                    required
                     description="As it is on your licence. You sign rental agreements with it."
                   />
                 </div>
@@ -127,9 +131,19 @@ function DetailsCard({ profile }: { profile: Profile }) {
                   name="dateOfBirth"
                   label="Date of birth"
                   type="date"
+                  autoComplete="bday"
                   help="Drivers must be old enough on the pickup day (see the rental terms)."
                 />
-                <TextField name="licenceNumber" label="Licence number" autoComplete="off" />
+                {/* A code, not words: no spell check or auto-correct. There is no
+                    autofill name for a licence number, so autofill is off. */}
+                <TextField
+                  name="licenceNumber"
+                  label="Licence number"
+                  autoComplete="off"
+                  spellCheck={false}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                />
                 <SelectField name="licenceState" label="Licence issued in" options={LICENCE_STATE_CHOICES} />
                 <TextField
                   name="licenceExpiry"

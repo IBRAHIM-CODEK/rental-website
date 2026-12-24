@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { ArrowRightIcon, BadgeCheckIcon, CalendarCheckIcon, KeyRoundIcon, MapPinIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingCards } from "@/components/shared/LoadingCards";
@@ -17,6 +18,7 @@ import type { CarSearch } from "@/services/catalogService";
 import type { CarSummary } from "@/types/site";
 
 export const Route = createFileRoute("/")({
+  head: () => pageTitle("Rent a car"),
   component: HomePage,
 });
 

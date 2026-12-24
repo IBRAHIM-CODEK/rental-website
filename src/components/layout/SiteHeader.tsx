@@ -54,7 +54,10 @@ function Brand() {
 
 const LINK_CLASS =
   "rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 outline-none";
-const ACTIVE_LINK_CLASS = "bg-muted text-foreground";
+// The page you're on: a filled pill and bolder text, so it doesn't rely on
+// colour alone. The router also marks the link aria-current="page" for
+// screen readers.
+const ACTIVE_LINK_CLASS = "bg-muted font-semibold text-foreground";
 
 export function SiteHeader() {
   const navigate = useNavigate();
