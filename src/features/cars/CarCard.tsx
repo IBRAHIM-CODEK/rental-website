@@ -7,9 +7,9 @@
 //     │ m│                    ( → )   go button sits
 //     │ p└────────────────────────┘
 //     └────────────────────────┘      a teal plate behind it, out of
-//       Toyota  2022                  register, with the car type along
-//       Corolla             $69       its edge
-//       5 seats  Automatic  a day     then the caption, with no box
+//       Toyota Corolla      $69       register, with the car type along
+//                           a day     its edge; then the caption, with
+//       2022  5 seats  Automatic      no box
 //       Sydney Airport
 //
 // The whole card is one link to the car's page. Pointing at it (or
@@ -19,7 +19,7 @@
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon, CogIcon, FuelIcon, MapPinIcon, UsersIcon } from "lucide-react";
+import { ArrowUpRightIcon, CalendarIcon, CogIcon, FuelIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { gsap, useGSAP, whenMouseMotionAllowed } from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
@@ -116,13 +116,10 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
       {/* The caption */}
       <div className="mt-4 flex flex-col gap-3 pr-1 pl-7">
         <div className="flex items-end justify-between gap-4">
-          <h3 className="flex min-w-0 flex-col">
-            <span className="text-sm text-muted-foreground">
-              {car.make} <span className="ml-1.5 text-foreground/50">{car.year}</span>
-              {/* The type is drawn on the back plate, which screen readers skip. */}
-              <span className="sr-only">, {CATEGORY_LABELS[car.category]}</span>
-            </span>
-            <span className="truncate text-[1.7rem] leading-tight font-semibold tracking-[-0.04em]">{car.model}</span>
+          <h3 className="min-w-0 text-[1.6rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+            <span className="text-foreground/60">{car.make}</span> {car.model}
+            {/* The type is drawn on the back plate, which screen readers skip. */}
+            <span className="sr-only">, {CATEGORY_LABELS[car.category]}</span>
           </h3>
           <p className="flex shrink-0 flex-col items-end leading-tight">
             <span className="text-2xl font-semibold tracking-tight">{formatPrice(car.daily_rate)}</span>
@@ -130,6 +127,10 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
           </p>
         </div>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80">
+          <li className="flex items-center gap-1.5">
+            <CalendarIcon aria-hidden="true" className="size-3.5 text-sky-300" />
+            {car.year}
+          </li>
           <li className="flex items-center gap-1.5">
             <UsersIcon aria-hidden="true" className="size-3.5 text-sky-300" />
             {seatsText}

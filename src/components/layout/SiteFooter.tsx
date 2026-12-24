@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react";
 import { EASE_OUT, motionAllowed } from "@/lib/lightMotion";
 import { Link } from "@tanstack/react-router";
+import { LEGAL_PAGES } from "@/features/legal/legalPages";
 
 // Worked out once when the website loads.
 const THIS_YEAR = new Date().getFullYear();
@@ -54,7 +55,7 @@ export function SiteFooter() {
 
   return (
     <footer ref={scope} className="mt-20 overflow-hidden border-t print:hidden">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <img src="/favicon.png" alt="" className="size-7" />
@@ -71,12 +72,20 @@ export function SiteFooter() {
           <Link to="/branches" className="text-muted-foreground hover:text-foreground">
             Branches and opening hours
           </Link>
-          <Link to="/terms" className="text-muted-foreground hover:text-foreground">
-            Rental terms
-          </Link>
           <Link to="/account/help" className="text-muted-foreground hover:text-foreground">
             Help and questions
           </Link>
+          <Link to="/legal" className="text-muted-foreground hover:text-foreground">
+            Legal and policies
+          </Link>
+        </nav>
+        {/* The legal pages, from the same list as the /legal page. */}
+        <nav aria-label="Legal" className="flex flex-col gap-2 text-sm">
+          {LEGAL_PAGES.map((page) => (
+            <Link key={page.to} to={page.to} className="text-muted-foreground hover:text-foreground">
+              {page.title}
+            </Link>
+          ))}
         </nav>
         <div className="flex flex-col gap-2 text-sm text-muted-foreground">
           <p>Prices are in Australian dollars and include GST.</p>

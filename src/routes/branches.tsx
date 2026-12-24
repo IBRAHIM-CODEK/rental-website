@@ -70,7 +70,7 @@ function BranchCard({ branch }: { branch: Branch }) {
   const hours = hoursByDay(branch.hours);
 
   function showCars() {
-    dispatch(changeCarSearch({ branchId: branch.id }));
+    dispatch(changeCarSearch({ branchId: branch.id, city: "" }));
     void navigate({ to: "/cars" });
   }
 

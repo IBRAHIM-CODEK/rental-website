@@ -1,12 +1,13 @@
 // ---------------------------------------------------------------------
-// The real size of Flux right now: cars you can book, branches, cities
-// and the lowest daily rate, set very large on a broken grid (each
-// figure sits at a different height). The numbers come from the same
-// database the branches use, so they are always current.
+// Flux right now, read live from the database (see useLiveFleet): cars
+// free to pick up in the next hour, branches open right now, cities and
+// the lowest daily rate, set very large on a broken grid (each figure
+// sits at a different height). The numbers are checked again every
+// minute, and the time of the last check is shown.
 //
 // Motion: every digit is a strip of 0-9 behind a one-digit window, and
-// the strips roll to the right digit when the band comes into view,
-// like the odometer in a car's dashboard. Screen readers and people
+// the strips roll to the right digit (in about a second) when the band
+// comes into view or a number changes, like a car's odometer. Screen readers and people
 // with motion turned off get the final number straight away: the
 // strips are already parked on the right digit, and the real number is
 // always in the page as text.
@@ -14,16 +15,19 @@
 import { useRef } from "react";
 import { formatPrice } from "@/lib/format";
 import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { isoToSydneyTime } from "@/lib/sydneyTime";
+import { formatClock } from "@/features/cars/branchHours";
+import type { LiveFleet } from "./useLiveFleet";
 
 interface FleetNumbersProps {
-  totalCars: number;
-  branchCount: number;
-  cityCount: number;
-  lowestDailyRate: number | null;
+  // null until the first check has come back.
+  fleet: LiveFleet | null;
 }
 
 interface Figure {
+  // As drawn ("3/4") and as read out ("3 of 4").
   text: string;
+  spoken: string;
   label: string;
 }
 
@@ -34,19 +38,27 @@ const STRIP = Array.from({ length: 20 }, (_, index) => index % 10);
 // Broken grid: how far down each figure starts on wide screens.
 const OFFSETS = ["lg:mt-0", "lg:mt-36", "lg:mt-12", "lg:mt-52"];
 
-export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRate }: FleetNumbersProps) {
+export function FleetNumbers({ fleet }: FleetNumbersProps) {
   const scope = useRef<HTMLElement>(null);
 
-  const figures: Figure[] = [
-    { text: totalCars.toLocaleString("en-AU"), label: "cars you can book online" },
-    { text: branchCount.toLocaleString("en-AU"), label: "branches to pick up from" },
-    { text: cityCount.toLocaleString("en-AU"), label: "cities" },
-  ];
-  if (lowestDailyRate !== null) {
-    figures.push({ text: formatPrice(Math.round(lowestDailyRate)), label: "a day is the lowest rate, GST included" });
+  const figures: Figure[] = [];
+  if (fleet !== null) {
+    const free = fleet.freeNow.toLocaleString("en-AU");
+    figures.push({ text: free, spoken: free, label: "cars free to pick up in the next hour" });
+    figures.push({
+      text: `${fleet.openNow}/${fleet.branchCount}`,
+      spoken: `${fleet.openNow} of ${fleet.branchCount}`,
+      label: "branches open right now",
+    });
+    const cities = fleet.cityCount.toLocaleString("en-AU");
+    figures.push({ text: cities, spoken: cities, label: "cities with a branch" });
+    if (fleet.lowestDailyRate !== null) {
+      const price = formatPrice(Math.round(fleet.lowestDailyRate));
+      figures.push({ text: price, spoken: price, label: "a day, the lowest rate free right now, GST included" });
+    }
   }
 
-  const ready = totalCars > 0;
+  const ready = fleet !== null && fleet.branchCount > 0;
   const signature = figures.map((figure) => figure.text).join("|");
 
   useGSAP(
@@ -67,9 +79,9 @@ export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRat
           const digit = Number(strip.dataset.strip);
           gsap.to(strip, {
             yPercent: -((10 + digit) * 100) / STRIP.length,
-            duration: 2.4,
+            duration: 1.1,
             ease: "power4.inOut",
-            delay: 0.15 + index * 0.06,
+            delay: 0.1 + index * 0.04,
             scrollTrigger: trigger,
           });
         });
@@ -77,18 +89,18 @@ export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRat
         gsap.from("[data-figure-label]", {
           opacity: 0,
           y: 20,
-          duration: 0.9,
-          stagger: 0.1,
-          delay: 0.9,
+          duration: 0.6,
+          stagger: 0.06,
+          delay: 0.35,
           scrollTrigger: trigger,
         });
         gsap.from("[data-figure-rule]", {
           scaleX: 0,
           transformOrigin: "left center",
-          duration: 1.4,
-          stagger: 0.1,
+          duration: 0.8,
+          stagger: 0.06,
           ease: "expo.inOut",
-          delay: 0.4,
+          delay: 0.15,
           scrollTrigger: trigger,
         });
       });
@@ -96,7 +108,7 @@ export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRat
     { scope, dependencies: [ready, signature] },
   );
 
-  if (!ready) {
+  if (!ready || fleet === null) {
     return null;
   }
 
@@ -118,8 +130,11 @@ export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRat
             Live from our branches
           </h2>
           <p className="max-w-sm text-muted-foreground">
-            The website shows the same cars, prices and free dates our branch staff see, so what you book is
-            what's there.
+            Read from the same system our branch staff use, so what you see is what's there.
+          </p>
+          <p className="flex items-center gap-2 text-sm text-foreground/80">
+            <span aria-hidden="true" className="size-2 rounded-full bg-sky-300" />
+            Checked at {formatClock(isoToSydneyTime(fleet.checkedAt))} Sydney time, again every minute
           </p>
         </div>
 
@@ -134,7 +149,7 @@ export function FleetNumbers({ totalCars, branchCount, cityCount, lowestDailyRat
               </dt>
               <dd className="order-1 text-[clamp(3.5rem,7vw,7.5rem)] leading-none font-semibold tracking-[-0.05em] tabular-nums">
                 <Odometer text={figure.text} />
-                <span className="sr-only">{figure.text}</span>
+                <span className="sr-only">{figure.spoken}</span>
               </dd>
             </div>
           ))}

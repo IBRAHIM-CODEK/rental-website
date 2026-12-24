@@ -105,13 +105,13 @@ function CarPage() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary">{CATEGORY_LABELS[car.category]}</Badge>
-              <span className="text-sm text-muted-foreground">{car.year}</span>
-            </div>
             <h1 data-car-title data-split-room className="text-4xl font-semibold tracking-tight sm:text-5xl">
               {car.make} {car.model}
             </h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">{CATEGORY_LABELS[car.category]}</Badge>
+              <span className="text-sm text-muted-foreground">{car.year} model</span>
+            </div>
             <p className="text-lg">
               <span className="font-semibold">{formatMoney(car.daily_rate)}</span>
               <span className="text-muted-foreground"> a day, GST included</span>

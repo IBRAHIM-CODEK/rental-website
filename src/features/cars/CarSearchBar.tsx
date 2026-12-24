@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------
-// Where and when: the branch, pickup time and return time. Used at the
+// Where and when: the city or branch, pickup time and return time. Used at the
 // top of the home page and the cars page. The choices go into the
 // Redux car search, so the cars page and car pages use them too.
 // ---------------------------------------------------------------------
@@ -8,16 +8,30 @@ import type { FormEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
 import { addDays, isoToSydneyDay, sydneyToIso, sydneyToday } from "@/lib/sydneyTime";
 import { useAppSelector } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
+import { citiesOf, isInCity } from "./cities";
 import { DateTimeInput } from "./DateTimeInput";
 import { useBranches } from "./useCatalog";
 
 interface CarSearchBarProps {
   onSearch: (changes: Partial<CarSearch>) => void;
   buttonLabel?: string;
+}
+
+// How a whole city is written in the "Pick up from" choice.
+const CITY_PREFIX = "city:";
+
+function placeValue(branchId: string, city: string): string {
+  if (branchId !== "") {
+    return branchId;
+  }
+  if (city !== "") {
+    return CITY_PREFIX + city;
+  }
+  return "";
 }
 
 // Tomorrow 10 am and three days later, as a starting suggestion.
@@ -38,7 +52,9 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
   if (filters.pickupAt !== "" && filters.returnAt !== "") {
     startTimes = { pickupAt: filters.pickupAt, returnAt: filters.returnAt };
   }
-  const [branchId, setBranchId] = useState(filters.branchId);
+  // The "Pick up from" choice: "" (anywhere), "city:<name>" or a
+  // branch id.
+  const [place, setPlace] = useState(placeValue(filters.branchId, filters.city));
   const [pickupAt, setPickupAt] = useState(startTimes.pickupAt);
   const [returnAt, setReturnAt] = useState(startTimes.returnAt);
   const [problem, setProblem] = useState("");
@@ -50,7 +66,13 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
       return;
     }
     setProblem("");
-    onSearch({ branchId: branchId, pickupAt: pickupAt, returnAt: returnAt });
+    let branchId = place;
+    let city = "";
+    if (place.startsWith(CITY_PREFIX)) {
+      branchId = "";
+      city = place.slice(CITY_PREFIX.length);
+    }
+    onSearch({ branchId: branchId, city: city, pickupAt: pickupAt, returnAt: returnAt });
   }
 
   // The return day can't be before the pickup day.
@@ -71,15 +93,24 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchB
         <Label htmlFor="search-branch">Pick up from</Label>
         <NativeSelect
           id="search-branch"
-          value={branchId}
-          onChange={(event) => setBranchId(event.target.value)}
+          value={place}
+          onChange={(event) => setPlace(event.target.value)}
           className="w-full"
         >
-          <NativeSelectOption value="">Any branch</NativeSelectOption>
-          {branches.map((branch) => (
-            <NativeSelectOption key={branch.id} value={branch.id}>
-              {branch.name}, {branch.city}
-            </NativeSelectOption>
+          <NativeSelectOption value="">Anywhere</NativeSelectOption>
+          {/* One group per city (from the admin panel's branches): the
+              whole city first, then each branch in it. */}
+          {citiesOf(branches).map((city) => (
+            <NativeSelectOptGroup key={city} label={city}>
+              <NativeSelectOption value={CITY_PREFIX + city}>All of {city}</NativeSelectOption>
+              {branches
+                .filter((branch) => isInCity(branch, city))
+                .map((branch) => (
+                  <NativeSelectOption key={branch.id} value={branch.id}>
+                    {branch.name}
+                  </NativeSelectOption>
+                ))}
+            </NativeSelectOptGroup>
           ))}
         </NativeSelect>
       </div>

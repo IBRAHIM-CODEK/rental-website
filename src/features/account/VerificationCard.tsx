@@ -9,6 +9,7 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import type { ChangeEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { Formik } from "formik";
 import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
@@ -264,6 +265,13 @@ function SendVerificationForm({ profile }: { profile: Profile }) {
             disabled={isOnHold}
           />
           <FilePicker files={files} onChange={setFiles} max={MAX_FILES} disabled={isOnHold} />
+          <p className="text-sm text-muted-foreground">
+            Only Flux staff who check licences can open these files. Read how we use them in our{" "}
+            <Link to="/legal/privacy" className="text-foreground underline underline-offset-4">
+              privacy policy
+            </Link>
+            .
+          </p>
           <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." disabled={isOnHold} className="self-start">
             Send for checking
           </SubmitButton>
