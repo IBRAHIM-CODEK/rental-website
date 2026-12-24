@@ -1,0 +1,49 @@
+// ---------------------------------------------------------------------
+// Flux runs on Sydney time: branches open and close in Sydney time, and
+// every pickup and return time on the website is a Sydney time, even
+// when the visitor's computer is somewhere else.
+//
+// The database stores times as ISO text ("2027-01-06T23:00:00Z"). These
+// helpers turn the date and time a customer picks into that, and back.
+// ---------------------------------------------------------------------
+import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+export const BUSINESS_TIME_ZONE = "Australia/Sydney";
+
+// Today's date in Sydney, e.g. "2026-12-24".
+export function sydneyToday(): string {
+  return dayjs().tz(BUSINESS_TIME_ZONE).format("YYYY-MM-DD");
+}
+
+// A Sydney date and time ("2027-01-07", "10:00") as ISO text for the database.
+export function sydneyToIso(day: string, time: string): string {
+  return dayjs.tz(`${day}T${time}`, BUSINESS_TIME_ZONE).toISOString();
+}
+
+// ISO text -> the Sydney date, e.g. "2027-01-07".
+export function isoToSydneyDay(iso: string): string {
+  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("YYYY-MM-DD");
+}
+
+// ISO text -> the Sydney time, e.g. "10:00".
+export function isoToSydneyTime(iso: string): string {
+  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("HH:mm");
+}
+
+// ISO text -> "Thu 7 Jan 2027, 10:00 am" in Sydney time.
+export function formatSydney(iso: string | null): string {
+  if (iso === null || iso === "") {
+    return "—";
+  }
+  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("ddd D MMM YYYY, h:mm a");
+}
+
+// A Sydney date ("2027-01-07") moved by some days.
+export function addDays(day: string, days: number): string {
+  return dayjs(day).add(days, "day").format("YYYY-MM-DD");
+}
