@@ -94,9 +94,16 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
   );
 
   return (
-    <div ref={scope} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    // Off balance on purpose: the middle column (two columns: every second
+    // card) sits lower, so the rows don't line up like a spreadsheet. It
+    // uses `translate`, which the motion above (transform) leaves alone.
+    <div ref={scope} className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 sm:pb-16 lg:grid-cols-3">
       {cars.map((car, index) => (
-        <div key={car.id} data-car-id={car.id} className="flex">
+        <div
+          key={car.id}
+          data-car-id={car.id}
+          className="flex sm:max-lg:even:translate-y-16 lg:[&:nth-child(3n+2)]:translate-y-16"
+        >
           <CarCard car={car} photoPriority={photoPriorityForCard(index)} />
         </div>
       ))}

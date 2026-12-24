@@ -158,3 +158,111 @@
   padding-block: 0.06em 0.16em;
   margin-block: -0.06em -0.16em;
 }
+
+/* ---------------------------------------------------------------------
+   The site header (SiteHeader.tsx)
+   --------------------------------------------------------------------- */
+html {
+  /* A focused field or link is never hidden under the floating header. */
+  scroll-padding-top: 5.5rem;
+}
+
+[data-site-header] {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  transition: translate 0.45s var(--ease-soft);
+}
+/* Scrolling down: step out of the way. */
+[data-site-header][data-hidden] {
+  translate: 0 -140%;
+}
+
+/* The three islands: see-through at the top of the page, frosted once
+   the page is scrolled (so they stay readable over photos). */
+.header-island {
+  border-color: rgb(255 255 255 / 0.06);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+[data-site-header][data-scrolled] .header-island {
+  background-color: color-mix(in oklch, var(--card) 80%, transparent);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(14px);
+}
+
+/* The page you're on: a dot under the link (not colour alone). */
+.nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0.3rem;
+  left: 50%;
+  width: 0.25rem;
+  height: 0.25rem;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: var(--color-sky-300);
+}
+
+/* Reading progress along the bottom of the links: decoration only, so
+   browsers without scroll-driven animations simply don't show it. */
+[data-read-progress] {
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes read-progress {
+      from {
+        scale: 0 1;
+      }
+      to {
+        scale: 1 1;
+      }
+    }
+    [data-read-progress] {
+      animation: read-progress auto linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* The islands drop in one after another when the site opens. */
+  @keyframes island-drop {
+    from {
+      translate: 0 -150%;
+      opacity: 0;
+    }
+  }
+  .header-island {
+    animation: island-drop 0.9s var(--ease-soft, ease-out) calc(var(--drop, 0) * 90ms) backwards;
+  }
+
+  /* Rolling link text: the word slides up and its teal copy follows. */
+  [data-roll] > * {
+    transition: translate 0.45s var(--ease-soft, ease-out);
+  }
+  @media (hover: hover) {
+    :is(a, button):hover > [data-roll] > * {
+      translate: 0 -100%;
+    }
+  }
+
+  /* Phone menu: the big links rise in one after another. */
+  @keyframes menu-rise {
+    from {
+      translate: 0 45%;
+      opacity: 0;
+    }
+  }
+  .phone-menu[data-open] .phone-menu-link {
+    animation: menu-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--i, 0) * 60ms) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-site-header] {
+    transition: none;
+  }
+}

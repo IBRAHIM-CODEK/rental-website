@@ -1,0 +1,42 @@
+/* ---------------------------------------------------------------------
+   The car card ("offset print"), see CarCard.tsx.
+   --------------------------------------------------------------------- */
+
+/* The photo plate has a round bite out of its bottom-right corner, where
+   the go button sits. The mask is see-through inside the circle. */
+.car-card-photo {
+  --bite-center: 2.1rem;
+  --bite-radius: 2.65rem;
+  mask-image: radial-gradient(
+    circle var(--bite-radius) at calc(100% - var(--bite-center)) calc(100% - var(--bite-center)),
+    transparent calc(var(--bite-radius) - 0.5px),
+    #000 var(--bite-radius)
+  );
+}
+
+/* The plates sit out of register (the photo up and to the right of the
+   plate behind it) and slide closer together when the card is pointed at
+   or focused. */
+.car-card-plate,
+.car-card-photo-wrap {
+  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.car-card:is(:hover, :focus-visible) .car-card-photo-wrap {
+  translate: -0.45rem 0.45rem;
+}
+.car-card:is(:hover, :focus-visible) .car-card-plate {
+  translate: 0.45rem -0.45rem;
+}
+
+/* The car type set along the back plate's edge, reading upwards. */
+.car-card-type {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-card-plate,
+  .car-card-photo-wrap {
+    transition: none;
+  }
+}
