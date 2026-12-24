@@ -61,6 +61,26 @@ Errors from those functions are already written for customers. Some also
 carry a short code (for example `account_on_hold`) so a page can react;
 see `src/lib/siteErrors.ts`.
 
+## Security
+
+- The website only has the **publishable** Supabase key. Never put the
+  service-role (secret) key in a `VITE_` variable: everything in those ends
+  up in the browser.
+- Customers never read or write tables directly. Every call is a `site_*`
+  function that checks who is signed in, that their account is active and
+  that the row is theirs. The database refuses an account on hold or closed,
+  even if someone skips the website and calls the function by hand.
+- Licence photos go to the private `verification-documents` bucket. A
+  customer can only add files to their own pending request, and can't read
+  any files back.
+- The built `index.html` carries a Content Security Policy (see
+  `contentSecurityPolicy.ts`): scripts only from the site itself, data only
+  to the site and its Supabase project, and no frames.
+- After signing in, people are only sent to pages on this website
+  (`safeRedirect` in `src/lib/routeGuards.ts`).
+- **On the host**, send the header `Content-Security-Policy: frame-ancestors 'none'`
+  so other sites can't show the website inside a frame.
+
 ## Folders
 
 ```

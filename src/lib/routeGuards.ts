@@ -62,9 +62,10 @@ export async function requireCustomer(returnTo: string): Promise<Profile> {
 }
 
 // Only lets a redirect go to a page on this website ("/cars/123"), never
-// to another site ("//evil.example" or "https://...").
+// to another site ("//evil.example", "/\\evil.example" or "https://...").
+// Browsers read a backslash like a slash, so any backslash is refused.
 export function safeRedirect(target: string | undefined): string {
-  if (target === undefined || !target.startsWith("/") || target.startsWith("//")) {
+  if (target === undefined || !target.startsWith("/") || target.startsWith("//") || target.includes("\\")) {
     return "/account";
   }
   return target;
