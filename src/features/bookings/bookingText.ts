@@ -19,7 +19,7 @@ export function bookingStatusLabel(status: BookingStatus): string {
 // What each status means for the customer.
 const STATUS_EXPLANATIONS: Record<BookingStatus, string> = {
   pending: "We have your request. The branch checks the car and confirms it, usually within a few hours.",
-  confirmed: "Your car is booked. Bring your licence to the branch at pickup and pay there.",
+  confirmed: "Your car is booked. Bring your driving licence to the branch at pickup.",
   active: "You have the car. Return it to the branch by the return time.",
   completed: "You returned the car. Thanks for renting with Flux.",
   cancelled: "This booking was cancelled.",
