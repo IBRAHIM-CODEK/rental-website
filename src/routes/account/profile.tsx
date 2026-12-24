@@ -1,10 +1,166 @@
-// Placeholder: this page is built in its own feature branch.
+// ---------------------------------------------------------------------
+// Details and licence: the customer's details (name, phone, licence,
+// date of birth), and the licence check: send a photo of the licence,
+// which Flux staff check in the admin panel (Users → Verification).
+// ---------------------------------------------------------------------
 import { createFileRoute } from "@tanstack/react-router";
+import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SelectField, TextField } from "@/components/form/FormFields";
+import { SubmitButton } from "@/components/form/SubmitButton";
+import { PageTitle } from "@/components/shared/PageTitle";
+import { useAccountActions } from "@/features/account/useAccountActions";
+import { LICENCE_STATE_CHOICES } from "@/features/account/verificationText";
+import { VerificationCard } from "@/features/account/VerificationCard";
+import { sydneyToday } from "@/lib/sydneyTime";
+import { updateMyProfile } from "@/services/accountService";
+import type { ProfileChanges } from "@/services/accountService";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setProfile } from "@/store/slices/authSlice";
+import type { Profile } from "@/types/site";
 
 export const Route = createFileRoute("/account/profile")({
-  component: Placeholder,
+  component: ProfilePage,
 });
 
-function Placeholder() {
-  return <h1 className="text-2xl font-semibold">Details and licence</h1>;
+function ProfilePage() {
+  const profile = useAppSelector((state) => state.auth.profile);
+  if (profile === null) {
+    return null;
+  }
+
+  return (
+    <>
+      <PageTitle
+        title="Details and licence"
+        description="Keep these up to date: the branch checks them when you pick up a car."
+      />
+      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <DetailsCard profile={profile} />
+        <VerificationCard profile={profile} />
+      </div>
+    </>
+  );
+}
+
+// "" for empty values, so Formik's boxes are never undefined.
+function toFormValues(profile: Profile): ProfileChanges {
+  return {
+    fullName: profile.full_name,
+    phone: profile.phone ?? "",
+    city: profile.city ?? "",
+    dateOfBirth: profile.date_of_birth ?? "",
+    licenceNumber: profile.licence_number ?? "",
+    licenceState: profile.licence_state ?? "",
+    licenceExpiry: profile.licence_expiry ?? "",
+  };
+}
+
+const detailsSchema = Yup.object({
+  fullName: Yup.string().trim().min(2, "Enter your full name").max(120, "That name is too long").required("Enter your full name"),
+  phone: Yup.string().trim().matches(/^[0-9 +()-]{6,20}$/, "Enter a phone number, like 0400 000 000"),
+  city: Yup.string().trim().max(80, "That is too long"),
+  dateOfBirth: Yup.string().test("past", "Check your date of birth", (value) => {
+    return value === undefined || value === "" || value < sydneyToday();
+  }),
+  licenceNumber: Yup.string()
+    .trim()
+    .matches(/^[A-Za-z0-9 -]{4,20}$/, "4 to 20 letters or digits, as on the card"),
+  licenceExpiry: Yup.string().test("future", "This licence has expired", (value) => {
+    return value === undefined || value === "" || value >= sydneyToday();
+  }),
+});
+
+function DetailsCard({ profile }: { profile: Profile }) {
+  const dispatch = useAppDispatch();
+  const session = useAppSelector((state) => state.auth.session);
+  const { handleError } = useAccountActions();
+  const isOnHold = profile.status === "suspended";
+  const isVerified = profile.verification_status === "verified";
+
+  async function handleSubmit(values: ProfileChanges) {
+    try {
+      const updated = await updateMyProfile(values);
+      if (session !== null) {
+        dispatch(setProfile({ loginId: session.user.id, profile: updated }));
+      }
+      if (isVerified && updated.verification_status !== "verified") {
+        toast.warning("Saved. Your licence details changed, so please send your licence to be checked again.");
+        return;
+      }
+      toast.success("Your details are saved.");
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your details</CardTitle>
+        <CardDescription>Signed in as {profile.email}.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Formik
+          initialValues={toFormValues(profile)}
+          validationSchema={detailsSchema}
+          onSubmit={handleSubmit}
+          enableReinitialize
+        >
+          {(formik) => (
+            <Form noValidate className="flex flex-col gap-5">
+              <fieldset disabled={isOnHold} className="grid gap-5 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <TextField
+                    name="fullName"
+                    label="Full name"
+                    autoComplete="name"
+                    description="As it is on your licence. You sign rental agreements with it."
+                  />
+                </div>
+                <TextField name="phone" label="Mobile number" type="tel" autoComplete="tel" />
+                <TextField name="city" label="City" autoComplete="address-level2" />
+                <TextField
+                  name="dateOfBirth"
+                  label="Date of birth"
+                  type="date"
+                  help="Drivers must be old enough on the pickup day (see the rental terms)."
+                />
+                <TextField name="licenceNumber" label="Licence number" autoComplete="off" />
+                <SelectField name="licenceState" label="Licence issued in" options={LICENCE_STATE_CHOICES} />
+                <TextField
+                  name="licenceExpiry"
+                  label="Licence expiry"
+                  type="date"
+                  help="Your licence must be valid until the end of each rental."
+                />
+              </fieldset>
+
+              {isVerified && (
+                <Alert>
+                  <AlertTitle>Changing your licence or date of birth</AlertTitle>
+                  <AlertDescription>
+                    Your licence is checked. If you change the licence number, state, expiry or
+                    your date of birth, it has to be checked again before you can book.
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <SubmitButton
+                busy={formik.isSubmitting}
+                busyLabel="Saving..."
+                disabled={isOnHold || !formik.dirty}
+                className="self-start"
+              >
+                Save details
+              </SubmitButton>
+            </Form>
+          )}
+        </Formik>
+      </CardContent>
+    </Card>
+  );
 }
