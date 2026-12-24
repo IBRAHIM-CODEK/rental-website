@@ -65,8 +65,10 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isSignedIn = session !== null;
+  // A closed account has nothing to manage, so it gets no account links.
+  const isClosed = profile !== null && profile.status === "banned";
   let links = PUBLIC_LINKS;
-  if (isSignedIn) {
+  if (isSignedIn && !isClosed) {
     links = [...PUBLIC_LINKS, ...ACCOUNT_LINKS];
   }
 
@@ -118,9 +120,8 @@ export function SiteHeader() {
             </>
           )}
 
-          {isSignedIn && (
-            <>
-              <Hint text={inboxLabel}>
+          {isSignedIn && !isClosed && (
+            <Hint text={inboxLabel}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -135,8 +136,10 @@ export function SiteHeader() {
                     </span>
                   )}
                 </Button>
-              </Hint>
+            </Hint>
+          )}
 
+          {isSignedIn && (
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={<Button variant="secondary" size="sm" className="hidden md:inline-flex" />}
@@ -162,7 +165,6 @@ export function SiteHeader() {
                   <DropdownMenuItem onClick={() => void handleSignOut()}>Sign out</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </>
           )}
 
           {/* Menu button (phones) */}
@@ -190,8 +192,7 @@ export function SiteHeader() {
                     {link.label}
                   </Link>
                 ))}
-                {isSignedIn && (
-                  <>
+                {isSignedIn && !isClosed && (
                     <Link
                       to="/account"
                       onClick={() => setMenuOpen(false)}
@@ -201,10 +202,11 @@ export function SiteHeader() {
                     >
                       My account
                     </Link>
+                )}
+                {isSignedIn && (
                     <Button variant="secondary" className="mt-4" onClick={() => void handleSignOut()}>
                       Sign out
                     </Button>
-                  </>
                 )}
               </nav>
             </SheetContent>
