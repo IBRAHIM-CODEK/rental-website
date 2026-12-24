@@ -4,7 +4,9 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
@@ -12,6 +14,7 @@ import { AuthCard } from "@/features/account/AuthCard";
 import { supabase } from "@/lib/supabaseClient";
 
 export const Route = createFileRoute("/forgot-password")({
+  head: () => pageTitle("Reset your password"),
   component: ForgotPasswordPage,
 });
 
@@ -49,8 +52,16 @@ function ForgotPasswordPage() {
     <AuthCard title="Forgot your password?" description="We'll email you a link to choose a new one.">
       <Formik initialValues={{ email: "" }} validationSchema={emailSchema} onSubmit={handleSubmit}>
         {(formik) => (
-          <Form noValidate className="flex flex-col gap-5">
-            <TextField name="email" label="Email" type="email" autoComplete="email" />
+          <Form className="flex flex-col gap-5">
+            <TextField
+              name="email"
+              label="Email"
+              type="email"
+              autoComplete="username"
+              required
+              spellCheck={false}
+              enterKeyHint="send"
+            />
             {sendError !== "" && (
               <p role="alert" className="text-sm text-destructive">
                 {sendError}

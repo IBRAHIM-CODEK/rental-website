@@ -1,41 +1,17 @@
+// A loading spinner. It is a native <progress> with no value, so screen
+// readers announce it as busy; styles/spinner.css draws it as a turning
+// ring in the text colour and slows it down for people who ask their
+// system for less motion.
 import { cn } from "cn";
 
-const DOTS = [0, 1, 2, 3, 4];
-
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className, "aria-label": ariaLabel = "Loading", ...props }: React.ComponentProps<"progress">) {
   return (
-    <svg
+    <progress
       data-slot="spinner"
-      role="status"
-      aria-label="Loading"
-      viewBox="0 0 100 100"
-      fill="currentColor"
-      className={cn("size-4", className)}
+      aria-label={ariaLabel}
+      className={cn("loading-spinner size-4", className)}
       {...props}
-    >
-      {DOTS.map((dot) => (
-        <circle key={dot} cx="50" cy="10" r="7" opacity="0">
-          <animateTransform
-            attributeName="transform"
-            type="rotate"
-            values="180 50 50;300 50 50;420 50 50;540 50 50;660 50 50;780 50 50;900 50 50;900 50 50"
-            keyTimes="0;0.08;0.28;0.36;0.44;0.64;0.72;1"
-            dur="4s"
-            begin={`${dot * 0.15}s`}
-            repeatCount="indefinite"
-          />
-          <animate
-            attributeName="opacity"
-            values="1;0"
-            keyTimes="0;0.72"
-            calcMode="discrete"
-            dur="4s"
-            begin={`${dot * 0.15}s`}
-            repeatCount="indefinite"
-          />
-        </circle>
-      ))}
-    </svg>
+    />
   );
 }
 

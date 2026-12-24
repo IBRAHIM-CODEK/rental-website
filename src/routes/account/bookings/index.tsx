@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { CalendarDaysIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -16,6 +17,7 @@ import { fetchMyBookings } from "@/services/bookingsService";
 import type { BookingSummary } from "@/types/site";
 
 export const Route = createFileRoute("/account/bookings/")({
+  head: () => pageTitle("Your bookings"),
   component: MyBookingsPage,
 });
 

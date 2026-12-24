@@ -20,7 +20,8 @@ export function SubmitButton({ busy, busyLabel, children, disabled = false, size
   if (busy) {
     return (
       <Button type="submit" disabled size={size} className={className}>
-        <Spinner data-icon="inline-start" />
+        {/* The words say it's busy, so screen readers skip the spinner. */}
+        <Spinner data-icon="inline-start" aria-hidden="true" />
         {busyLabel}
       </Button>
     );

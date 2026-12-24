@@ -6,7 +6,9 @@
 // ---------------------------------------------------------------------
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { MessageCircleQuestionIcon, MessageSquareWarningIcon } from "lucide-react";
@@ -39,6 +41,7 @@ export interface HelpSearch {
 }
 
 export const Route = createFileRoute("/account/help")({
+  head: () => pageTitle("Help"),
   validateSearch: (search: Record<string, unknown>): HelpSearch => {
     const result: HelpSearch = {};
     if (search.tab === "questions" || search.tab === "complaints") {
@@ -169,10 +172,10 @@ function QuestionsTab({ carId }: { carId: string }) {
             onSubmit={(values, helpers) => handleSubmit(values, () => helpers.resetForm())}
           >
             {(formik) => (
-              <Form noValidate className="flex flex-col gap-5">
+              <Form className="flex flex-col gap-5">
                 <SelectField name="carId" label="About" options={carChoices} disabled={isOnHold} />
-                <TextField name="subject" label="Subject" disabled={isOnHold} />
-                <TextareaField name="message" label="Your question" rows={5} />
+                <TextField name="subject" label="Subject" required disabled={isOnHold} />
+                <TextareaField name="message" label="Your question" rows={5} required disabled={isOnHold} />
                 <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." disabled={isOnHold} className="self-start">
                   Send question
                 </SubmitButton>
@@ -286,10 +289,10 @@ function ComplaintsTab({ bookingId }: { bookingId: string }) {
               onSubmit={(values, helpers) => handleSubmit(values, () => helpers.resetForm())}
             >
               {(formik) => (
-                <Form noValidate className="flex flex-col gap-5">
+                <Form className="flex flex-col gap-5">
                   <SelectField name="bookingId" label="Booking" options={bookingChoices} />
-                  <TextField name="title" label="In a few words" />
-                  <TextareaField name="description" label="What happened?" rows={5} />
+                  <TextField name="title" label="In a few words" required />
+                  <TextareaField name="description" label="What happened?" rows={5} required />
                   <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." className="self-start">
                     Send
                   </SubmitButton>

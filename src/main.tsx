@@ -6,6 +6,8 @@ import { Toaster } from "sonner";
 import { routeTree } from "./routeTree.gen";
 import "./index.css";
 import "./styles/scrollbar.css";
+import "./styles/spinner.css";
+import "./styles/responsive-table.css";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { store } from "@/store/store";
 import { clearSession, setSession } from "@/store/slices/authSlice";

@@ -1,14 +1,47 @@
 import * as React from "react";
 import { cn } from "cn";
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+// A data table (see styles/responsive-table.css).
+//   label         what the table lists, e.g. "Payments". It becomes the
+//                 table's caption (hidden on screen; the card title shows
+//                 it) and names the scrolling box, which keyboard users
+//                 can focus and scroll with the arrow keys.
+//   stackOnNarrow when the table has less than 30rem of room, each row
+//                 becomes a small card. Give every <TableCell> a
+//                 data-label with its column name for this.
+function Table({
+  className,
+  label,
+  stackOnNarrow = false,
+  children,
+  ...props
+}: React.ComponentProps<"table"> & { label?: string; stackOnNarrow?: boolean }) {
+  const captionId = React.useId();
+  const tableClass = cn("w-full caption-bottom text-sm", stackOnNarrow && "stack-on-narrow", className);
+
+  if (label === undefined) {
+    return (
+      <div data-slot="table-container" className="relative w-full overflow-x-auto">
+        <table data-slot="table" className={tableClass} {...props}>
+          {children}
+        </table>
+      </div>
+    );
+  }
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
+    <div
+      data-slot="table-container"
+      role="region"
+      aria-labelledby={captionId}
+      tabIndex={0}
+      className="relative w-full overflow-x-auto rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <table data-slot="table" className={tableClass} {...props}>
+        <caption id={captionId} className="sr-only">
+          {label}
+        </caption>
+        {children}
+      </table>
     </div>
   );
 }
@@ -50,10 +83,11 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+function TableHead({ className, scope = "col", ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
+      scope={scope}
       className={cn(
         "h-12 px-3 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className,

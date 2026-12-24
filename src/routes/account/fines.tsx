@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { ReceiptTextIcon } from "lucide-react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,6 +20,7 @@ import { fetchMyFines } from "@/services/helpService";
 import type { MyFine } from "@/types/site";
 
 export const Route = createFileRoute("/account/fines")({
+  head: () => pageTitle("Traffic fines"),
   component: FinesPage,
 });
 
@@ -85,7 +87,7 @@ function FineTable({ fines, loadError, onRetry }: FineTableProps) {
   }
   return (
     <div className="rounded-2xl border bg-card p-2">
-      <Table>
+      <Table label="Your traffic fines" stackOnNarrow>
         <TableHeader>
           <TableRow>
             <TableHead>When</TableHead>
@@ -100,8 +102,8 @@ function FineTable({ fines, loadError, onRetry }: FineTableProps) {
         <TableBody>
           {fines.map((fine) => (
             <TableRow key={fine.id}>
-              <TableCell>{formatDateTime(fine.offence_at)}</TableCell>
-              <TableCell>
+              <TableCell data-label="When">{formatDateTime(fine.offence_at)}</TableCell>
+              <TableCell data-label="Car">
                 {carName(fine.car)} ({fine.car.plate_number})
                 {fine.booking_id !== null && fine.booking_number !== null && (
                   <Link
@@ -113,15 +115,15 @@ function FineTable({ fines, loadError, onRetry }: FineTableProps) {
                   </Link>
                 )}
               </TableCell>
-              <TableCell>{fine.offence_type}</TableCell>
-              <TableCell>
+              <TableCell data-label="Offence">{fine.offence_type}</TableCell>
+              <TableCell data-label="Notice">
                 {fine.issuer} {fine.notice_number}
               </TableCell>
-              <TableCell>{formatDate(fine.due_date)}</TableCell>
-              <TableCell>
+              <TableCell data-label="Due">{formatDate(fine.due_date)}</TableCell>
+              <TableCell data-label="Status">
                 <StatusBadge value={fine.status} />
               </TableCell>
-              <TableCell className="text-right">{formatMoney(fine.amount)}</TableCell>
+              <TableCell data-label="Amount" className="text-right">{formatMoney(fine.amount)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

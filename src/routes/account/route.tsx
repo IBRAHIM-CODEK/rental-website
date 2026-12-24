@@ -46,7 +46,7 @@ function AccountLayout() {
             to={link.to}
             activeOptions={{ exact: link.exact === true }}
             className="shrink-0 rounded-full border px-3.5 py-1.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-            activeProps={{ className: "border-primary bg-primary text-primary-foreground hover:text-primary-foreground" }}
+            activeProps={{ className: "border-primary bg-primary font-semibold text-primary-foreground hover:text-primary-foreground" }}
           >
             {link.label}
           </Link>

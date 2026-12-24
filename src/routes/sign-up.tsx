@@ -5,12 +5,14 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { MailCheckIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { TextField } from "@/components/form/FormFields";
+import { PasswordField, TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { GoogleIcon } from "@/components/shared/GoogleIcon";
 import { AuthCard } from "@/features/account/AuthCard";
@@ -19,6 +21,7 @@ import { safeRedirect } from "@/lib/routeGuards";
 import { supabase } from "@/lib/supabaseClient";
 
 export const Route = createFileRoute("/sign-up")({
+  head: () => pageTitle("Create your account"),
   component: SignUpPage,
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
     if (typeof search.redirect === "string") {
@@ -32,7 +35,6 @@ interface SignUpValues {
   fullName: string;
   email: string;
   password: string;
-  confirmPassword: string;
 }
 
 // The same minimum the Supabase project asks for.
@@ -44,9 +46,6 @@ const signUpSchema = Yup.object({
   password: Yup.string()
     .min(MINIMUM_PASSWORD_LENGTH, `Use at least ${MINIMUM_PASSWORD_LENGTH} characters`)
     .required("Choose a password"),
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref("password")], "The passwords don't match")
-    .required("Type the password again"),
 });
 
 function SignUpPage() {
@@ -111,27 +110,37 @@ function SignUpPage() {
   return (
     <AuthCard title="Create your account" description="It takes a minute. You can book once your licence is checked.">
       <Formik
-        initialValues={{ fullName: "", email: "", password: "", confirmPassword: "" }}
+        initialValues={{ fullName: "", email: "", password: "" }}
         validationSchema={signUpSchema}
         onSubmit={handleSubmit}
       >
         {(formik) => (
-          <Form noValidate className="flex flex-col gap-5">
+          <Form className="flex flex-col gap-5">
             <TextField
               name="fullName"
               label="Full name"
               autoComplete="name"
+              required
+              enterKeyHint="next"
               description="As it is on your driving licence."
             />
-            <TextField name="email" label="Email" type="email" autoComplete="email" />
             <TextField
+              name="email"
+              label="Email"
+              type="email"
+              autoComplete="username"
+              required
+              spellCheck={false}
+              enterKeyHint="next"
+            />
+            {/* One password box with a "show" button instead of typing it
+                twice. new-password lets the browser suggest a strong one. */}
+            <PasswordField
               name="password"
               label="Password"
-              type="password"
               autoComplete="new-password"
               description={`At least ${MINIMUM_PASSWORD_LENGTH} characters.`}
             />
-            <TextField name="confirmPassword" label="Password again" type="password" autoComplete="new-password" />
 
             {signUpError !== "" && (
               <p role="alert" className="text-sm text-destructive">

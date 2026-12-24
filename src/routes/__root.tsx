@@ -3,13 +3,17 @@
 // loading bar, the header and the footer, and shows the "page not
 // found" page for addresses that don't exist.
 // ---------------------------------------------------------------------
-import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet } from "@tanstack/react-router";
+import { FormErrorAnnouncer } from "@/components/form/errorAnnouncer";
 import { Button } from "@/components/ui/button";
 import { GlobalLoadingBar } from "@/components/layout/GlobalLoadingBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SITE_NAME } from "@/lib/pageTitle";
 
 export const Route = createRootRoute({
+  // Pages without their own title (each page sets one, see lib/pageTitle.ts).
+  head: () => ({ meta: [{ title: SITE_NAME }] }),
   component: RootLayout,
   notFoundComponent: PageNotFound,
 });
@@ -17,12 +21,29 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <div className="flex min-h-screen flex-col">
+      {/* Puts the current page's title in the browser tab. */}
+      <HeadContent />
+      {/* Keyboard users can jump past the header straight to the page.
+          Hidden until it gets focus (the first Tab on every page). */}
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to main content
+      </a>
       <GlobalLoadingBar />
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-8">
+      {/* tabIndex -1 lets the skip link move focus here without adding a
+          Tab stop. */}
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-8 outline-none"
+      >
         <Outlet />
       </main>
       <SiteFooter />
+      <FormErrorAnnouncer />
     </div>
   );
 }

@@ -9,7 +9,9 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { ShieldAlertIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,7 @@ interface WelcomeSearch {
 }
 
 export const Route = createFileRoute("/welcome")({
+  head: () => pageTitle("Finish setting up your account"),
   validateSearch: (search: Record<string, unknown>): WelcomeSearch => {
     if (typeof search.redirect === "string") {
       return { redirect: search.redirect };
@@ -135,14 +138,16 @@ function WelcomePage() {
         onSubmit={handleSubmit}
       >
         {(formik) => (
-          <Form noValidate className="flex flex-col gap-5">
+          <Form className="flex flex-col gap-5">
             <TextField
               name="fullName"
               label="Full name"
               autoComplete="name"
+              required
+              enterKeyHint="next"
               description="As it is on your driving licence. You sign rental agreements with it."
             />
-            <TextField name="phone" label="Mobile number" type="tel" autoComplete="tel" />
+            <TextField name="phone" label="Mobile number" type="tel" autoComplete="tel" enterKeyHint="done" />
 
             {startError !== "" && (
               <p role="alert" className="text-sm text-destructive">

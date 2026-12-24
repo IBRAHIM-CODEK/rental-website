@@ -8,13 +8,15 @@ import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/format";
 import type { CarSummary } from "@/types/site";
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS, carName } from "./carOptions";
-import { CarPhoto } from "./CarPhoto";
+import { CarPhoto, type PhotoPriority } from "./CarPhoto";
 
 interface CarCardProps {
+  // How soon to fetch the photo (see CarPhoto). Default: when scrolled near.
+  photoPriority?: PhotoPriority;
   car: CarSummary;
 }
 
-export function CarCard({ car }: CarCardProps) {
+export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
   return (
     <Link
       to="/cars/$carId"
@@ -22,7 +24,7 @@ export function CarCard({ car }: CarCardProps) {
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors outline-none hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <div className="relative">
-        <CarPhoto imageUrl={car.image_url} alt={carName(car)} className="aspect-[16/10] w-full" />
+        <CarPhoto imageUrl={car.image_url} alt={carName(car)} priority={photoPriority} className="aspect-[16/10] w-full" />
         <Badge variant="secondary" className="absolute top-3 left-3">
           {CATEGORY_LABELS[car.category]}
         </Badge>
@@ -61,4 +63,15 @@ export function CarCard({ car }: CarCardProps) {
       </div>
     </Link>
   );
+}
+
+// The first row of a card grid is on screen when the page opens, so its
+// photos load straight away; the rest wait until scrolled near.
+const CARDS_IN_FIRST_ROW = 3;
+
+export function photoPriorityForCard(index: number): PhotoPriority {
+  if (index < CARDS_IN_FIRST_ROW) {
+    return "eager";
+  }
+  return "lazy";
 }

@@ -5,7 +5,9 @@
 // staff see it straight away in the admin panel and confirm it there.
 // ---------------------------------------------------------------------
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { ArrowLeftIcon, BadgeCheckIcon, CircleAlertIcon, CircleCheckIcon } from "lucide-react";
@@ -66,6 +68,7 @@ export const Route = createFileRoute("/book/$carId")({
     }
     return car;
   },
+  head: ({ loaderData }) => pageTitle(loaderData ? `Book the ${carName(loaderData)}` : "Book a car"),
   component: BookPage,
   pendingComponent: () => <Skeleton className="h-[32rem] rounded-2xl" />,
 });
@@ -118,7 +121,7 @@ function BookPage() {
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <div className="flex flex-col gap-4">
           <Card>
-            <CarPhoto imageUrl={car.image_url} alt={carName(car)} className="aspect-[16/9] w-full" />
+            <CarPhoto imageUrl={car.image_url} alt={carName(car)} priority="main" className="aspect-[16/9] w-full" />
             <CardHeader>
               <CardTitle>{carName(car)}</CardTitle>
               <CardDescription>{formatMoney(car.daily_rate)} a day</CardDescription>
@@ -295,18 +298,16 @@ function AgreementCard({ car, profile, terms, onTermsChanged, canBook, booking }
           onSubmit={handleSubmit}
         >
           {(formik) => (
-            <Form noValidate className="flex flex-col gap-5">
+            <Form className="flex flex-col gap-5">
               <CheckboxField
                 name="agreed"
                 label="I have read the rental agreement and I agree to it."
               />
-              {formik.touched.agreed === true && formik.errors.agreed !== undefined && (
-                <p className="-mt-3 text-sm text-destructive">{formik.errors.agreed}</p>
-              )}
               <TextField
                 name="signedName"
                 label="Sign with your full name"
-                autoComplete="off"
+                autoComplete="name"
+                required
                 placeholder={profile.full_name}
                 description="Typing your name is your signature on this agreement."
               />

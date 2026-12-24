@@ -6,7 +6,9 @@
 // ---------------------------------------------------------------------
 import { useState } from "react";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { Form, Formik } from "formik";
+import { pageTitle } from "@/lib/pageTitle";
+import { Formik } from "formik";
+import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
 import { ArrowLeftIcon, FileTextIcon, MapPinIcon, MessageSquareWarningIcon, PhoneIcon, XCircleIcon } from "lucide-react";
@@ -40,6 +42,7 @@ export const Route = createFileRoute("/account/bookings/$bookingId")({
     }
     return booking;
   },
+  head: ({ loaderData }) => pageTitle(loaderData ? `Booking ${loaderData.booking_number}` : "Booking"),
   component: BookingPage,
   pendingComponent: () => <Skeleton className="h-96 rounded-2xl" />,
   notFoundComponent: () => (
@@ -147,7 +150,7 @@ function TripCard({ booking }: { booking: BookingDetails }) {
   return (
     <Card>
       <CardContent className="grid gap-6 sm:grid-cols-[160px_1fr_1fr]">
-        <CarPhoto imageUrl={booking.car.image_url} alt={carName(booking.car)} className="aspect-[16/10] w-full rounded-xl" />
+        <CarPhoto imageUrl={booking.car.image_url} alt={carName(booking.car)} priority="main" className="aspect-[16/10] w-full rounded-xl" />
         <BranchLine label="Pickup" when={booking.pickup_at} branch={booking.pickup_branch} />
         <BranchLine label="Return" when={booking.return_at} branch={booking.return_branch} />
         <p className="text-sm text-muted-foreground sm:col-span-3">
@@ -218,7 +221,7 @@ function PaymentsCard({ booking }: { booking: BookingDetails }) {
       <CardContent>
         {booking.payments.length === 0 && <p className="text-sm text-muted-foreground">No payments yet.</p>}
         {booking.payments.length > 0 && (
-          <Table>
+          <Table label="Payments" stackOnNarrow>
             <TableHeader>
               <TableRow>
                 <TableHead>Date</TableHead>
@@ -232,14 +235,14 @@ function PaymentsCard({ booking }: { booking: BookingDetails }) {
             <TableBody>
               {booking.payments.map((payment) => (
                 <TableRow key={payment.id}>
-                  <TableCell>{formatDate(payment.paid_at ?? payment.created_at)}</TableCell>
-                  <TableCell>{PAYMENT_KIND_LABELS[payment.kind]}</TableCell>
-                  <TableCell>{PAYMENT_METHOD_LABELS[payment.method]}</TableCell>
-                  <TableCell>{payment.receipt_number ?? "—"}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Date">{formatDate(payment.paid_at ?? payment.created_at)}</TableCell>
+                  <TableCell data-label="For">{PAYMENT_KIND_LABELS[payment.kind]}</TableCell>
+                  <TableCell data-label="How">{PAYMENT_METHOD_LABELS[payment.method]}</TableCell>
+                  <TableCell data-label="Receipt">{payment.receipt_number ?? "—"}</TableCell>
+                  <TableCell data-label="Status">
                     <StatusBadge value={payment.status} />
                   </TableCell>
-                  <TableCell className="text-right">{formatMoney(payment.amount)}</TableCell>
+                  <TableCell data-label="Amount" className="text-right">{formatMoney(payment.amount)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -258,7 +261,7 @@ function ChargesCard({ booking }: { booking: BookingDetails }) {
         <CardDescription>Added by the branch when the car came back (fuel, kilometres, cleaning...).</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table label="Extra charges" stackOnNarrow>
           <TableHeader>
             <TableRow>
               <TableHead>Charge</TableHead>
@@ -269,12 +272,12 @@ function ChargesCard({ booking }: { booking: BookingDetails }) {
           <TableBody>
             {booking.charges.map((charge) => (
               <TableRow key={charge.id}>
-                <TableCell>
+                <TableCell data-label="Charge">
                   {charge.description}
                   {charge.waived && <span className="ml-2 text-xs text-emerald-300">Waived</span>}
                 </TableCell>
-                <TableCell>{formatDate(charge.created_at)}</TableCell>
-                <TableCell className="text-right">{formatMoney(charge.amount)}</TableCell>
+                <TableCell data-label="Added">{formatDate(charge.created_at)}</TableCell>
+                <TableCell data-label="Amount" className="text-right">{formatMoney(charge.amount)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -292,7 +295,7 @@ function FinesCard({ booking }: { booking: BookingDetails }) {
         <CardDescription>Fines received for this car during your rental.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
+        <Table label="Traffic fines" stackOnNarrow>
           <TableHeader>
             <TableRow>
               <TableHead>When</TableHead>
@@ -305,15 +308,15 @@ function FinesCard({ booking }: { booking: BookingDetails }) {
           <TableBody>
             {booking.fines.map((fine) => (
               <TableRow key={fine.id}>
-                <TableCell>{formatDateTime(fine.offence_at)}</TableCell>
-                <TableCell>{fine.offence_type}</TableCell>
-                <TableCell>
+                <TableCell data-label="When">{formatDateTime(fine.offence_at)}</TableCell>
+                <TableCell data-label="Offence">{fine.offence_type}</TableCell>
+                <TableCell data-label="Notice">
                   {fine.issuer} {fine.notice_number}
                 </TableCell>
-                <TableCell>
+                <TableCell data-label="Status">
                   <StatusBadge value={fine.status} />
                 </TableCell>
-                <TableCell className="text-right">{formatMoney(fine.amount)}</TableCell>
+                <TableCell data-label="Amount" className="text-right">{formatMoney(fine.amount)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -418,8 +421,8 @@ function CancelDialog({ booking, open, onOpenChange }: CancelDialogProps) {
         </DialogHeader>
         <Formik initialValues={{ reason: "" }} validationSchema={cancelSchema} onSubmit={handleSubmit}>
           {(formik) => (
-            <Form noValidate className="flex flex-col gap-5">
-              <TextareaField name="reason" label="Why are you cancelling?" rows={3} />
+            <Form className="flex flex-col gap-5">
+              <TextareaField name="reason" label="Why are you cancelling?" rows={3} required />
               <DialogFooter>
                 <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                   Keep booking

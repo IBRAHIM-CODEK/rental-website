@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import { MailIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,6 +21,7 @@ import { setNewMessages } from "@/store/slices/authSlice";
 import type { InboxMessage } from "@/types/site";
 
 export const Route = createFileRoute("/account/inbox")({
+  head: () => pageTitle("Messages"),
   component: InboxPage,
 });
 

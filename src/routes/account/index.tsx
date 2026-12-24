@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { pageTitle } from "@/lib/pageTitle";
 import {
   ArrowRightIcon,
   BadgeCheckIcon,
@@ -29,6 +30,7 @@ import { useAppSelector } from "@/store/hooks";
 import type { BookingSummary } from "@/types/site";
 
 export const Route = createFileRoute("/account/")({
+  head: () => pageTitle("Your account"),
   component: AccountOverviewPage,
 });
 
