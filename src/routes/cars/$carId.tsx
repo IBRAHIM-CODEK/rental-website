@@ -28,6 +28,7 @@ import { HelpTip } from "@/components/shared/HelpTip";
 import { QuoteSummary } from "@/features/booking/QuoteSummary";
 import { useQuote } from "@/features/booking/useQuote";
 import { CarPhoto } from "@/features/cars/CarPhoto";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS, carName } from "@/features/cars/carOptions";
 import { DateTimeInput } from "@/features/cars/DateTimeInput";
 import { useBranches } from "@/features/cars/useCatalog";
@@ -55,9 +56,11 @@ export const Route = createFileRoute("/cars/$carId")({
 function CarPage() {
   const car = Route.useLoaderData();
   const name = carName(car);
+  // The two columns (photo and details, then the price box) rise in.
+  const scope = usePageEntrance<HTMLDivElement>(":scope > div > *");
 
   return (
-    <>
+    <div ref={scope} className="flex flex-col gap-8">
       <Button variant="ghost" size="sm" className="self-start" render={<Link to="/cars" />} nativeButton={false}>
         <ArrowLeftIcon data-icon="inline-start" />
         All cars
@@ -97,7 +100,7 @@ function CarPage() {
           </Button>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

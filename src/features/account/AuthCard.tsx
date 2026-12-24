@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------
 import type { ReactNode } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 
 interface AuthCardProps {
   title: string;
@@ -11,8 +12,11 @@ interface AuthCardProps {
 }
 
 export function AuthCard({ title, description, children }: AuthCardProps) {
+  // The card rises in once when the page opens (only with motion on).
+  const scope = usePageEntrance<HTMLDivElement>("[data-slot=card]");
+
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col py-6">
+    <div ref={scope} className="mx-auto flex w-full max-w-md flex-col py-6">
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">{title}</CardTitle>
