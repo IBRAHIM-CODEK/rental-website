@@ -94,7 +94,14 @@ function CarPage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <div className="flex flex-col gap-6">
           <div data-car-photo className="overflow-hidden rounded-3xl">
-            <CarPhoto imageUrl={car.image_url} alt={name} priority="main" className="aspect-[16/9] w-full rounded-3xl border" />
+            <CarPhoto
+              imageUrl={car.image_url}
+              alt={name}
+              category={car.category}
+              priority="main"
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="aspect-[16/9] w-full rounded-3xl border"
+            />
           </div>
 
           <div className="flex flex-col gap-2">
