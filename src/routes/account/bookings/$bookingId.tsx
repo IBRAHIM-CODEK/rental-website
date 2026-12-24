@@ -33,6 +33,7 @@ import { formatDate, formatDateTime, formatLabel, formatMoney } from "@/lib/form
 import { formatSydney } from "@/lib/sydneyTime";
 import { cancelMyBooking, fetchMyBooking } from "@/services/bookingsService";
 import { ONE_WAY_FEE_NOTE, oneWayFeeStillToCome } from "@/features/bookings/oneWayFee";
+import { BookingComplaints } from "@/features/complaints/BookingComplaints";
 import type { BookingBranch, BookingDetails } from "@/types/site";
 
 export const Route = createFileRoute("/account/bookings/$bookingId")({
@@ -59,6 +60,11 @@ export const Route = createFileRoute("/account/bookings/$bookingId")({
 function BookingPage() {
   const booking = Route.useLoaderData();
   const [cancelOpen, setCancelOpen] = useState(false);
+
+  let complaintButtonVariant: "default" | "secondary" = "secondary";
+  if (booking.status === "active") {
+    complaintButtonVariant = "default";
+  }
 
   return (
     <>
@@ -87,13 +93,15 @@ function BookingPage() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          {/* Always here: a complaint can be about any booking. While the
+              customer has the car it is the main button on the page. */}
           <Button
-            variant="secondary"
-            render={<Link to="/account/help" search={{ tab: "complaints", booking: booking.id }} />}
+            variant={complaintButtonVariant}
+            render={<Link to="/account/complaints" search={{ booking: booking.id }} />}
             nativeButton={false}
           >
             <MessageSquareWarningIcon data-icon="inline-start" />
-            Report a problem
+            Make a complaint
           </Button>
           {booking.can_cancel && (
             <Button variant="destructive" onClick={() => setCancelOpen(true)}>
@@ -112,6 +120,7 @@ function BookingPage() {
           {booking.fines.length > 0 && <FinesCard booking={booking} />}
         </div>
         <div className="flex flex-col gap-6">
+          <BookingComplaints bookingNumber={booking.booking_number} />
           <MoneyCard booking={booking} />
           <InvoicesCard booking={booking} />
           <AgreementCard booking={booking} />

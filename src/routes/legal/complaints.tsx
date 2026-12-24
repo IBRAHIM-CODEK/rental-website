@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------
 // Complaints policy. It follows the steps the system really uses: a
-// complaint raised on the Help page goes to the admin panel's
+// complaint made on the Complaints page goes to the admin panel's
 // Complaints page, a staff member is assigned, and it can only be
 // marked resolved with a written resolution the customer can read.
 // The guiding standard is AS 10002:2022 (complaint management).
@@ -32,10 +32,9 @@ function ComplaintsPolicyPage() {
         <ul>
           <li>
             <strong>About a booking:</strong> sign in and go to{" "}
-            <Link to="/account/help" search={{ tab: "complaints" }}>
-              Help, Problems with a booking
-            </Link>
-            . Pick the booking, sum it up in a few words and tell us what happened. This is the fastest way: it goes
+            <Link to="/account/complaints">Complaints</Link>
+            . Pick the booking, sum it up in a few words and tell us what happened. You can also start from the
+            booking itself: open it under Bookings and choose Make a complaint. This is the fastest way: it goes
             straight to our team with the booking attached.
           </li>
           <li>
@@ -51,7 +50,7 @@ function ComplaintsPolicyPage() {
 
       <section aria-labelledby="what-happens">
         <h2 id="what-happens">What happens next</h2>
-        <p>You can follow your complaint under Help in your account. It goes through these steps:</p>
+        <p>You can follow your complaint under Complaints in your account. It goes through these steps:</p>
         <ol>
           <li>
             <strong>Received.</strong> We confirm we have it within {COMPLAINT_ACKNOWLEDGE_BUSINESS_DAYS} business
