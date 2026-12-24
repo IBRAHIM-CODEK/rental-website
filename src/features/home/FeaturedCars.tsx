@@ -119,9 +119,9 @@ function FeaturedCarsRow({ cars, failed }: FeaturedCarsProps) {
     return <p className="text-muted-foreground">No cars are on the website right now. Check back soon.</p>;
   }
   return (
-    <div data-car-row className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-car-row className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 sm:pb-16 lg:grid-cols-4">
       {cars.map((car, index) => (
-        <div key={car.id} data-car className="flex">
+        <div key={car.id} data-car className="flex sm:even:translate-y-16">
           <CarCard car={car} photoPriority={photoPriorityForCard(index)} />
         </div>
       ))}
