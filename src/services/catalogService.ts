@@ -8,6 +8,10 @@ import type { Branch, CarDetails, CarSummary, Quote, RentalTerms } from "@/types
 // What the car search can filter by. Empty text / null = any.
 export interface CarSearch {
   branchId: string;
+  // A city (any of its branches). Used only when no branch is picked.
+  // The database search doesn't know cities, so the car search keeps
+  // the cars at that city's branches (see searchCars).
+  city: string;
   category: string;
   transmission: string;
   minSeats: number | null;

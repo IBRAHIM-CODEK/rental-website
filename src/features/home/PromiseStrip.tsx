@@ -72,10 +72,10 @@ export function PromiseStrip() {
           >
             <promise.icon aria-hidden="true" className="size-5" />
           </span>
-          <span className="flex flex-col gap-1">
-            <span className="font-semibold">{promise.title}</span>
-            <span className="text-sm text-muted-foreground">{promise.text}</span>
-          </span>
+          <div className="flex flex-col gap-1">
+            <h3 className="font-semibold">{promise.title}</h3>
+            <p className="text-sm text-muted-foreground">{promise.text}</p>
+          </div>
         </li>
       ))}
     </ul>

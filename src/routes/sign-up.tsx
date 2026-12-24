@@ -166,10 +166,18 @@ function SignUpPage() {
             </p>
             <p className="text-xs text-muted-foreground">
               By creating an account you agree to our{" "}
+              <Link to="/legal/website-terms" className="underline underline-offset-4">
+                website terms
+              </Link>{" "}
+              and{" "}
               <Link to="/terms" className="underline underline-offset-4">
                 rental terms
               </Link>
-              .
+              , and that we handle your details as our{" "}
+              <Link to="/legal/privacy" className="underline underline-offset-4">
+                privacy policy
+              </Link>{" "}
+              says.
             </p>
           </Form>
         )}

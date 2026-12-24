@@ -4,9 +4,10 @@
 // ---------------------------------------------------------------------
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { fetchCars } from "@/services/catalogService";
+import { isInCity } from "@/features/cars/cities";
+import { fetchBranches, fetchCars } from "@/services/catalogService";
 import type { CarSearch } from "@/services/catalogService";
-import type { CarSummary } from "@/types/site";
+import type { Branch, CarSummary } from "@/types/site";
 
 type LoadStatus = "idle" | "loading" | "succeeded" | "failed";
 
@@ -21,6 +22,7 @@ interface CarSearchState {
 
 export const EMPTY_CAR_SEARCH: CarSearch = {
   branchId: "",
+  city: "",
   category: "",
   transmission: "",
   minSeats: null,
@@ -38,8 +40,19 @@ const initialState: CarSearchState = {
   latestRequestId: "",
 };
 
-export const searchCars = createAsyncThunk("carSearch/search", async (filters: CarSearch) => {
-  return fetchCars(filters);
+export const searchCars = createAsyncThunk("carSearch/search", async (filters: CarSearch, { getState }) => {
+  const cars = await fetchCars(filters);
+  if (filters.city === "" || filters.branchId !== "") {
+    return cars;
+  }
+  // A city: keep the cars at that city's branches. Use the branches
+  // already loaded, or load them.
+  let branches = (getState() as { catalog: { branches: Branch[] } }).catalog.branches;
+  if (branches.length === 0) {
+    branches = await fetchBranches();
+  }
+  const inCity = new Set(branches.filter((branch) => isInCity(branch, filters.city)).map((branch) => branch.id));
+  return cars.filter((car) => inCity.has(car.branch_id));
 });
 
 const carSearchSlice = createSlice({

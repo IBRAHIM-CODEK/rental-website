@@ -2,11 +2,12 @@
 // Home page. From top to bottom:
 //   1. the hero: full-screen night photo, headline and the car search
 //   2. four facts about renting with Flux
-//   3. a band of the cities we're in, moving with the scroll
+//   3. a band of the cities we're in (from the admin panel's branches),
+//      moving with the scroll; choosing a city lists its cars
 //   4. car types on a 3D ring that turns as you scroll (a grid on
 //      phones and with motion off)
 //   5. the cheapest cars, dealt out like a hand of cards
-//   6. live numbers on rolling odometer digits
+//   6. live numbers (checked every minute) on rolling odometer digits
 //   7. the four steps, driving sideways past as you scroll
 //   8. a closing call to action that opens out to the full screen
 //   9. the branches, as a list of very large names
@@ -19,6 +20,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageTitle } from "@/lib/pageTitle";
+import { citiesOf } from "@/features/cars/cities";
 import { useBranches } from "@/features/cars/useCatalog";
 import { BranchPicker } from "@/features/home/BranchPicker";
 import { CarTypes } from "@/features/home/CarTypes";
@@ -29,11 +31,12 @@ import { FleetNumbers } from "@/features/home/FleetNumbers";
 import { HomeHero } from "@/features/home/HomeHero";
 import { HowItWorks } from "@/features/home/HowItWorks";
 import { PromiseStrip } from "@/features/home/PromiseStrip";
-import { countCities, useHomeCatalog, type CarTypeSummary } from "@/features/home/useHomeCatalog";
+import { useHomeCatalog, type CarTypeSummary } from "@/features/home/useHomeCatalog";
+import { useLiveFleet } from "@/features/home/useLiveFleet";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
 import { useAppDispatch } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
-import type { Branch, CarCategory } from "@/types/site";
+import type { CarCategory } from "@/types/site";
 
 export const Route = createFileRoute("/")({
   head: () => pageTitle("Rent a car"),
@@ -45,6 +48,7 @@ function HomePage() {
   const dispatch = useAppDispatch();
   const { branches } = useBranches();
   const catalog = useHomeCatalog();
+  const liveFleet = useLiveFleet();
 
   // Every way into the car list from here (the search, a car type, a
   // branch) sets the search first, then opens the list.
@@ -66,18 +70,13 @@ function HomePage() {
       <div className="flex flex-col gap-24 pt-4 sm:gap-36">
         <PromiseStrip />
 
-        <CityBand cities={cityNames(branches)} />
+        <CityBand cities={citiesOf(branches)} branches={branches} onChoose={(city) => openCarList({ city, branchId: "" })} />
 
         <CarTypes carTypes={carTypes} onChoose={(category: CarCategory) => openCarList({ category })} />
 
         <FeaturedCars cars={catalog.featuredCars} failed={catalog.failed} />
 
-        <FleetNumbers
-          totalCars={catalog.totalCars}
-          branchCount={branches.length}
-          cityCount={countCities(branches)}
-          lowestDailyRate={catalog.lowestDailyRate}
-        />
+        <FleetNumbers fleet={liveFleet} />
 
         <HowItWorks />
 
@@ -101,21 +100,10 @@ function HomePage() {
                 </Button>
               </div>
             </div>
-            <BranchPicker branches={branches} onChoose={(branchId) => openCarList({ branchId })} />
+            <BranchPicker branches={branches} onChoose={(branchId) => openCarList({ branchId, city: "" })} />
           </section>
         )}
       </div>
     </>
   );
-}
-
-// Each city once, in the order the branches come.
-function cityNames(branches: Branch[]): string[] {
-  const cities: string[] = [];
-  for (const branch of branches) {
-    if (!cities.includes(branch.city)) {
-      cities.push(branch.city);
-    }
-  }
-  return cities;
 }

@@ -27,6 +27,13 @@ import { Route as AccountProfileRouteImport } from './routes/account/profile'
 import { Route as BookCarIdRouteImport } from './routes/book.$carId'
 import { Route as CarsIndexRouteImport } from './routes/cars/index'
 import { Route as CarsCarIdRouteImport } from './routes/cars/$carId'
+import { Route as LegalIndexRouteImport } from './routes/legal/index'
+import { Route as LegalAccessibilityRouteImport } from './routes/legal/accessibility'
+import { Route as LegalComplaintsRouteImport } from './routes/legal/complaints'
+import { Route as LegalComplianceRouteImport } from './routes/legal/compliance'
+import { Route as LegalCookiesRouteImport } from './routes/legal/cookies'
+import { Route as LegalPrivacyRouteImport } from './routes/legal/privacy'
+import { Route as LegalWebsiteTermsRouteImport } from './routes/legal/website-terms'
 import { Route as AccountBookingsIndexRouteImport } from './routes/account/bookings/index'
 import { Route as AccountBookingsBookingIdRouteImport } from './routes/account/bookings/$bookingId'
 import { Route as AccountInvoicesInvoiceIdRouteImport } from './routes/account/invoices.$invoiceId'
@@ -121,6 +128,41 @@ const CarsCarIdRoute = CarsCarIdRouteImport.update({
   path: '/cars/$carId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LegalIndexRoute = LegalIndexRouteImport.update({
+  id: '/legal/',
+  path: '/legal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalAccessibilityRoute = LegalAccessibilityRouteImport.update({
+  id: '/legal/accessibility',
+  path: '/legal/accessibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalComplaintsRoute = LegalComplaintsRouteImport.update({
+  id: '/legal/complaints',
+  path: '/legal/complaints',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalComplianceRoute = LegalComplianceRouteImport.update({
+  id: '/legal/compliance',
+  path: '/legal/compliance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalCookiesRoute = LegalCookiesRouteImport.update({
+  id: '/legal/cookies',
+  path: '/legal/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
+  id: '/legal/privacy',
+  path: '/legal/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalWebsiteTermsRoute = LegalWebsiteTermsRouteImport.update({
+  id: '/legal/website-terms',
+  path: '/legal/website-terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountBookingsIndexRoute = AccountBookingsIndexRouteImport.update({
   id: '/bookings/',
   path: '/bookings/',
@@ -156,8 +198,15 @@ export interface FileRoutesByFullPath {
   '/account/profile': typeof AccountProfileRoute
   '/book/$carId': typeof BookCarIdRoute
   '/cars/$carId': typeof CarsCarIdRoute
+  '/legal/accessibility': typeof LegalAccessibilityRoute
+  '/legal/complaints': typeof LegalComplaintsRoute
+  '/legal/compliance': typeof LegalComplianceRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/website-terms': typeof LegalWebsiteTermsRoute
   '/account/': typeof AccountIndexRoute
   '/cars/': typeof CarsIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/account/bookings/$bookingId': typeof AccountBookingsBookingIdRoute
   '/account/invoices/$invoiceId': typeof AccountInvoicesInvoiceIdRoute
   '/account/bookings/': typeof AccountBookingsIndexRoute
@@ -178,8 +227,15 @@ export interface FileRoutesByTo {
   '/account/profile': typeof AccountProfileRoute
   '/book/$carId': typeof BookCarIdRoute
   '/cars/$carId': typeof CarsCarIdRoute
+  '/legal/accessibility': typeof LegalAccessibilityRoute
+  '/legal/complaints': typeof LegalComplaintsRoute
+  '/legal/compliance': typeof LegalComplianceRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/website-terms': typeof LegalWebsiteTermsRoute
   '/account': typeof AccountIndexRoute
   '/cars': typeof CarsIndexRoute
+  '/legal': typeof LegalIndexRoute
   '/account/bookings/$bookingId': typeof AccountBookingsBookingIdRoute
   '/account/invoices/$invoiceId': typeof AccountInvoicesInvoiceIdRoute
   '/account/bookings': typeof AccountBookingsIndexRoute
@@ -202,8 +258,15 @@ export interface FileRoutesById {
   '/account/profile': typeof AccountProfileRoute
   '/book/$carId': typeof BookCarIdRoute
   '/cars/$carId': typeof CarsCarIdRoute
+  '/legal/accessibility': typeof LegalAccessibilityRoute
+  '/legal/complaints': typeof LegalComplaintsRoute
+  '/legal/compliance': typeof LegalComplianceRoute
+  '/legal/cookies': typeof LegalCookiesRoute
+  '/legal/privacy': typeof LegalPrivacyRoute
+  '/legal/website-terms': typeof LegalWebsiteTermsRoute
   '/account/': typeof AccountIndexRoute
   '/cars/': typeof CarsIndexRoute
+  '/legal/': typeof LegalIndexRoute
   '/account/bookings/$bookingId': typeof AccountBookingsBookingIdRoute
   '/account/invoices/$invoiceId': typeof AccountInvoicesInvoiceIdRoute
   '/account/bookings/': typeof AccountBookingsIndexRoute
@@ -227,8 +290,15 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/book/$carId'
     | '/cars/$carId'
+    | '/legal/accessibility'
+    | '/legal/complaints'
+    | '/legal/compliance'
+    | '/legal/cookies'
+    | '/legal/privacy'
+    | '/legal/website-terms'
     | '/account/'
     | '/cars/'
+    | '/legal/'
     | '/account/bookings/$bookingId'
     | '/account/invoices/$invoiceId'
     | '/account/bookings/'
@@ -249,8 +319,15 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/book/$carId'
     | '/cars/$carId'
+    | '/legal/accessibility'
+    | '/legal/complaints'
+    | '/legal/compliance'
+    | '/legal/cookies'
+    | '/legal/privacy'
+    | '/legal/website-terms'
     | '/account'
     | '/cars'
+    | '/legal'
     | '/account/bookings/$bookingId'
     | '/account/invoices/$invoiceId'
     | '/account/bookings'
@@ -272,8 +349,15 @@ export interface FileRouteTypes {
     | '/account/profile'
     | '/book/$carId'
     | '/cars/$carId'
+    | '/legal/accessibility'
+    | '/legal/complaints'
+    | '/legal/compliance'
+    | '/legal/cookies'
+    | '/legal/privacy'
+    | '/legal/website-terms'
     | '/account/'
     | '/cars/'
+    | '/legal/'
     | '/account/bookings/$bookingId'
     | '/account/invoices/$invoiceId'
     | '/account/bookings/'
@@ -292,7 +376,14 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   BookCarIdRoute: typeof BookCarIdRoute
   CarsCarIdRoute: typeof CarsCarIdRoute
+  LegalAccessibilityRoute: typeof LegalAccessibilityRoute
+  LegalComplaintsRoute: typeof LegalComplaintsRoute
+  LegalComplianceRoute: typeof LegalComplianceRoute
+  LegalCookiesRoute: typeof LegalCookiesRoute
+  LegalPrivacyRoute: typeof LegalPrivacyRoute
+  LegalWebsiteTermsRoute: typeof LegalWebsiteTermsRoute
   CarsIndexRoute: typeof CarsIndexRoute
+  LegalIndexRoute: typeof LegalIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -423,6 +514,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CarsCarIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/legal/': {
+      id: '/legal/'
+      path: '/legal'
+      fullPath: '/legal/'
+      preLoaderRoute: typeof LegalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/accessibility': {
+      id: '/legal/accessibility'
+      path: '/legal/accessibility'
+      fullPath: '/legal/accessibility'
+      preLoaderRoute: typeof LegalAccessibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/complaints': {
+      id: '/legal/complaints'
+      path: '/legal/complaints'
+      fullPath: '/legal/complaints'
+      preLoaderRoute: typeof LegalComplaintsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/compliance': {
+      id: '/legal/compliance'
+      path: '/legal/compliance'
+      fullPath: '/legal/compliance'
+      preLoaderRoute: typeof LegalComplianceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/cookies': {
+      id: '/legal/cookies'
+      path: '/legal/cookies'
+      fullPath: '/legal/cookies'
+      preLoaderRoute: typeof LegalCookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/privacy': {
+      id: '/legal/privacy'
+      path: '/legal/privacy'
+      fullPath: '/legal/privacy'
+      preLoaderRoute: typeof LegalPrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal/website-terms': {
+      id: '/legal/website-terms'
+      path: '/legal/website-terms'
+      fullPath: '/legal/website-terms'
+      preLoaderRoute: typeof LegalWebsiteTermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account/bookings/': {
       id: '/account/bookings/'
       path: '/bookings'
@@ -486,7 +626,14 @@ const rootRouteChildren: RootRouteChildren = {
   WelcomeRoute: WelcomeRoute,
   BookCarIdRoute: BookCarIdRoute,
   CarsCarIdRoute: CarsCarIdRoute,
+  LegalAccessibilityRoute: LegalAccessibilityRoute,
+  LegalComplaintsRoute: LegalComplaintsRoute,
+  LegalComplianceRoute: LegalComplianceRoute,
+  LegalCookiesRoute: LegalCookiesRoute,
+  LegalPrivacyRoute: LegalPrivacyRoute,
+  LegalWebsiteTermsRoute: LegalWebsiteTermsRoute,
   CarsIndexRoute: CarsIndexRoute,
+  LegalIndexRoute: LegalIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

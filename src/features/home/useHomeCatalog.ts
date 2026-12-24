@@ -3,13 +3,13 @@
 // really on the website right now (the same list the car search uses),
 // so nothing on the home page is made up:
 //   * the cheapest few cars,
-//   * for each car type: how many there are and the lowest daily rate,
-//   * how many cars, branches and cities there are in total.
+//   * for each car type: how many there are and the lowest daily rate.
+// (The live numbers further down have their own check: useLiveFleet.)
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
 import { fetchCars } from "@/services/catalogService";
 import { EMPTY_CAR_SEARCH } from "@/store/slices/carSearchSlice";
-import type { Branch, CarCategory, CarSummary } from "@/types/site";
+import type { CarCategory, CarSummary } from "@/types/site";
 
 // How many cars the "cars to start with" row shows.
 const FEATURED_CAR_COUNT = 4;
@@ -24,8 +24,6 @@ export interface HomeCatalog {
   // null while loading.
   featuredCars: CarSummary[] | null;
   carTypes: CarTypeSummary[];
-  totalCars: number;
-  lowestDailyRate: number | null;
   failed: boolean;
 }
 
@@ -56,7 +54,7 @@ export function useHomeCatalog(): HomeCatalog {
   }, []);
 
   if (cars === null) {
-    return { featuredCars: null, carTypes: [], totalCars: 0, lowestDailyRate: null, failed };
+    return { featuredCars: null, carTypes: [], failed };
   }
 
   // The list comes sorted by daily rate, cheapest first.
@@ -74,15 +72,6 @@ export function useHomeCatalog(): HomeCatalog {
     }
   }
 
-  let lowestDailyRate: number | null = null;
-  if (cars.length > 0) {
-    lowestDailyRate = Math.min(...cars.map((car) => car.daily_rate));
-  }
-
-  return { featuredCars, carTypes, totalCars: cars.length, lowestDailyRate, failed };
+  return { featuredCars, carTypes, failed };
 }
 
-// How many different cities the open branches are in.
-export function countCities(branches: Branch[]): number {
-  return new Set(branches.map((branch) => branch.city.trim().toLowerCase())).size;
-}

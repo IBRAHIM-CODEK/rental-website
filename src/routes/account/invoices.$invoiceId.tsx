@@ -74,7 +74,7 @@ function InvoicePage() {
         )}
 
         <section className="mt-6">
-          <p className="text-xs tracking-wide text-zinc-500">Billed to</p>
+          <h2 className="font-semibold">Billed to</h2>
           <p className="font-medium">{invoice.customer_name}</p>
           <p className="text-zinc-600">{invoice.customer_email}</p>
         </section>
