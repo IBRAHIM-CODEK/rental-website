@@ -57,4 +57,26 @@ export function whenMouseMotionAllowed(setup: () => void | (() => void)) {
   return media;
 }
 
+// The big scroll set pieces (pinned sections, the 3D ring, sideways
+// scrolling) need room, so they only run on wide screens. Phones and
+// tablets get the plain layout of the same content.
+export const WIDE_MOTION_OK = `${MOTION_OK} and (min-width: 1024px)`;
+
+// For components that pick between "wide set piece", "small screen
+// motion" and "no motion". Use it with gsap.matchMedia().add(MOTION_SETS,
+// (context) => { const { wide, narrow } = context.conditions!; ... }).
+// When motion is off neither is true, so nothing is set up.
+export const MOTION_SETS = {
+  wide: WIDE_MOTION_OK,
+  narrow: `${MOTION_OK} and (max-width: 1023.98px)`,
+};
+
+// After a section that waited for data adds a pinned set piece, the
+// sections below it must measure their scroll positions again (a pin
+// adds scroll length above them). Call this once the new triggers exist.
+export function remeasureScroll() {
+  ScrollTrigger.sort();
+  ScrollTrigger.refresh();
+}
+
 export { gsap, ScrollTrigger, SplitText, useGSAP };

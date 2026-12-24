@@ -1,20 +1,24 @@
 // ---------------------------------------------------------------------
-// The last call to action on the home page: a wide night-sky photo with
-// a short line and the two next steps.
+// The closing call to action: a full-screen photo of a road under the
+// stars, a very large question low on the left, and two buttons.
 //
-// Motion:
-//   * as the banner scrolls into view its corners open out (clip-path)
-//     and the photo settles from a zoom, tied to the scroll position;
-//   * with a mouse, the main button leans a little towards the pointer
-//     (a "magnetic" button). Touch screens and reduced motion get a
-//     normal button.
+// Motion (tied to the scroll, so it moves at the visitor's pace):
+//   * the photo starts as a small window right of centre and opens out
+//     to the full width of the screen as the section scrolls up, while
+//     the photo inside settles from a zoom;
+//   * the question's words rise from behind their lines in step with
+//     the opening;
+//   * with a mouse, the "Find a car" button leans toward the pointer
+//     (a "magnetic" button).
+// With motion off it is simply the full photo with the words on it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { SitePhoto } from "@/components/shared/SitePhoto";
-import { gsap, useGSAP, whenMotionAllowed, whenMouseMotionAllowed } from "@/lib/motion";
+import { gsap, SplitText, useGSAP, whenMotionAllowed, whenMouseMotionAllowed } from "@/lib/motion";
 import { useAppSelector } from "@/store/hooks";
+import "./home.css";
 
 export function ClosingBanner() {
   const scope = useRef<HTMLElement>(null);
@@ -23,21 +27,38 @@ export function ClosingBanner() {
   useGSAP(
     () => {
       whenMotionAllowed(() => {
-        const passing = { trigger: scope.current, start: "top bottom", end: "top 25%", scrub: 0.5 };
+        const opening = { trigger: scope.current, start: "top bottom", end: "top top", scrub: 0.6 };
         gsap.fromTo(
           "[data-banner-frame]",
-          { clipPath: "inset(6% 3% 6% 3% round 2.5rem)" },
-          { clipPath: "inset(0% 0% 0% 0% round 1.5rem)", ease: "none", scrollTrigger: passing },
+          { clipPath: "inset(22% 12% 22% 46% round 2rem)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "power1.inOut", scrollTrigger: opening },
         );
-        gsap.fromTo("[data-banner-photo]", { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: passing });
-        gsap.from("[data-banner-words] > *", {
+        gsap.fromTo("[data-banner-photo]", { scale: 1.5 }, { scale: 1, ease: "none", scrollTrigger: opening });
+
+        const split = SplitText.create("[data-banner-title]", {
+          type: "lines,words",
+          mask: "lines",
+          autoSplit: true,
+          onSplit(self) {
+            return gsap.from(self.words, {
+              yPercent: 110,
+              stagger: 0.08,
+              ease: "power2.out",
+              scrollTrigger: { trigger: scope.current, start: "top 55%", end: "top 5%", scrub: 0.6 },
+            });
+          },
+        });
+
+        gsap.from("[data-banner-fade]", {
           opacity: 0,
           y: 24,
-          duration: 0.8,
           stagger: 0.1,
+          duration: 0.9,
           clearProps: "opacity,transform",
-          scrollTrigger: { trigger: scope.current, start: "top 60%", once: true },
+          scrollTrigger: { trigger: scope.current, start: "top 15%", once: true },
         });
+
+        return () => split.revert();
       });
 
       // The magnetic button: quickTo makes one smooth tween per axis
@@ -51,8 +72,8 @@ export function ClosingBanner() {
         const moveY = gsap.quickTo(button, "y", { duration: 0.5, ease: "power3.out" });
         function follow(event: PointerEvent) {
           const box = button!.getBoundingClientRect();
-          moveX((event.clientX - (box.left + box.width / 2)) * 0.3);
-          moveY((event.clientY - (box.top + box.height / 2)) * 0.3);
+          moveX((event.clientX - (box.left + box.width / 2)) * 0.35);
+          moveY((event.clientY - (box.top + box.height / 2)) * 0.35);
         }
         function settle() {
           moveX(0);
@@ -83,31 +104,40 @@ export function ClosingBanner() {
   }
 
   return (
-    <section ref={scope} aria-labelledby="banner-title">
-      <div data-banner-frame className="relative isolate overflow-hidden rounded-3xl border">
-        <div className="absolute inset-0 -z-10">
-          <div data-banner-photo className="size-full">
-            <SitePhoto
-              folder="home"
-              name="road-stars"
-              widths={[1280, 1920, 2560]}
-              sizes="(min-width: 1152px) 1152px, 100vw"
-              alt=""
-              className="size-full"
-              imgClassName="object-[60%_55%]"
-            />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/50 to-transparent" />
+    <section
+      ref={scope}
+      aria-labelledby="banner-title"
+      className="relative isolate flex min-h-[max(100svh,36rem)] w-screen max-w-none flex-col justify-end self-center"
+    >
+      <div data-banner-frame className="absolute inset-0 -z-10 overflow-hidden">
+        <div data-banner-photo className="size-full">
+          <SitePhoto
+            folder="home"
+            name="road-stars"
+            widths={[1280, 1920, 2560]}
+            sizes="100vw"
+            alt=""
+            className="size-full"
+            imgClassName="object-[62%_55%]"
+          />
         </div>
+        <div className="absolute inset-0 bg-gradient-to-tr from-background via-background/55 to-transparent" />
+      </div>
 
-        <div data-banner-words className="flex min-h-[28rem] max-w-xl flex-col justify-center gap-5 px-6 py-14 sm:px-12">
-          <h2 id="banner-title" className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Long drive coming up?
-          </h2>
-          <p className="text-lg text-foreground/80">
+      <div className="flex flex-col gap-8 px-4 pt-32 pb-16 sm:px-8 sm:pb-20 lg:px-12">
+        <h2
+          id="banner-title"
+          data-banner-title
+          data-split-room
+          className="max-w-5xl text-[clamp(3rem,8vw,8.5rem)] leading-[0.88] text-balance font-semibold tracking-[-0.05em]"
+        >
+          Long drive coming up?
+        </h2>
+        <div className="flex flex-col gap-6 lg:ml-[8%] lg:max-w-lg">
+          <p data-banner-fade className="text-lg text-foreground/85">
             Choose your dates and see which cars are free, with the full price before you ask for anything.
           </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div data-banner-fade className="flex flex-wrap gap-3">
             <Button data-magnetic size="lg" render={<Link to="/cars" />} nativeButton={false}>
               Find a car
             </Button>
