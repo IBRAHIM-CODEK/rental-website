@@ -25,11 +25,15 @@
 // animation when the component goes away.
 // ---------------------------------------------------------------------
 import { gsap } from "gsap";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+// Draggable + InertiaPlugin: things you can drag or swipe that keep
+// gliding after you let go (the car-type ring).
+gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, useGSAP);
 
 // One gentle curve for the whole site, so everything feels related.
 gsap.defaults({ ease: "power3.out", duration: 0.8 });
@@ -79,4 +83,4 @@ export function remeasureScroll() {
   ScrollTrigger.refresh();
 }
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+export { Draggable, gsap, ScrollTrigger, SplitText, useGSAP };

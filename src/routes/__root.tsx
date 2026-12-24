@@ -3,13 +3,15 @@
 // loading bar, the header and the footer, and shows the "page not
 // found" page for addresses that don't exist.
 // ---------------------------------------------------------------------
-import { createRootRoute, HeadContent, Link, Outlet } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { createRootRoute, HeadContent, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { FormErrorAnnouncer } from "@/components/form/errorAnnouncer";
 import { Button } from "@/components/ui/button";
 import { GlobalLoadingBar } from "@/components/layout/GlobalLoadingBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SITE_NAME } from "@/lib/pageTitle";
+import { EASE_OUT, motionAllowed } from "@/lib/lightMotion";
 
 export const Route = createRootRoute({
   // Pages without their own title (each page sets one, see lib/pageTitle.ts).
@@ -19,6 +21,26 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
+  const mainRef = useRef<HTMLElement>(null);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  // Each new page arrives with a short fade and rise (0.4 seconds, and
+  // nothing waits for it). The home page has its own opening instead.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (main === null || pathname === "/" || !motionAllowed()) {
+      return;
+    }
+    const arrival = main.animate(
+      [
+        { opacity: 0, transform: "translateY(14px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 400, easing: EASE_OUT },
+    );
+    return () => arrival.cancel();
+  }, [pathname]);
+
   return (
     // overflow-x-clip: full-width sections (the home page photos) are as
     // wide as the window, scrollbar included; this stops a sideways scroll.
@@ -38,6 +60,7 @@ function RootLayout() {
       {/* tabIndex -1 lets the skip link move focus here without adding a
           Tab stop. */}
       <main
+        ref={mainRef}
         id="main-content"
         tabIndex={-1}
         className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-8 outline-none"

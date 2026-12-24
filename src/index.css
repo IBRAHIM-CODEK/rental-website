@@ -149,3 +149,12 @@
     color: black !important;
   }
 }
+
+/* Headlines split into masked lines or letters (SplitText masks): give each
+   line's mask a little room above and below, so tight line spacing
+   doesn't cut off descenders (the tail of a "y") or accents. */
+[data-split-room] > *,
+[data-split-room] [data-split-line] > * {
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.16em;
+}

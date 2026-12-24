@@ -8,8 +8,12 @@
 /* Car types as a 3D ring (CarTypes.tsx). Each card stands on the ring
    at its own angle; GSAP turns the ring itself. */
 [data-ring="on"] [data-ring-stage] {
-  perspective: 1500px;
+  perspective: var(--ring-perspective, 1500px);
   perspective-origin: 50% 40%;
+  padding-block: 2rem;
+  /* Sideways drags turn the ring; up and down still scroll the page. */
+  touch-action: pan-y;
+  user-select: none;
 }
 
 [data-ring="on"] [data-ring-track] {
@@ -55,12 +59,14 @@
   display: block;
 }
 
-[data-ring="on"] [data-ring-layout] {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  align-items: center;
-  min-height: 100svh;
-  padding-block: 7rem 3rem;
+@media (min-width: 1024px) {
+  [data-ring="on"] [data-ring-layout] {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 7rem 3rem;
+  }
 }
 
 /* The big names of the types, stacked; only the one in front shows. */
@@ -76,13 +82,4 @@
 [data-ring-label][data-active] {
   opacity: 1;
   translate: 0 0;
-}
-
-/* Headlines split into masked lines (SplitText mask: "lines"): give each
-   line's mask a little room above and below, so tight line spacing
-   doesn't cut off descenders (the tail of a "y") or accents. */
-[data-split-room] > *,
-[data-split-room] [data-split-line] > * {
-  padding-block: 0.06em 0.16em;
-  margin-block: -0.06em -0.16em;
 }

@@ -15,7 +15,7 @@ import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { FilterSelect } from "@/components/shared/FilterSelect";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { PageTitle } from "@/components/shared/PageTitle";
-import { CarCard, photoPriorityForCard } from "@/features/cars/CarCard";
+import { CarGrid } from "@/features/cars/CarGrid";
 import { usePageEntrance } from "@/lib/usePageEntrance";
 import { CarSearchBar } from "@/features/cars/CarSearchBar";
 import {
@@ -74,7 +74,7 @@ function CarsPage() {
   }
 
   // The title, search and filters rise in when the page opens. The
-  // results are left alone: they change with every filter.
+  // results have their own motion (see CarGrid).
   const scope = usePageEntrance<HTMLDivElement>(":scope > :nth-child(-n+3)");
 
   let countText = `${cars.length} cars`;
@@ -130,11 +130,7 @@ function CarsPage() {
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {countText}
         </p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.map((car, index) => (
-            <CarCard key={car.id} car={car} photoPriority={photoPriorityForCard(index)} />
-          ))}
-        </div>
+        <CarGrid cars={cars} />
       </CarResults>
     </div>
   );

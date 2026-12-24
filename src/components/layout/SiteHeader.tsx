@@ -4,7 +4,7 @@
 // right either Sign in / Sign up or the customer's inbox and menu.
 // On phones the links move into a menu that slides in.
 // ---------------------------------------------------------------------
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { LinkProps } from "@tanstack/react-router";
 import { BellIcon, MenuIcon, UserRoundIcon } from "lucide-react";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Hint } from "@/components/shared/Hint";
+import { mouseMotionAllowed } from "@/lib/lightMotion";
 import { supabase } from "@/lib/supabaseClient";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { clearSession } from "@/store/slices/authSlice";
@@ -66,6 +67,7 @@ export function SiteHeader() {
   const profile = useAppSelector((state) => state.auth.profile);
   const newMessages = useNewMessageCount();
   const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
 
   const isSignedIn = session !== null;
   // A closed account has nothing to manage, so it gets no account links.
@@ -87,6 +89,45 @@ export function SiteHeader() {
     await navigate({ to: "/" });
   }
 
+  // With a mouse: a soft highlight glides under the link you point at,
+  // from link to link, and fades when the pointer leaves the links.
+  useEffect(() => {
+    const nav = navRef.current;
+    const pill = nav?.querySelector<HTMLElement>("[data-nav-pill]");
+    if (!nav || !pill || !mouseMotionAllowed()) {
+      return;
+    }
+    let visible = false;
+    function point(event: PointerEvent) {
+      const link = (event.target as HTMLElement).closest("a");
+      if (!pill || link === null) {
+        return;
+      }
+      if (!visible) {
+        // First link: appear in place instead of sliding in from the left.
+        pill.style.transition = "opacity 0.2s";
+        visible = true;
+      } else {
+        pill.style.transition = "opacity 0.2s, translate 0.4s var(--ease-out-soft), width 0.4s var(--ease-out-soft)";
+      }
+      pill.style.translate = `${link.offsetLeft}px 0`;
+      pill.style.width = `${link.offsetWidth}px`;
+      pill.style.opacity = "1";
+    }
+    function leave() {
+      visible = false;
+      if (pill) {
+        pill.style.opacity = "0";
+      }
+    }
+    nav.addEventListener("pointerover", point);
+    nav.addEventListener("pointerleave", leave);
+    return () => {
+      nav.removeEventListener("pointerover", point);
+      nav.removeEventListener("pointerleave", leave);
+    };
+  }, [links.length]);
+
   let inboxLabel = "Messages";
   if (newMessages > 0) {
     inboxLabel = `Messages: ${newMessages} new`;
@@ -98,7 +139,12 @@ export function SiteHeader() {
         <Brand />
 
         {/* Links (bigger screens) */}
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
+        <nav ref={navRef} aria-label="Main" className="relative ml-4 hidden items-center gap-1 md:flex">
+          <span
+            data-nav-pill
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 h-full rounded-lg bg-white/[0.06] opacity-0 [--ease-out-soft:cubic-bezier(0.22,1,0.36,1)]"
+          />
           {links.map((link) => (
             <Link
               key={link.label}

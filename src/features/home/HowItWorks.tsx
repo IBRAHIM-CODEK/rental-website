@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------------
 // The four steps from finding a car to driving it away. They really are
-// a sequence, so they are numbered, with very large outlined numbers.
+// a sequence, so they are numbered, with very large numbers filled
+// with the photo of the night road (the photo shows through the digits).
 //
 // Two layouts, the same steps:
 //   * Wide screens with motion allowed: the section stays on screen
@@ -88,7 +89,11 @@ export function HowItWorks() {
         // Per step, timed by the sideways movement (containerAnimation).
         for (const step of gsap.utils.toArray<HTMLElement>("[data-step]")) {
           const passing = { trigger: step, containerAnimation: drive, start: "left right", end: "right left", scrub: true };
-          gsap.fromTo(step.querySelector("[data-step-number]"), { xPercent: 18 }, { xPercent: -18, ease: "none", scrollTrigger: passing });
+          gsap.fromTo(
+            step.querySelector("[data-step-number]"),
+            { xPercent: 18, backgroundPosition: "0% 50%" },
+            { xPercent: -18, backgroundPosition: "100% 50%", ease: "none", scrollTrigger: passing },
+          );
           gsap.fromTo(
             step.querySelector("[data-step-words]"),
             { opacity: 0.15, y: 40 },
@@ -141,7 +146,7 @@ export function HowItWorks() {
               <span
                 data-step-number
                 aria-hidden="true"
-                className="w-[0.8em] shrink-0 text-[clamp(7rem,21vw,23rem)] leading-[0.8] font-semibold tracking-[-0.06em] text-transparent [-webkit-text-stroke:2px_var(--color-sky-300)]"
+                className="w-[0.8em] shrink-0 text-[clamp(7rem,21vw,23rem)] leading-[0.8] font-semibold tracking-[-0.06em] bg-[url(/images/home/road-stars-1280.webp)] bg-cover bg-clip-text bg-[position:30%_50%] text-transparent"
               >
                 {index + 1}
               </span>
