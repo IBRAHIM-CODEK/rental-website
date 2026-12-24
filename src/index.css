@@ -137,12 +137,9 @@
   }
 }
 
-/* Printing (for example the rental agreement): only the page itself,
-   on white paper. Elements with print:hidden are hidden too. */
+/* Printing (for example an invoice): only the page itself, on white
+   paper. The header, footer and account menu use print:hidden. */
 @media print {
-  [data-slot="sidebar"],
-  [data-slot="sidebar-gap"],
-  [data-slot="sidebar-container"],
   [data-print-hide] {
     display: none !important;
   }

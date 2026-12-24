@@ -22,14 +22,22 @@ export async function getSession(): Promise<Session | null> {
   return data.session;
 }
 
-// The signed-in customer's profile, loaded once per login (and again
-// when forced, e.g. after they change something).
+// How long a loaded profile counts as fresh. Pages for customers load it
+// again after this, so changes made by Flux staff in the admin panel
+// (licence approved, account put on hold or closed) show up quickly.
+const PROFILE_FRESH_FOR_MS = 15 * 1000;
+let profileLoadedAt = 0;
+
+// The signed-in customer's profile. Loaded again when it is older than
+// PROFILE_FRESH_FOR_MS, or when forced (e.g. after they change something).
 export async function loadProfile(session: Session, force = false): Promise<Profile | null> {
   const state = store.getState().auth;
-  if (!force && state.profileLoadedFor === session.user.id) {
+  const isFresh = Date.now() - profileLoadedAt < PROFILE_FRESH_FOR_MS;
+  if (!force && isFresh && state.profileLoadedFor === session.user.id) {
     return state.profile;
   }
   const profile = await fetchMyProfile();
+  profileLoadedAt = Date.now();
   store.dispatch(setProfile({ loginId: session.user.id, profile: profile }));
   return profile;
 }
