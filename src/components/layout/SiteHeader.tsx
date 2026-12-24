@@ -109,10 +109,10 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-1.5">
           {!isSignedIn && (
             <>
-              <Button variant="ghost" size="sm" render={<Link to="/sign-in" />}>
+              <Button variant="ghost" size="sm" render={<Link to="/sign-in" />} nativeButton={false}>
                 Sign in
               </Button>
-              <Button size="sm" render={<Link to="/sign-up" />}>
+              <Button size="sm" render={<Link to="/sign-up" />} nativeButton={false}>
                 Sign up
               </Button>
             </>
@@ -126,7 +126,7 @@ export function SiteHeader() {
                   size="icon"
                   className="relative"
                   aria-label={inboxLabel}
-                  render={<Link to="/account/inbox" />}
+                  render={<Link to="/account/inbox" />} nativeButton={false}
                 >
                   <BellIcon />
                   {newMessages > 0 && (
