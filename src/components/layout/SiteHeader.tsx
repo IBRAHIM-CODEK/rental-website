@@ -241,7 +241,10 @@ export function SiteHeader() {
           />
         </nav>
 
-        <div className={`${ISLAND_CLASS} ml-auto gap-1`} style={{ "--drop": 2 } as CSSProperties}>
+        <div
+          className={`${ISLAND_CLASS} flex ml-auto gap-1`}
+          style={{ "--drop": 2 } as CSSProperties}
+        >
           {!isSignedIn && (
             <>
               {/* <h1 className="text-5xl">TEsting</h1> */}
