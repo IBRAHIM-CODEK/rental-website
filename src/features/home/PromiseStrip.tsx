@@ -68,7 +68,7 @@ export function PromiseStrip() {
         <li key={promise.title} data-promise className="flex gap-4 bg-card p-6">
           <span
             data-promise-icon
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/25 text-sky-300 ring-1 ring-sky-300/25"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/25  "
           >
             <promise.icon aria-hidden="true" className="size-5" />
           </span>

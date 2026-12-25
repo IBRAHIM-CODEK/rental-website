@@ -17,12 +17,13 @@
 // The band repeats the buttons' words, so screen readers skip it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
-import { ArrowUpRightIcon, CarFrontIcon } from "lucide-react";
+import { ArrowUpRightIcon, Car, CarFrontIcon } from "lucide-react";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { isInCity } from "@/features/cars/cities";
 import { gsap, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { carCountText } from "@/features/cars/carOptions";
 import type { Branch } from "@/types/site";
+import { Separator } from "@/components/ui/separator";
 
 interface CityBandProps {
   cities: string[];
@@ -53,13 +54,29 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
           clearProps: "opacity,transform",
           scrollTrigger: { trigger: "[data-city-choices]", start: "top 90%", once: true },
         });
-        const passing = { trigger: scope.current, start: "top bottom", end: "bottom top", scrub: 0.4 };
-        gsap.fromTo("[data-band-row='solid']", { xPercent: 0 }, { xPercent: -22, ease: "none", scrollTrigger: passing });
-        gsap.fromTo("[data-band-row='photos']", { xPercent: -22 }, { xPercent: 0, ease: "none", scrollTrigger: passing });
+        const passing = {
+          trigger: scope.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.4,
+        };
+        gsap.fromTo(
+          "[data-band-row='solid']",
+          { xPercent: 0 },
+          { xPercent: -22, ease: "none", scrollTrigger: passing },
+        );
+        gsap.fromTo(
+          "[data-band-row='photos']",
+          { xPercent: -22 },
+          { xPercent: 0, ease: "none", scrollTrigger: passing },
+        );
 
         // Lean with the scroll speed: fast scrolling leans more. quickTo
         // eases toward each new value, so it settles back to 0 smoothly.
-        const lean = gsap.quickTo("[data-band-row]", "skewX", { duration: 0.6, ease: "power3.out" });
+        const lean = gsap.quickTo("[data-band-row]", "skewX", {
+          duration: 0.6,
+          ease: "power3.out",
+        });
         const speed = ScrollTrigger.create({
           trigger: scope.current,
           start: "top bottom",
@@ -116,7 +133,9 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
                 className="group flex items-center gap-3 rounded-full border bg-card/60 py-2 pr-2 pl-5 outline-none hover:border-sky-300/50 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <span className="text-lg font-semibold tracking-tight">{city}</span>
-                <span className="text-sm text-muted-foreground">{carCountText(carsInCity(branches, city))}</span>
+                <span className="text-sm text-muted-foreground">
+                  {carCountText(carsInCity(branches, city))}
+                </span>
                 <span className="flex size-8 items-center justify-center rounded-full bg-sky-300 text-background transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-45 motion-reduce:transition-none">
                   <ArrowUpRightIcon aria-hidden="true" className="size-4" />
                 </span>
@@ -126,7 +145,10 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
         </ul>
       </div>
 
-      <div aria-hidden="true" className="flex w-screen max-w-none flex-col gap-2 self-center overflow-hidden py-6 select-none">
+      <div
+        aria-hidden="true"
+        className="flex w-screen max-w-none flex-col gap-2 self-center overflow-hidden py-6 select-none"
+      >
         <BandRow kind="solid" words={words} onChoose={onChoose} />
         <BandRow kind="photos" words={words} onChoose={onChoose} />
       </div>
@@ -152,7 +174,6 @@ function carsInCity(branches: Branch[], city: string): number {
   return total;
 }
 
-
 // The car-type photos set into the words like inline pictures.
 const PILL_PHOTOS = ["suv", "luxury", "compact", "van", "economy", "midsize"];
 
@@ -170,16 +191,19 @@ function BandRow({ kind, words, onChoose }: BandRowProps) {
   return (
     <div
       data-band-row={kind}
-      className={`flex w-max items-center gap-[0.3em] text-[clamp(3.5rem,11vw,11rem)] leading-none font-semibold tracking-[-0.05em] whitespace-nowrap will-change-transform ${textClass}`}
+      className={`flex w-max items-center gap-[0.3em] text-[clamp(3.5rem,11vw,11rem)] leading-none font-semibold tracking-tighter whitespace-nowrap will-change-transform ${textClass}`}
     >
       {words.map((word, index) => (
         <span key={`${word}-${index}`} className="flex items-center gap-[0.3em]">
           {/* Mouse only (the band is hidden from screen readers and the
               keyboard); the buttons above do the same for everyone. */}
-          <span onClick={() => onChoose(word)} className="cursor-pointer transition-colors duration-300 hover:text-sky-200">
+          <span
+            onClick={() => onChoose(word)}
+            className="cursor-pointer transition-colors duration-300 hover:text-sky-200"
+          >
             {word}
           </span>
-          <Separator kind={kind} index={index} />
+          <SeparatorLocal kind={kind} index={index} />
         </span>
       ))}
     </div>
@@ -188,14 +212,21 @@ function BandRow({ kind, words, onChoose }: BandRowProps) {
 
 // Between words: a small car icon on the first row, a rounded photo of
 // a car on the second.
-function Separator({ kind, index }: { kind: "solid" | "photos"; index: number }) {
+function SeparatorLocal({ kind, index }: { kind: "solid" | "photos"; index: number }) {
   if (kind === "solid") {
-    return <CarFrontIcon className="size-[0.42em] shrink-0 text-sky-300/70" strokeWidth={1.5} />;
+    return <Separator orientation="vertical" />;
   }
   const photo = PILL_PHOTOS[index % PILL_PHOTOS.length];
   return (
     <span className="block h-[0.72em] w-[1.5em] shrink-0 overflow-hidden rounded-full">
-      <SitePhoto folder="home" name={photo} widths={[640]} sizes="240px" alt="" className="size-full" />
+      <SitePhoto
+        folder="home"
+        name={photo}
+        widths={[640]}
+        sizes="240px"
+        alt=""
+        className="size-full"
+      />
     </span>
   );
 }

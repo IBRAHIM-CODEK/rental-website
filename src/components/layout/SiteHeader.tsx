@@ -47,7 +47,7 @@ const AccountMenu = lazy(() => import("./AccountMenu"));
 
 // One look for the three islands. data-scrolled on the header gives
 // them the frosted background (see index.css).
-const ISLAND_CLASS = "header-island flex items-center rounded-full border p-1";
+const ISLAND_CLASS = "header-island  items-center rounded-full border p-1";
 
 // Scrolled further than this, scrolling down hides the header.
 const HIDE_AFTER = 160;
@@ -61,7 +61,11 @@ function RollText({ text }: { text: string }) {
       <span data-roll-top className="block">
         {text}
       </span>
-      <span data-roll-bottom aria-hidden="true" className="absolute inset-x-0 top-full block text-sky-300">
+      <span
+        data-roll-bottom
+        aria-hidden="true"
+        className="absolute inset-x-0 top-full block text-sky-300"
+      >
         {text}
       </span>
     </span>
@@ -171,7 +175,8 @@ export function SiteHeader() {
         pill.style.transition = "opacity 0.2s";
         visible = true;
       } else {
-        pill.style.transition = "opacity 0.2s, translate 0.45s var(--ease-soft), width 0.45s var(--ease-soft)";
+        pill.style.transition =
+          "opacity 0.2s, translate 0.45s var(--ease-soft), width 0.45s var(--ease-soft)";
       }
       pill.style.translate = `${link.offsetLeft}px 0`;
       pill.style.width = `${link.offsetWidth}px`;
@@ -197,9 +202,13 @@ export function SiteHeader() {
   }
 
   return (
-    <header ref={headerRef} data-site-header className="group/header sticky top-0 z-40 px-3 pt-3 print:hidden">
+    <header
+      ref={headerRef}
+      data-site-header
+      className="group/header sticky top-0 z-40 px-3 pt-3 print:hidden"
+    >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
-        <div className={ISLAND_CLASS} style={{ "--drop": 0 } as CSSProperties}>
+        <div className={ISLAND_CLASS + "flex"} style={{ "--drop": 0 } as CSSProperties}>
           <Brand />
         </div>
 
@@ -225,21 +234,26 @@ export function SiteHeader() {
             </Link>
           ))}
           {/* Reading progress: fills as you scroll down the page (CSS). */}
-          <span data-read-progress aria-hidden="true" className="absolute inset-x-5 bottom-0 h-px rounded-full bg-sky-300" />
+          <span
+            data-read-progress
+            aria-hidden="true"
+            className="absolute inset-x-5 bottom-0 h-px rounded-full bg-sky-300"
+          />
         </nav>
 
         <div className={`${ISLAND_CLASS} ml-auto gap-1`} style={{ "--drop": 2 } as CSSProperties}>
           {!isSignedIn && (
             <>
+              {/* <h1 className="text-5xl">TEsting</h1> */}
               <Link
                 to="/sign-in"
-                className="rounded-full px-4 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="hidden md:flex rounded-full px-4 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 <RollText text="Sign in" />
               </Link>
               <Link
                 to="/sign-up"
-                className="group flex items-center gap-1.5 rounded-full bg-sky-300 py-2 pr-2 pl-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="hidden md:flex group  items-center gap-1.5 rounded-full bg-sky-300 py-2 pr-2 pl-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 Sign up
                 <span className="flex size-5 items-center justify-center rounded-full bg-background/15 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-45 motion-reduce:transition-none">
@@ -251,21 +265,21 @@ export function SiteHeader() {
 
           {isSignedIn && !isClosed && (
             <Button
-                variant="ghost"
-                size="icon"
-                className="relative rounded-full"
-                aria-label={inboxLabel}
-                title={inboxLabel}
-                render={<Link to="/account/inbox" />}
-                nativeButton={false}
-              >
-                <BellIcon />
-                {newMessages > 0 && (
-                  <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-sky-300 text-[10px] font-semibold text-background">
-                    {newMessages}
-                  </span>
-                )}
-              </Button>
+              variant="ghost"
+              size="icon"
+              className="relative rounded-full"
+              aria-label={inboxLabel}
+              title={inboxLabel}
+              render={<Link to="/account/inbox" />}
+              nativeButton={false}
+            >
+              <BellIcon />
+              {newMessages > 0 && (
+                <span className="absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-sky-300 text-[10px] font-semibold text-background">
+                  {newMessages}
+                </span>
+              )}
+            </Button>
           )}
 
           {isSignedIn && (
@@ -276,7 +290,11 @@ export function SiteHeader() {
                 </span>
               }
             >
-              <AccountMenu firstName={firstName} email={email} onSignOut={() => void handleSignOut()} />
+              <AccountMenu
+                firstName={firstName}
+                email={email}
+                onSignOut={() => void handleSignOut()}
+              />
             </Suspense>
           )}
 
