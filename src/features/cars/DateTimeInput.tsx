@@ -62,7 +62,7 @@ export function DateTimeInput({ label, value, onChange, minDay, defaultTime = "1
           value={time}
           disabled={day === ""}
           onChange={(event) => changeTime(event.target.value)}
-          className="w-32 shrink-0"
+          className="w-34 shrink-0 md:w-32"
         />
       </div>
     </div>
