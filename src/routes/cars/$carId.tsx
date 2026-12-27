@@ -34,27 +34,30 @@ import { useBranches } from "@/features/cars/useCatalog";
 import { formatLabel, formatMoney } from "@/lib/format";
 import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { firstFreeTimes, formatSydney, isoToSydneyDay, sydneyToday } from "@/lib/sydneyTime";
-import { fetchCar } from "@/services/catalogService";
+import { fetchBranches, fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
-import type { CarDetails } from "@/types/site";
+import type { BranchDay, CarDetails } from "@/types/site";
 
 export const Route = createFileRoute("/cars/$carId")({
   loader: async ({ params }) => {
-    const car = await fetchCar(params.carId);
+    // The branches give the opening hours, so the price box can start on
+    // a day the car's branch is open. The page still works without them.
+    const [car, branches] = await Promise.all([fetchCar(params.carId), fetchBranches().catch(() => [])]);
     if (car === null) {
       throw notFound();
     }
-    return car;
+    const branch = branches.find((item) => item.id === car.branch.id);
+    return { car, hours: branch?.hours ?? [] };
   },
-  head: ({ loaderData }) => pageTitle(loaderData ? carName(loaderData) : "Car"),
+  head: ({ loaderData }) => pageTitle(loaderData ? carName(loaderData.car) : "Car"),
   component: CarPage,
   notFoundComponent: CarNotFound,
   pendingComponent: CarPageLoading,
 });
 
 function CarPage() {
-  const car = Route.useLoaderData();
+  const { car, hours } = Route.useLoaderData();
   const name = carName(car);
   const scope = useRef<HTMLDivElement>(null);
 
@@ -119,7 +122,7 @@ function CarPage() {
         </div>
 
         <div data-car-rise className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-          <PriceBox car={car} />
+          <PriceBox car={car} hours={hours} />
           <Button
             variant="secondary"
             render={<Link to="/account/help" search={{ car: car.id }} />} nativeButton={false}
@@ -216,21 +219,22 @@ function BookedTimes({ car }: { car: CarDetails }) {
 }
 
 // The times the price box starts with: the visitor's search, or the
-// first three free days from tomorrow (10 am to 10 am).
-function startingTimes(car: CarDetails, pickupAt: string, returnAt: string) {
+// first three free days from tomorrow (10 am to 10 am) that start and
+// end on a day the branch is open.
+function startingTimes(car: CarDetails, hours: BranchDay[], pickupAt: string, returnAt: string) {
   if (pickupAt !== "" && returnAt !== "") {
     return { pickupAt, returnAt };
   }
-  return firstFreeTimes(car.booked);
+  return firstFreeTimes(car.booked, { hours, after_hours_return: car.branch.after_hours_return });
 }
 
-function PriceBox({ car }: { car: CarDetails }) {
+function PriceBox({ car, hours }: { car: CarDetails; hours: BranchDay[] }) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const search = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
 
-  const start = startingTimes(car, search.pickupAt, search.returnAt);
+  const start = startingTimes(car, hours, search.pickupAt, search.returnAt);
   const [pickupAt, setPickupAt] = useState(start.pickupAt);
   const [returnAt, setReturnAt] = useState(start.returnAt);
   const [returnBranchId, setReturnBranchId] = useState(car.branch.id);

@@ -11,6 +11,7 @@ import * as Yup from "yup";
 import { TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { AuthCard } from "@/features/account/AuthCard";
+import { getAuthErrorMessage } from "@/lib/siteErrors";
 import { supabase } from "@/lib/supabaseClient";
 
 export const Route = createFileRoute("/forgot-password")({
@@ -32,7 +33,7 @@ function ForgotPasswordPage() {
       redirectTo: new URL("/new-password", window.location.origin).toString(),
     });
     if (error) {
-      setSendError(error.message);
+      setSendError(getAuthErrorMessage(error.message));
       return;
     }
     setSent(true);

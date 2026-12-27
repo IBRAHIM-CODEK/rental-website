@@ -18,6 +18,7 @@ import { GoogleIcon } from "@/components/shared/GoogleIcon";
 import { AuthCard } from "@/features/account/AuthCard";
 import { continueWithGoogle } from "@/features/account/googleSignIn";
 import { safeRedirect } from "@/lib/routeGuards";
+import { getAuthErrorMessage } from "@/lib/siteErrors";
 import { supabase } from "@/lib/supabaseClient";
 
 export const Route = createFileRoute("/sign-up")({
@@ -73,7 +74,7 @@ function SignUpPage() {
       if (error.message.toLowerCase().includes("already registered")) {
         setSignUpError("There is already an account with this email. Sign in instead.");
       } else {
-        setSignUpError(error.message);
+        setSignUpError(getAuthErrorMessage(error.message));
       }
       return;
     }
