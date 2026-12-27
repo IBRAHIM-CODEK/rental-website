@@ -3,14 +3,17 @@
 //   1. the hero: full-screen night photo, headline and the car search
 //   2. four facts about renting with Flux
 //   3. a band of the cities we're in (from the admin panel's branches),
-//      moving with the scroll; choosing a city lists its cars
-//   4. car types on a 3D ring that turns as you scroll (a grid on
-//      phones and with motion off)
-//   5. the cheapest cars, dealt out like a hand of cards
-//   6. live numbers (checked every minute) on rolling odometer digits
-//   7. the four steps, driving sideways past as you scroll
-//   8. a closing call to action that opens out to the full screen
+//      sliding gently with the scroll; choosing a city lists its cars
+//   4. car types on a 3D ring that turns as you scroll: the page's one
+//      big moment (a grid on phones and with motion off)
+//   5. the cheapest cars
+//   6. live numbers (checked every minute); the counts roll like an
+//      odometer
+//   7. the four steps, in a row
+//   8. a closing call to action over the night-road photo
 //   9. the branches, as a list of very large names
+// Everything but the ring uses the site's one quiet reveal (see
+// lib/motion.ts), so the ring is the part people remember.
 // Everything shown comes from the database; nothing is made up.
 // The animations are in each section's file (features/home/*). They
 // only run when the visitor's device allows motion, and the big scroll
