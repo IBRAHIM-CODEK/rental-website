@@ -16,6 +16,7 @@
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
+import type { BranchDay } from "@/types/site";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -65,23 +66,57 @@ export function suggestedTimes(): { pickupAt: string; returnAt: string } {
   };
 }
 
+// Is the branch open at this time? A branch that hasn't set its hours
+// takes bookings at any time.
+function isBranchOpenAt(hours: BranchDay[], iso: string): boolean {
+  if (hours.length === 0) {
+    return true;
+  }
+  // dayjs counts Sunday as 0; the database counts Monday 1 ... Sunday 7.
+  const weekday = dayjs(iso).tz(BUSINESS_TIME_ZONE).day() || 7;
+  const time = isoToSydneyTime(iso);
+  const day = hours.find((item) => item.weekday === weekday);
+  if (day === undefined || day.opens_at === null || day.closes_at === null) {
+    return false;
+  }
+  return day.opens_at <= time && time <= day.closes_at;
+}
+
+// The car's branch: when it is open, and if cars can come back after hours.
+export interface PickupBranch {
+  hours: BranchDay[];
+  after_hours_return: boolean;
+}
+
+// Enough tries to get past closed days and several bookings.
+const MAX_TRIES = 60;
+
 // The suggested three days, moved past any time the car is already
-// booked, so a car page doesn't open on "already booked". Each clash
-// moves the pickup to 10 am the day after that booking ends. Gives up
-// after a few tries and returns the last try (the price box then says
-// why it can't be booked).
-export function firstFreeTimes(booked: { from: string; to: string }[]): { pickupAt: string; returnAt: string } {
+// booked and any day the branch is closed, so a car page doesn't open on
+// times that can't be booked. Each clash moves the pickup to 10 am the
+// day after that booking ends; a closed day moves it one day on. Gives
+// up after a while and returns the last try (the price box then says why
+// it can't be booked).
+export function firstFreeTimes(
+  booked: { from: string; to: string }[],
+  branch: PickupBranch,
+): { pickupAt: string; returnAt: string } {
   let times = suggestedTimes();
-  for (let tries = 0; tries < 10; tries++) {
+  for (let tries = 0; tries < MAX_TRIES; tries++) {
     // Compared as times, not text: the database writes "+00:00", the
     // browser "Z".
     const start = Date.parse(times.pickupAt);
     const end = Date.parse(times.returnAt);
     const clash = booked.find((period) => start < Date.parse(period.to) && Date.parse(period.from) < end);
-    if (clash === undefined) {
+    const canPickUp = isBranchOpenAt(branch.hours, times.pickupAt);
+    const canReturn = branch.after_hours_return || isBranchOpenAt(branch.hours, times.returnAt);
+    if (clash === undefined && canPickUp && canReturn) {
       return times;
     }
-    const nextDay = addDays(isoToSydneyDay(clash.to), 1);
+    let nextDay = addDays(isoToSydneyDay(times.pickupAt), 1);
+    if (clash !== undefined) {
+      nextDay = addDays(isoToSydneyDay(clash.to), 1);
+    }
     times = { pickupAt: sydneyToIso(nextDay, "10:00"), returnAt: sydneyToIso(addDays(nextDay, 3), "10:00") };
   }
   return times;

@@ -16,7 +16,7 @@ import { GoogleIcon } from "@/components/shared/GoogleIcon";
 import { AuthCard } from "@/features/account/AuthCard";
 import { continueWithGoogle } from "@/features/account/googleSignIn";
 import { loadProfile, safeRedirect } from "@/lib/routeGuards";
-import { getErrorMessage } from "@/lib/siteErrors";
+import { getAuthErrorMessage, getErrorMessage } from "@/lib/siteErrors";
 import { supabase } from "@/lib/supabaseClient";
 
 interface SignInSearch {
@@ -74,7 +74,7 @@ function SignInPage() {
       } else if (error.message.toLowerCase().includes("email not confirmed")) {
         setSignInError("Confirm your email first: open the link we emailed you.");
       } else {
-        setSignInError(error.message);
+        setSignInError(getAuthErrorMessage(error.message));
       }
       return;
     }
