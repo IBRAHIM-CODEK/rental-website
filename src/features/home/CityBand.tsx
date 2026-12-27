@@ -17,7 +17,7 @@
 // The band repeats the buttons' words, so screen readers skip it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
-import { ArrowUpRightIcon, Car, CarFrontIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { isInCity } from "@/features/cars/cities";
 import { gsap, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";

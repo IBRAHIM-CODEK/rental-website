@@ -47,7 +47,7 @@ const AccountMenu = lazy(() => import("./AccountMenu"));
 
 // One look for the three islands. data-scrolled on the header gives
 // them the frosted background (see index.css).
-const ISLAND_CLASS = "header-island  items-center rounded-full border p-1";
+const ISLAND_CLASS = "header-island items-center rounded-full border p-1";
 
 // Scrolled further than this, scrolling down hides the header.
 const HIDE_AFTER = 160;
@@ -208,7 +208,7 @@ export function SiteHeader() {
       className="group/header sticky top-0 z-40 px-3 pt-3 print:hidden"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
-        <div className={ISLAND_CLASS + "flex"} style={{ "--drop": 0 } as CSSProperties}>
+        <div className={`${ISLAND_CLASS} flex`} style={{ "--drop": 0 } as CSSProperties}>
           <Brand />
         </div>
 
@@ -247,7 +247,6 @@ export function SiteHeader() {
         >
           {!isSignedIn && (
             <>
-              {/* <h1 className="text-5xl">TEsting</h1> */}
               <Link
                 to="/sign-in"
                 className="hidden md:flex rounded-full px-4 py-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -256,7 +255,7 @@ export function SiteHeader() {
               </Link>
               <Link
                 to="/sign-up"
-                className="hidden md:flex group  items-center gap-1.5 rounded-full bg-sky-300 py-2 pr-2 pl-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="group hidden items-center md:flex gap-1.5 rounded-full bg-sky-300 py-2 pr-2 pl-4 text-sm font-medium text-background outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 Sign up
                 <span className="flex size-5 items-center justify-center rounded-full bg-background/15 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-45 motion-reduce:transition-none">
