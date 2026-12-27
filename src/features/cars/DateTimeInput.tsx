@@ -52,14 +52,16 @@ export function DateTimeInput({
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={`${id}-day`}>{label}</Label>
-      <div className="flex gap-2">
+      {/* On the smallest phones the time goes under the date: side by side,
+          the browser's own icons would cover the year or "AM". */}
+      <div className="flex gap-2 max-[24rem]:flex-col">
         <Input
           id={`${id}-day`}
           type="date"
           value={day}
           min={minDay ?? sydneyToday()}
           onChange={(event) => changeDay(event.target.value)}
-          className="min-w-0 flex-1"
+          className="min-w-0 flex-1 max-[24rem]:flex-none"
         />
         <Input
           aria-label={`${label}: time`}
@@ -68,7 +70,7 @@ export function DateTimeInput({
           value={time}
           disabled={day === ""}
           onChange={(event) => changeTime(event.target.value)}
-          className="w-34 shrink-0"
+          className="w-34 shrink-0 max-[24rem]:w-full"
         />
       </div>
     </div>

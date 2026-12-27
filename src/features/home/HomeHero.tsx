@@ -77,7 +77,7 @@ export function HomeHero({ onSearch }: HomeHeroProps) {
         });
 
         gsap.set(night, { opacity: 1, "--light": 0 });
-        gsap
+        const opening = gsap
           .timeline()
           // The headlights: a flicker, then on.
           .fromTo(
@@ -92,6 +92,9 @@ export function HomeHero({ onSearch }: HomeHeroProps) {
           .to(night, { "--light": 160, duration: 1.3, ease: "power2.inOut" }, 0.3)
           .to(lamps, { opacity: 0, scale: 1.6, duration: 0.8, ease: "power1.inOut" }, 0.85)
           .set(night, { opacity: 0 });
+        // A slow device draws fewer frames and GSAP stretches the opening to
+        // match. If it's still dark after two seconds, hurry the rest.
+        const hurry = window.setTimeout(() => opening.timeScale(4), 2000);
 
         gsap.from("[data-hero-fade], [data-hero-search]", {
           opacity: 0,
@@ -120,6 +123,8 @@ export function HomeHero({ onSearch }: HomeHeroProps) {
           ease: "none",
           scrollTrigger: leaving,
         });
+
+        return () => window.clearTimeout(hurry);
       });
     },
     { scope },
