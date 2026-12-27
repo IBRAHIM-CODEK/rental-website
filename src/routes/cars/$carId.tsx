@@ -33,7 +33,7 @@ import { DateTimeInput } from "@/features/cars/DateTimeInput";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatLabel, formatMoney } from "@/lib/format";
 import { gsap, SplitText, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { formatSydney, isoToSydneyDay, suggestedTimes, sydneyToday } from "@/lib/sydneyTime";
+import { firstFreeTimes, formatSydney, isoToSydneyDay, sydneyToday } from "@/lib/sydneyTime";
 import { fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
@@ -222,13 +222,13 @@ function BookedTimes({ car }: { car: CarDetails }) {
   );
 }
 
-// The times the price box starts with: the visitor's search, or
-// tomorrow 10 am for three days.
-function startingTimes(pickupAt: string, returnAt: string) {
+// The times the price box starts with: the visitor's search, or the
+// first three free days from tomorrow (10 am to 10 am).
+function startingTimes(car: CarDetails, pickupAt: string, returnAt: string) {
   if (pickupAt !== "" && returnAt !== "") {
     return { pickupAt, returnAt };
   }
-  return suggestedTimes();
+  return firstFreeTimes(car.booked);
 }
 
 function PriceBox({ car }: { car: CarDetails }) {
@@ -237,7 +237,7 @@ function PriceBox({ car }: { car: CarDetails }) {
   const search = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
 
-  const start = startingTimes(search.pickupAt, search.returnAt);
+  const start = startingTimes(car, search.pickupAt, search.returnAt);
   const [pickupAt, setPickupAt] = useState(start.pickupAt);
   const [returnAt, setReturnAt] = useState(start.returnAt);
   const [returnBranchId, setReturnBranchId] = useState(car.branch.id);

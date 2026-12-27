@@ -103,7 +103,7 @@ function CarsPage() {
       <PageTitle title="Find a car" description={description} />
       {/* key: Clear all starts the search bar afresh, so it doesn't keep
           showing the place and times that were just cleared. */}
-      <CarSearchBar key={clearCount} onSearch={change} buttonLabel="Update" />
+      <CarSearchBar key={clearCount} onSearch={change} buttonLabel="Update" suggestTimes={false} />
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
