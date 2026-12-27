@@ -22,7 +22,7 @@ effect on the website straight away.
 The same as the admin panel: React 19, TypeScript, Vite+ (`vp`), pnpm,
 TanStack Router (file routes in `src/routes`), Redux Toolkit, Formik +
 Yup, shadcn/ui (Base UI) with Tailwind 4, Supabase, dayjs and sonner.
-The theme, colours and logo are the admin panel's (dark theme).
+The dark theme and logo are the admin panel's; the main colour is a brighter shade of its blue.
 
 ## Getting started
 

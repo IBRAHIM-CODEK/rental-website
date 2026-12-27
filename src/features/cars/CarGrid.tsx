@@ -2,15 +2,22 @@
 // The grid of car tickets on the car list.
 //
 // Motion (only when the browser allows it):
-//   * First time: the tickets fade in and rise a little as they scroll
-//     into view, a few at a time.
+//   * First time: as a row scrolls into view, a slanted edge sweeps
+//     across its photos and the captions fade in after it.
 //   * When the filters change the list: tickets that stay slide from
 //     where they were to where they are now, and new ones fade in. So you
 //     can see what changed instead of the grid just flashing. Nothing
 //     waits for the animation: the new list is there straight away.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import {
+  gsap,
+  ScrollTrigger,
+  SWEEP_CLOSED,
+  SWEEP_OPEN,
+  useGSAP,
+  whenMotionAllowed,
+} from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
 import { CarCard, photoPriorityForCard } from "./CarCard";
 
@@ -46,18 +53,32 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
       whenMotionAllowed(() => {
         if (!dealt.current) {
           dealt.current = true;
-          gsap.set(tickets, { opacity: 0, y: 14 });
+          const photosOf = (batch: Element[]) =>
+            batch.map((ticket) => ticket.querySelector("[data-car-photo-frame]"));
+          const captionsOf = (batch: Element[]) =>
+            batch.map((ticket) => ticket.querySelector("[data-car-caption]"));
+          gsap.set(photosOf(tickets), { clipPath: SWEEP_CLOSED });
+          gsap.set(captionsOf(tickets), { opacity: 0, y: 16 });
           ScrollTrigger.batch(tickets, {
-            start: "top 95%",
+            start: "top 92%",
             once: true,
-            onEnter: (batch) =>
-              gsap.to(batch, {
+            onEnter: (batch) => {
+              gsap.to(photosOf(batch), {
+                clipPath: SWEEP_OPEN,
+                duration: 0.95,
+                ease: "power3.inOut",
+                stagger: 0.09,
+                clearProps: "clipPath",
+              });
+              gsap.to(captionsOf(batch), {
                 opacity: 1,
                 y: 0,
                 duration: 0.6,
-                stagger: 0.075,
+                delay: 0.3,
+                stagger: 0.09,
                 clearProps: "opacity,transform",
-              }),
+              });
+            },
           });
           return;
         }
@@ -81,7 +102,11 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
           const x = was.left - is.left;
           const y = was.top - is.top;
           if (x !== 0 || y !== 0) {
-            gsap.fromTo(ticket, { x, y }, { x: 0, y: 0, duration: 0.65, ease: "power3.inOut", clearProps: "transform" });
+            gsap.fromTo(
+              ticket,
+              { x, y },
+              { x: 0, y: 0, duration: 0.65, ease: "power3.inOut", clearProps: "transform" },
+            );
           }
         });
       });
@@ -90,16 +115,9 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
   );
 
   return (
-    // Off balance on purpose: the middle column (two columns: every second
-    // card) sits lower, so the rows don't line up like a spreadsheet. It
-    // uses `translate`, which the motion above (transform) leaves alone.
-    <div ref={scope} className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 sm:pb-16 lg:grid-cols-3">
+    <div ref={scope} className="relative grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
       {cars.map((car, index) => (
-        <div
-          key={car.id}
-          data-car-id={car.id}
-          className="flex sm:max-lg:even:translate-y-16 lg:[&:nth-child(3n+2)]:translate-y-16"
-        >
+        <div key={car.id} data-car-id={car.id} className="flex">
           <CarCard car={car} photoPriority={photoPriorityForCard(index)} />
         </div>
       ))}

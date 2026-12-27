@@ -25,15 +25,11 @@
 // animation when the component goes away.
 // ---------------------------------------------------------------------
 import { gsap } from "gsap";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-// Draggable + InertiaPlugin: things you can drag or swipe that keep
-// gliding after you let go (the car-type ring).
-gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 // One curve for the whole site, so everything feels related: a fast
 // start that settles softly (close to the CSS cubic-bezier(0.22, 1,
@@ -43,13 +39,17 @@ gsap.defaults({ ease: "power4.out", duration: 0.7 });
 // The quiet reveal every section uses when it scrolls into view: the
 // parts fade in and rise a little (16px for words, 14px for pictures),
 // once, about 75ms apart, and everything that arrives together is in
-// within a quarter of a second. Calm on purpose, so the one big moment
-// on the home page (the car-type ring) is the one people notice.
+// within a quarter of a second. Calm on purpose, so the big moments on
+// the home page (the showroom and the road) are the ones people notice.
 //
 //   reveal("[data-card]", { trigger: section });
 export function reveal(
   targets: gsap.TweenTarget,
-  { trigger, y = 16, start = "top 85%" }: { trigger: Element | string | null; y?: number; start?: string },
+  {
+    trigger,
+    y = 16,
+    start = "top 85%",
+  }: { trigger: Element | string | null; y?: number; start?: string },
 ) {
   const parts = gsap.utils.toArray<HTMLElement>(targets);
   if (parts.length === 0) {
@@ -63,6 +63,63 @@ export function reveal(
     clearProps: "opacity,transform",
     scrollTrigger: { trigger: trigger ?? parts[0], start: start, once: true },
   });
+}
+
+// The site's signature move: a picture is uncovered by a slanted edge that
+// sweeps across it, like headlights passing. The edge leans the way the
+// strokes of the Flux logo do. SLANT is how far it leans (in % of the
+// picture's width).
+const SLANT = 22;
+
+function slantedEdge(position: number) {
+  return `polygon(-${SLANT}% 0%, ${position + SLANT}% 0%, ${position}% 100%, -${SLANT}% 100%)`;
+}
+export const SWEEP_CLOSED = slantedEdge(-SLANT);
+export const SWEEP_OPEN = slantedEdge(100);
+
+// Uncovers pictures with the slanted sweep, once, when they scroll into
+// view. The photos inside start downloading a screen earlier (a covered
+// photo would otherwise wait for the browser's lazy loading).
+//
+//   sweepIn("[data-card-photo]", { trigger: section });
+export function sweepIn(
+  targets: gsap.TweenTarget,
+  {
+    trigger,
+    start = "top 85%",
+    delay = 0,
+  }: { trigger: Element | string | null; start?: string; delay?: number },
+) {
+  const pictures = gsap.utils.toArray<HTMLElement>(targets);
+  if (pictures.length === 0) {
+    return;
+  }
+  const watched = trigger ?? pictures[0];
+  ScrollTrigger.create({
+    trigger: watched,
+    start: "top bottom+=100%",
+    once: true,
+    onEnter: () => {
+      pictures.forEach((picture) => {
+        picture.querySelectorAll("img").forEach((image) => {
+          image.loading = "eager";
+        });
+      });
+    },
+  });
+  gsap.fromTo(
+    pictures,
+    { clipPath: SWEEP_CLOSED },
+    {
+      clipPath: SWEEP_OPEN,
+      duration: 1,
+      ease: "power3.inOut",
+      delay,
+      stagger: { each: 0.09, amount: Math.min(0.36, (pictures.length - 1) * 0.09) },
+      clearProps: "clipPath",
+      scrollTrigger: { trigger: watched, start, once: true },
+    },
+  );
 }
 
 // The media query for "this person is fine with motion".
@@ -88,7 +145,7 @@ export function whenMouseMotionAllowed(setup: () => void | (() => void)) {
   return media;
 }
 
-// The big scroll set pieces (pinned sections, the 3D ring, sideways
+// The big scroll set pieces (pinned sections, sweeping photos, sideways
 // scrolling) need room, so they only run on wide screens. Phones and
 // tablets get the plain layout of the same content.
 const WIDE_MOTION_OK = `${MOTION_OK} and (min-width: 1024px)`;
@@ -110,4 +167,4 @@ export function remeasureScroll() {
   ScrollTrigger.refresh();
 }
 
-export { Draggable, gsap, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };

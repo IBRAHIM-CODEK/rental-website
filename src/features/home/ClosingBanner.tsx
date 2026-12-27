@@ -2,19 +2,19 @@
 // The closing call to action: a full-screen photo of a road under the
 // stars, a very large question low on the left, and two buttons.
 //
-// Motion: the first time it scrolls into view, the photo settles from a
-// slight zoom, the question's lines rise from behind their edge, and the
-// words and buttons fade in (the site's quiet reveal). The buttons stay
-// put under the pointer, so they are easy to press.
+// Motion: as it comes up the screen the photo opens from a rounded frame
+// to the full window, the question's lines rise from behind their edge,
+// and the words and buttons fade in. The buttons stay put under the
+// pointer, so they are easy to press.
 // With motion off it is simply the full photo with the words on it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { RisingHeading } from "@/components/shared/RisingHeading";
 import { SitePhoto } from "@/components/shared/SitePhoto";
-import { gsap, reveal, SplitText, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { gsap, reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { useAppSelector } from "@/store/hooks";
-import "./home.css";
 
 export function ClosingBanner() {
   const scope = useRef<HTMLElement>(null);
@@ -23,21 +23,26 @@ export function ClosingBanner() {
   useGSAP(
     () => {
       whenMotionAllowed(() => {
-        const trigger = { trigger: scope.current, start: "top 70%", once: true };
-        gsap.from("[data-banner-photo]", { scale: 1.05, duration: 1.2, scrollTrigger: trigger });
-
-        const split = SplitText.create("[data-banner-title]", {
-          type: "lines",
-          mask: "lines",
-          autoSplit: true,
-          onSplit(self) {
-            return gsap.from(self.lines, { yPercent: 105, duration: 0.8, stagger: 0.09, scrollTrigger: trigger });
-          },
-        });
-
-        reveal("[data-banner-fade]", { trigger: scope.current, start: "top 70%" });
-
-        return () => split.revert();
+        // The photo opens from a rounded frame to the full width of the
+        // window as it comes up the screen (the hero's exit, backwards),
+        // and settles inside it.
+        const arriving = {
+          trigger: scope.current,
+          start: "top bottom",
+          end: "top 10%",
+          scrub: true,
+        };
+        gsap.fromTo(
+          "[data-banner-frame]",
+          { clipPath: "inset(12% 14% 12% 14% round 3rem)" },
+          { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "none", scrollTrigger: arriving },
+        );
+        gsap.fromTo(
+          "[data-banner-photo]",
+          { scale: 1.25 },
+          { scale: 1, ease: "none", scrollTrigger: { ...arriving, end: "bottom bottom" } },
+        );
+        reveal("[data-banner-fade]", { trigger: "[data-banner-words]", start: "top 80%" });
       });
     },
     { scope },
@@ -50,7 +55,12 @@ export function ClosingBanner() {
   );
   if (isSignedIn) {
     secondAction = (
-      <Button size="lg" variant="outline" render={<Link to="/account/bookings" />} nativeButton={false}>
+      <Button
+        size="lg"
+        variant="outline"
+        render={<Link to="/account/bookings" />}
+        nativeButton={false}
+      >
         My bookings
       </Button>
     );
@@ -77,18 +87,20 @@ export function ClosingBanner() {
         <div className="absolute inset-0 bg-gradient-to-tr from-background via-background/55 to-transparent" />
       </div>
 
-      <div className="flex flex-col gap-8 px-4 pt-32 pb-16 sm:px-8 sm:pb-20 lg:px-12">
-        <h2
+      <div
+        data-banner-words
+        className="mx-auto flex w-full max-w-[100rem] flex-col gap-8 px-4 pt-32 pb-16 sm:px-8 sm:pb-20 lg:px-12"
+      >
+        <RisingHeading
           id="banner-title"
-          data-banner-title
-          data-split-room
-          className="max-w-5xl text-[clamp(3rem,8vw,8.5rem)] leading-[0.88] text-balance font-semibold tracking-[-0.05em]"
-        >
-          Long drive coming up?
-        </h2>
-        <div className="flex flex-col gap-6 lg:ml-[8%] lg:max-w-lg">
+          text="Long drive coming up?"
+          onScroll
+          className="max-w-5xl text-[clamp(3rem,8.4vw,9rem)] leading-[0.88] tracking-[-0.05em]"
+        />
+        <div className="flex max-w-lg flex-col gap-6">
           <p data-banner-fade className="text-lg text-foreground/85">
-            Choose your dates and see which cars are free, with the full price before you ask for anything.
+            Choose your dates and see which cars are free, with the full price before you ask for
+            anything.
           </p>
           <div data-banner-fade className="flex flex-wrap gap-3">
             <Button size="lg" render={<Link to="/cars" />} nativeButton={false}>

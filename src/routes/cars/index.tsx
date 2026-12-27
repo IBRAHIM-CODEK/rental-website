@@ -10,7 +10,13 @@ import { pageTitle } from "@/lib/pageTitle";
 import { CarFrontIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { FilterSelect } from "@/components/shared/FilterSelect";
 import { LoadingCards } from "@/components/shared/LoadingCards";
@@ -89,9 +95,9 @@ function CarsPage() {
     description = `Free from ${formatSydney(filters.pickupAt)} to ${formatSydney(filters.returnAt)} (Sydney time).`;
   }
 
-  // The title, search and filters rise in when the page opens. The
+  // The search and filters rise in after the title when the page opens. The
   // results have their own motion (see CarGrid).
-  const scope = usePageEntrance<HTMLDivElement>(":scope > :nth-child(-n+3)");
+  const scope = usePageEntrance<HTMLDivElement>(":scope > :nth-child(2), :scope > :nth-child(3)");
 
   let countText = `${cars.length} cars`;
   if (cars.length === 1) {
@@ -112,7 +118,7 @@ function CarsPage() {
           placeholder="Search make or model"
           value={filters.text}
           onChange={(event) => change({ text: event.target.value })}
-          className="w-full sm:w-60"
+          className="h-9 w-full rounded-full sm:w-60"
         />
         <FilterSelect
           label="Car type"
@@ -145,7 +151,7 @@ function CarsPage() {
       </div>
 
       <CarResults loadStatus={loadStatus} errorMessage={errorMessage} count={cars.length}>
-        <p className="text-sm text-muted-foreground" aria-live="polite">
+        <p className="text-lg text-foreground/75" aria-live="polite">
           {countText}
         </p>
         <CarGrid cars={cars} />
@@ -185,5 +191,5 @@ function CarResults({ loadStatus, errorMessage, count, children }: CarResultsPro
       </Empty>
     );
   }
-  return <div className="flex flex-col gap-4">{children}</div>;
+  return <div className="flex flex-col gap-6">{children}</div>;
 }

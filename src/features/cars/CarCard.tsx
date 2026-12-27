@@ -15,16 +15,18 @@
 // The whole card is one link to the car's page. Pointing at it (or
 // tabbing to it) slides the two plates closer together and turns the go
 // button (CSS, in cars.css). With a mouse, the photo also drifts a
-// little toward the pointer.
+// little toward the pointer. Choosing a car sends its photo travelling to
+// the top of the car's page, in browsers that can (view transitions).
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon, CalendarIcon, CogIcon, FuelIcon, MapPinIcon, UsersIcon } from "lucide-react";
+import { ArrowUpRightIcon, MapPinIcon } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { gsap, useGSAP, whenMouseMotionAllowed } from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
 import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS } from "./carOptions";
 import { CarPhoto, type PhotoPriority } from "./CarPhoto";
+import { photoCanTravel, sendPhotoTravelling } from "./photoTravel";
 import "./cars.css";
 
 interface CarCardProps {
@@ -80,10 +82,18 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
       ref={scope}
       to="/cars/$carId"
       params={{ carId: car.id }}
+      // The photo travels to the car's page (index.css, "car-photo").
+      viewTransition={photoCanTravel()}
+      onClick={() => {
+        const photo = scope.current?.querySelector<HTMLElement>(".car-card-photo");
+        if (photo && photoCanTravel()) {
+          sendPhotoTravelling(car.id, photo);
+        }
+      }}
       className="car-card group block w-full rounded-[1.75rem] outline-none focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-sky-300"
     >
       {/* The two plates */}
-      <div className="relative pb-3 pl-7">
+      <div data-car-photo-frame className="relative pb-3 pl-7">
         <div
           aria-hidden="true"
           className="car-card-plate absolute top-6 right-7 bottom-0 left-0 rounded-[1.75rem] bg-[color-mix(in_oklch,var(--chart-3)_16%,var(--card))] ring-1 ring-white/[0.06]"
@@ -114,36 +124,24 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
       </div>
 
       {/* The caption */}
-      <div className="mt-4 flex flex-col gap-3 pr-1 pl-7">
+      <div data-car-caption className="mt-4 flex flex-col gap-2 pr-1 pl-7">
         <div className="flex items-end justify-between gap-4">
-          <h3 className="min-w-0 text-[1.6rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+          <h3 className="min-w-0 text-2xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
             <span className="text-foreground/60">{car.make}</span> {car.model}
             {/* The type is drawn on the back plate, which screen readers skip. */}
             <span className="sr-only">, {CATEGORY_LABELS[car.category]}</span>
           </h3>
           <p className="flex shrink-0 flex-col items-end leading-tight">
-            <span className="text-2xl font-semibold tracking-tight">{formatPrice(car.daily_rate)}</span>
+            <span className="text-2xl font-semibold tracking-tight">
+              {formatPrice(car.daily_rate)}
+            </span>
             <span className="text-xs text-muted-foreground">a day</span>
           </p>
         </div>
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80">
-          <li className="flex items-center gap-1.5">
-            <CalendarIcon aria-hidden="true" className="size-3.5 text-sky-300" />
-            {car.year}
-          </li>
-          <li className="flex items-center gap-1.5">
-            <UsersIcon aria-hidden="true" className="size-3.5 text-sky-300" />
-            {seatsText}
-          </li>
-          <li className="flex items-center gap-1.5">
-            <CogIcon aria-hidden="true" className="size-3.5 text-sky-300" />
-            {TRANSMISSION_LABELS[car.transmission]}
-          </li>
-          <li className="flex items-center gap-1.5">
-            <FuelIcon aria-hidden="true" className="size-3.5 text-sky-300" />
-            {FUEL_LABELS[car.fuel_type]}
-          </li>
-        </ul>
+        <p className="text-pretty text-foreground/75">
+          {car.year}, {seatsText}, {TRANSMISSION_LABELS[car.transmission].toLowerCase()},{" "}
+          {FUEL_LABELS[car.fuel_type].toLowerCase()}
+        </p>
         <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPinIcon aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="truncate">{car.branch_name}</span>

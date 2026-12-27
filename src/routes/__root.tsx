@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { GlobalLoadingBar } from "@/components/layout/GlobalLoadingBar";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SitePhoto } from "@/components/shared/SitePhoto";
 import { SITE_NAME } from "@/lib/pageTitle";
 import { EASE_OUT, motionAllowed } from "@/lib/lightMotion";
 
@@ -22,10 +23,12 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   const mainRef = useRef<HTMLElement>(null);
+  const sweepRef = useRef<HTMLDivElement>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   // Each new page arrives with a short fade and rise (0.4 seconds, and
-  // nothing waits for it). The home page has its own opening instead.
+  // nothing waits for it) while a slanted band of light passes over it,
+  // like headlights. The home page has its own opening instead.
   useEffect(() => {
     const main = mainRef.current;
     if (main === null || pathname === "/" || !motionAllowed()) {
@@ -38,7 +41,17 @@ function RootLayout() {
       ],
       { duration: 400, easing: EASE_OUT },
     );
-    return () => arrival.cancel();
+    const sweep = sweepRef.current?.animate(
+      [
+        { opacity: 1, transform: "translateX(-60vw) skewX(-24deg)" },
+        { opacity: 1, transform: "translateX(130vw) skewX(-24deg)" },
+      ],
+      { duration: 800, easing: "cubic-bezier(0.45, 0, 0.2, 1)" },
+    );
+    return () => {
+      arrival.cancel();
+      sweep?.cancel();
+    };
   }, [pathname]);
 
   // After moving to another page, put keyboard and screen-reader focus
@@ -69,6 +82,7 @@ function RootLayout() {
         Skip to main content
       </a>
       <GlobalLoadingBar />
+      <div ref={sweepRef} data-page-sweep aria-hidden="true" className="print:hidden" />
       <SiteHeader />
       {/* tabIndex -1 lets the skip link move focus here without adding a
           Tab stop. */}
@@ -76,7 +90,7 @@ function RootLayout() {
         ref={mainRef}
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-8 outline-none"
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 pt-8 sm:px-6 sm:pt-12 outline-none"
       >
         <Outlet />
       </main>
@@ -86,12 +100,39 @@ function RootLayout() {
   );
 }
 
+// The night-road photo with the way back on it.
 function PageNotFound() {
   return (
-    <div className="flex flex-col items-center gap-4 py-24 text-center">
-      <h1 className="text-2xl font-semibold">We can't find that page</h1>
-      <p className="text-muted-foreground">The link may be old, or the page has moved.</p>
-      <Button render={<Link to="/" />} nativeButton={false}>Go to the home page</Button>
+    <div className="relative isolate -mt-[8rem] -mb-20 flex min-h-svh w-screen max-w-none flex-col justify-end self-center">
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <SitePhoto
+          folder="home"
+          name="road-stars"
+          widths={[1280, 1920, 2560]}
+          sizes="100vw"
+          alt=""
+          priority="main"
+          className="size-full"
+          imgClassName="object-[62%_55%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-background/50" />
+      </div>
+      <div className="flex max-w-4xl flex-col items-start gap-6 px-4 pb-20 sm:px-8 lg:px-12">
+        <h1 className="text-[clamp(2.75rem,8vw,7rem)] leading-[0.92] font-semibold tracking-[-0.05em] text-balance">
+          This road doesn't go anywhere
+        </h1>
+        <p className="max-w-md text-lg text-foreground/85">
+          We can't find that page. The link may be old, or the page has moved.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" render={<Link to="/" />} nativeButton={false}>
+            Go to the home page
+          </Button>
+          <Button size="lg" variant="outline" render={<Link to="/cars" />} nativeButton={false}>
+            Find a car
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

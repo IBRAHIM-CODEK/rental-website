@@ -8,7 +8,11 @@ import type { FormEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { isoToSydneyDay, suggestedTimes, sydneyToday } from "@/lib/sydneyTime";
 import { useAppSelector } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
@@ -39,7 +43,11 @@ function placeValue(branchId: string, city: string): string {
   return "";
 }
 
-export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes = true }: CarSearchBarProps) {
+export function CarSearchBar({
+  onSearch,
+  buttonLabel = "Find cars",
+  suggestTimes = true,
+}: CarSearchBarProps) {
   const filters = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
 
@@ -88,48 +96,53 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes
   // <search> marks this as the site's search area for screen readers.
   return (
     <search>
-    <form
-      aria-label="Search for a car"
-      onSubmit={handleSubmit}
-      className="grid gap-4 rounded-2xl border bg-card/90 p-4 shadow-lg backdrop-blur md:grid-cols-[1.1fr_1fr_1fr_auto] md:items-end"
-    >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="search-branch">Pick up from</Label>
-        <NativeSelect
-          id="search-branch"
-          value={place}
-          onChange={(event) => setPlace(event.target.value)}
-          className="w-full"
-        >
-          <NativeSelectOption value="">Anywhere</NativeSelectOption>
-          {/* One group per city (from the admin panel's branches): the
+      <form
+        aria-label="Search for a car"
+        onSubmit={handleSubmit}
+        className="grid gap-4 rounded-3xl border border-white/10 bg-card/85 p-5 backdrop-blur-xl lg:grid-cols-[1.1fr_1fr_1fr_auto] lg:items-end"
+      >
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="search-branch">Pick up from</Label>
+          <NativeSelect
+            id="search-branch"
+            value={place}
+            onChange={(event) => setPlace(event.target.value)}
+            className="w-full"
+          >
+            <NativeSelectOption value="">Anywhere</NativeSelectOption>
+            {/* One group per city (from the admin panel's branches): the
               whole city first, then each branch in it. */}
-          {citiesOf(branches).map((city) => (
-            <NativeSelectOptGroup key={city} label={city}>
-              <NativeSelectOption value={CITY_PREFIX + city}>All of {city}</NativeSelectOption>
-              {branches
-                .filter((branch) => isInCity(branch, city))
-                .map((branch) => (
-                  <NativeSelectOption key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </NativeSelectOption>
-                ))}
-            </NativeSelectOptGroup>
-          ))}
-        </NativeSelect>
-      </div>
-      <DateTimeInput label="Pickup" value={pickupAt} onChange={setPickupAt} />
-      <DateTimeInput label="Return" value={returnAt} onChange={setReturnAt} minDay={earliestReturnDay} />
-      <Button type="submit" size="lg">
-        <SearchIcon data-icon="inline-start" />
-        {buttonLabel}
-      </Button>
-      {problem !== "" && (
-        <p role="alert" className="text-sm text-destructive md:col-span-4">
-          {problem}
-        </p>
-      )}
-    </form>
+            {citiesOf(branches).map((city) => (
+              <NativeSelectOptGroup key={city} label={city}>
+                <NativeSelectOption value={CITY_PREFIX + city}>All of {city}</NativeSelectOption>
+                {branches
+                  .filter((branch) => isInCity(branch, city))
+                  .map((branch) => (
+                    <NativeSelectOption key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelectOptGroup>
+            ))}
+          </NativeSelect>
+        </div>
+        <DateTimeInput label="Pickup" value={pickupAt} onChange={setPickupAt} />
+        <DateTimeInput
+          label="Return"
+          value={returnAt}
+          onChange={setReturnAt}
+          minDay={earliestReturnDay}
+        />
+        <Button type="submit" size="lg">
+          <SearchIcon data-icon="inline-start" />
+          {buttonLabel}
+        </Button>
+        {problem !== "" && (
+          <p role="alert" className="text-sm text-destructive lg:col-span-4">
+            {problem}
+          </p>
+        )}
+      </form>
     </search>
   );
 }

@@ -74,7 +74,10 @@ function HelpPage() {
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
         <MessageSquareWarningIcon aria-hidden="true" className="size-4 text-sky-300" />
         Something went wrong with a rental?
-        <Link to="/account/complaints" className="font-medium text-foreground underline underline-offset-4">
+        <Link
+          to="/account/complaints"
+          className="font-medium text-foreground underline underline-offset-4"
+        >
           Make a complaint
         </Link>
       </p>
@@ -88,20 +91,37 @@ function HelpPage() {
 // ---------------------------------------------------------------------
 
 const questionSchema = Yup.object({
-  subject: Yup.string().trim().min(3, "At least 3 characters").max(150, "Keep it under 150 characters").required("Give your question a subject"),
-  message: Yup.string().trim().min(5, "Write your question").max(3000, "Keep it under 3000 characters").required("Write your question"),
+  subject: Yup.string()
+    .trim()
+    .min(3, "At least 3 characters")
+    .max(150, "Keep it under 150 characters")
+    .required("Give your question a subject"),
+  message: Yup.string()
+    .trim()
+    .min(5, "Write your question")
+    .max(3000, "Keep it under 3000 characters")
+    .required("Write your question"),
 });
 
 function QuestionsTab({ carId }: { carId: string }) {
   const { handleError } = useAccountActions();
   const profile = useAppSelector((state) => state.auth.profile);
-  const { data: questions, error: questionsError, reload: loadQuestions } = useLoad(fetchMyQuestions);
-  const [carChoices, setCarChoices] = useState<SelectOption[]>([{ value: "", label: "Not about one car" }]);
+  const {
+    data: questions,
+    error: questionsError,
+    reload: loadQuestions,
+  } = useLoad(fetchMyQuestions);
+  const [carChoices, setCarChoices] = useState<SelectOption[]>([
+    { value: "", label: "Not about one car" },
+  ]);
 
   useEffect(() => {
     fetchCars(EMPTY_CAR_SEARCH)
       .then((cars) => {
-        const choices = cars.map((car) => ({ value: car.id, label: `${carName(car)} (${car.branch_name})` }));
+        const choices = cars.map((car) => ({
+          value: car.id,
+          label: `${carName(car)} (${car.branch_name})`,
+        }));
         setCarChoices([{ value: "", label: "Not about one car" }, ...choices]);
       })
       .catch(() => {
@@ -109,7 +129,10 @@ function QuestionsTab({ carId }: { carId: string }) {
       });
   }, []);
 
-  async function handleSubmit(values: { carId: string; subject: string; message: string }, reset: () => void) {
+  async function handleSubmit(
+    values: { carId: string; subject: string; message: string },
+    reset: () => void,
+  ) {
     let targetCar: string | null = null;
     if (values.carId !== "") {
       targetCar = values.carId;
@@ -143,8 +166,19 @@ function QuestionsTab({ carId }: { carId: string }) {
               <Form className="flex flex-col gap-5">
                 <SelectField name="carId" label="About" options={carChoices} disabled={isOnHold} />
                 <TextField name="subject" label="Subject" required disabled={isOnHold} />
-                <TextareaField name="message" label="Your question" rows={5} required disabled={isOnHold} />
-                <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." disabled={isOnHold} className="self-start">
+                <TextareaField
+                  name="message"
+                  label="Your question"
+                  rows={5}
+                  required
+                  disabled={isOnHold}
+                />
+                <SubmitButton
+                  busy={formik.isSubmitting}
+                  busyLabel="Sending..."
+                  disabled={isOnHold}
+                  className="self-start"
+                >
                   Send question
                 </SubmitButton>
               </Form>
@@ -154,7 +188,7 @@ function QuestionsTab({ carId }: { carId: string }) {
       </Card>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Your questions</h2>
+        <h2 className="text-2xl font-semibold tracking-tight">Your questions</h2>
         {questionsError !== "" && <ErrorPanel message={questionsError} onRetry={loadQuestions} />}
         {questions === null && questionsError === "" && <Skeleton className="h-32 rounded-2xl" />}
         {questions !== null && questions.length === 0 && (
@@ -166,7 +200,10 @@ function QuestionsTab({ carId }: { carId: string }) {
               <CardHeader>
                 <CardTitle className="flex flex-wrap items-center justify-between gap-2">
                   {question.subject}
-                  <StatusBadge value={question.status} label={QUESTION_STATUS_LABELS[question.status]} />
+                  <StatusBadge
+                    value={question.status}
+                    label={QUESTION_STATUS_LABELS[question.status]}
+                  />
                 </CardTitle>
                 <CardDescription>
                   {formatDateTime(question.created_at)}
@@ -178,7 +215,10 @@ function QuestionsTab({ carId }: { carId: string }) {
                 {question.answer !== null && (
                   <div className="rounded-xl border-l-2 border-sky-400 bg-muted p-3">
                     <p className="text-xs text-muted-foreground">
-                      Flux answered{question.answered_at !== null && <> on {formatDateTime(question.answered_at)}</>}
+                      Flux answered
+                      {question.answered_at !== null && (
+                        <> on {formatDateTime(question.answered_at)}</>
+                      )}
                     </p>
                     <p className="whitespace-pre-line">{question.answer}</p>
                   </div>

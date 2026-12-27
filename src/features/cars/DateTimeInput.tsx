@@ -18,7 +18,13 @@ interface DateTimeInputProps {
   defaultTime?: string;
 }
 
-export function DateTimeInput({ label, value, onChange, minDay, defaultTime = "10:00" }: DateTimeInputProps) {
+export function DateTimeInput({
+  label,
+  value,
+  onChange,
+  minDay,
+  defaultTime = "10:00",
+}: DateTimeInputProps) {
   const id = useId();
 
   let day = "";
@@ -62,7 +68,7 @@ export function DateTimeInput({ label, value, onChange, minDay, defaultTime = "1
           value={time}
           disabled={day === ""}
           onChange={(event) => changeTime(event.target.value)}
-          className="w-32 shrink-0"
+          className="w-[8.5rem] shrink-0"
         />
       </div>
     </div>

@@ -40,3 +40,20 @@
     transition: none;
   }
 }
+
+/* Booked days on the car page's calendar (BookedDays.tsx): slanted
+   stripes for a whole day, half a box for part of one. */
+.booked-full {
+  background: repeating-linear-gradient(
+    112deg,
+    color-mix(in oklab, var(--color-sky-300) 20%, transparent) 0 3px,
+    transparent 3px 8px
+  );
+}
+.booked-part {
+  background: linear-gradient(
+    112deg,
+    color-mix(in oklab, var(--foreground) 9%, transparent) 50%,
+    color-mix(in oklab, var(--color-sky-300) 30%, transparent) 50%
+  );
+}
