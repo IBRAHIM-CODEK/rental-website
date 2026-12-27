@@ -205,9 +205,9 @@ export function SiteHeader() {
     <header
       ref={headerRef}
       data-site-header
-      className="group/header sticky top-0 z-40 px-3 pt-3 print:hidden"
+      className="group/header sticky top-0 z-40 px-3 pt-3 print:hidden sm:px-5"
     >
-      <div className="mx-auto flex max-w-6xl items-center gap-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-3">
         <div className={`${ISLAND_CLASS} flex`} style={{ "--drop": 0 } as CSSProperties}>
           <Brand />
         </div>

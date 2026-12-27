@@ -7,11 +7,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
 import { CalendarDaysIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { BookingCard } from "@/features/bookings/BookingCard";
+import { usePageEntrance } from "@/lib/usePageEntrance";
 import { getErrorMessage } from "@/lib/siteErrors";
 import { fetchMyBookings } from "@/services/bookingsService";
 import type { BookingSummary } from "@/types/site";
@@ -57,7 +65,11 @@ function MyBookingsPage() {
           </Button>
         }
       />
-      <BookingLists bookings={bookings} loadError={loadError} onRetry={() => setAttempt(attempt + 1)} />
+      <BookingLists
+        bookings={bookings}
+        loadError={loadError}
+        onRetry={() => setAttempt(attempt + 1)}
+      />
     </>
   );
 }
@@ -69,11 +81,17 @@ interface BookingListsProps {
 }
 
 function BookingLists({ bookings, loadError, onRetry }: BookingListsProps) {
+  // The bookings rise in one after another once they have loaded.
+  const scope = usePageEntrance<HTMLDivElement>(
+    "[data-booking-card]",
+    bookings !== null && bookings.length > 0,
+  );
+
   if (loadError !== "") {
     return <ErrorPanel message={loadError} onRetry={onRetry} />;
   }
   if (bookings === null) {
-    return <LoadingCards count={3} className="h-40" />;
+    return <LoadingCards count={3} className="h-44" gridClassName="grid gap-4" />;
   }
   if (bookings.length === 0) {
     return (
@@ -100,17 +118,19 @@ function BookingLists({ bookings, loadError, onRetry }: BookingListsProps) {
   const past = bookings.filter((booking) => !UPCOMING_STATUSES.includes(booking.status));
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Upcoming</h2>
-        {upcoming.length === 0 && <p className="text-sm text-muted-foreground">Nothing coming up.</p>}
+    <div ref={scope} className="flex flex-col gap-12">
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-semibold tracking-tight">Upcoming</h2>
+        {upcoming.length === 0 && (
+          <p className="text-sm text-muted-foreground">Nothing coming up.</p>
+        )}
         {upcoming.map((booking) => (
           <BookingCard key={booking.id} booking={booking} />
         ))}
       </section>
       {past.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Past and cancelled</h2>
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl font-semibold tracking-tight">Past and cancelled</h2>
           {past.map((booking) => (
             <BookingCard key={booking.id} booking={booking} />
           ))}

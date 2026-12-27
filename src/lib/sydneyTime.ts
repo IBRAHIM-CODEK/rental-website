@@ -68,7 +68,7 @@ export function suggestedTimes(): { pickupAt: string; returnAt: string } {
 
 // Is the branch open at this time? A branch that hasn't set its hours
 // takes bookings at any time.
-function isBranchOpenAt(hours: BranchDay[], iso: string): boolean {
+export function isBranchOpenAt(hours: BranchDay[], iso: string): boolean {
   if (hours.length === 0) {
     return true;
   }
@@ -107,7 +107,9 @@ export function firstFreeTimes(
     // browser "Z".
     const start = Date.parse(times.pickupAt);
     const end = Date.parse(times.returnAt);
-    const clash = booked.find((period) => start < Date.parse(period.to) && Date.parse(period.from) < end);
+    const clash = booked.find(
+      (period) => start < Date.parse(period.to) && Date.parse(period.from) < end,
+    );
     const canPickUp = isBranchOpenAt(branch.hours, times.pickupAt);
     const canReturn = branch.after_hours_return || isBranchOpenAt(branch.hours, times.returnAt);
     if (clash === undefined && canPickUp && canReturn) {
@@ -117,7 +119,10 @@ export function firstFreeTimes(
     if (clash !== undefined) {
       nextDay = addDays(isoToSydneyDay(clash.to), 1);
     }
-    times = { pickupAt: sydneyToIso(nextDay, "10:00"), returnAt: sydneyToIso(addDays(nextDay, 3), "10:00") };
+    times = {
+      pickupAt: sydneyToIso(nextDay, "10:00"),
+      returnAt: sydneyToIso(addDays(nextDay, 3), "10:00"),
+    };
   }
   return times;
 }

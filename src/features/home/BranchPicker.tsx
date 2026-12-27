@@ -1,7 +1,6 @@
 // ---------------------------------------------------------------------
-// The branches as a list of very large names, every other one set in
-// from the left (an off-balance list). Choosing one opens the car list
-// for that branch.
+// The branches as a list of very large names. Choosing one opens the
+// car list for that branch.
 //
 // Motion:
 //   * when the list comes into view, the dividing lines draw across and
@@ -97,24 +96,23 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
   return (
     <div ref={scope} className="relative" onPointerLeave={() => setHovered(null)}>
       <ul className="flex flex-col">
-        {branches.map((branch, index) => {
-          // Every other row is set in from the left on wide screens.
-          let indent = "";
-          if (index % 2 === 1) {
-            indent = "lg:pl-[14%]";
-          }
+        {branches.map((branch) => {
           return (
             <li key={branch.id} className="relative">
-              <span data-branch-rule aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-border" />
+              <span
+                data-branch-rule
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-border"
+              />
               <button
                 type="button"
                 onClick={() => onChoose(branch.id)}
                 onPointerEnter={() => setHovered(branch)}
                 onFocus={() => setHovered(branch)}
-                className={`group flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-2 py-6 text-left outline-none focus-visible:bg-muted/40 ${indent}`}
+                className="group flex w-full flex-col items-start justify-between gap-x-8 gap-y-1 py-5 sm:flex-row sm:items-end text-left outline-none focus-visible:bg-muted/40"
               >
                 {/* The name, with a teal copy underneath that rolls up on hover. */}
-                <span className="relative block overflow-hidden text-[clamp(2.25rem,6vw,6rem)] leading-[1.05] font-semibold tracking-[-0.045em]">
+                <span className="relative block overflow-hidden text-[clamp(2rem,5.4vw,5.5rem)] leading-[1.05] font-semibold tracking-[-0.045em]">
                   <span data-branch-name className="block">
                     <span className="block transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:-translate-y-full group-focus-visible:-translate-y-full motion-reduce:transition-none">
                       {branch.name}
@@ -127,7 +125,10 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
                     </span>
                   </span>
                 </span>
-                <span data-branch-meta className="flex items-center gap-4 pb-3 text-sm text-muted-foreground">
+                <span
+                  data-branch-meta
+                  className="flex shrink-0 items-center gap-4 text-base sm:pb-2 text-muted-foreground"
+                >
                   <span>
                     {branch.city}, {carCountText(branch.car_count)}
                   </span>
@@ -153,11 +154,12 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
               <MapPinIcon className="size-4" />
             </span>
             <span className="text-sm text-foreground/90">{hovered.address}</span>
-            <span className="text-2xl font-semibold tracking-tight">{carCountText(hovered.car_count)} waiting</span>
+            <span className="text-2xl font-semibold tracking-tight">
+              {carCountText(hovered.car_count)} waiting
+            </span>
           </div>
         )}
       </div>
     </div>
   );
 }
-

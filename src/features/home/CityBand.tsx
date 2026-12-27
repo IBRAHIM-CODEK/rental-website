@@ -11,15 +11,16 @@
 //     With a mouse, the names in the band can be clicked too.
 //
 // Motion: it only moves while the visitor scrolls (no endless loop):
-// the rows slide gently in opposite directions with the scroll, and
-// stop when scrolling stops. The city buttons fade in once.
+// the rows slide in opposite directions with the scroll and lean with
+// its speed, and stand still when scrolling stops. The city buttons fade in once.
 // The band repeats the buttons' words, so screen readers skip it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
+import { RisingHeading } from "@/components/shared/RisingHeading";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { isInCity } from "@/features/cars/cities";
-import { gsap, reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { gsap, reveal, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { carCountText } from "@/features/cars/carOptions";
 import type { Branch } from "@/types/site";
 import { Separator } from "@/components/ui/separator";
@@ -62,6 +63,21 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
           { xPercent: 0, ease: "none", scrollTrigger: passing },
         );
 
+        // The faster the page moves, the more the names lean, the way the
+        // Flux logo does; they stand up again when scrolling stops.
+        const lean = gsap.quickTo("[data-band-row]", "skewX", {
+          duration: 0.5,
+          ease: "power3.out",
+        });
+        ScrollTrigger.create({
+          trigger: scope.current,
+          start: "top bottom",
+          end: "bottom top",
+          onUpdate: (self) => lean(gsap.utils.clamp(-14, 14, self.getVelocity() / -160)),
+        });
+        const stand = () => lean(0);
+        ScrollTrigger.addEventListener("scrollEnd", stand);
+        return () => ScrollTrigger.removeEventListener("scrollEnd", stand);
       });
     },
     { scope, dependencies: [cities.length] },
@@ -79,13 +95,13 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
   return (
     <section ref={scope} aria-labelledby="cities-title" className="flex flex-col gap-8">
       <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-        <h2
+        <RisingHeading
           id="cities-title"
-          className="text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.9] font-semibold tracking-[-0.045em] lg:col-span-6"
-        >
-          {citiesTitle(cities)}
-        </h2>
-        <ul data-city-choices className="flex flex-wrap gap-2 lg:col-span-6 lg:justify-end">
+          text={citiesTitle(cities)}
+          onScroll
+          className="text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.92] lg:col-span-7"
+        />
+        <ul data-city-choices className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-end">
           {cities.map((city) => (
             <li key={city} data-city-choice>
               <button

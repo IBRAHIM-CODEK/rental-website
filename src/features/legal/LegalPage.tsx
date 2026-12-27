@@ -4,11 +4,12 @@
 // column, and the other legal pages in a menu at the side (under the
 // text on phones). Every page ends with how to reach us.
 //
-// These are reading pages, so nothing moves here (apart from the
-// site-wide page fade).
+// These are reading pages, so nothing moves here but the title, which
+// rises in once like every page's (and the site-wide page change).
 // ---------------------------------------------------------------------
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { RisingHeading } from "@/components/shared/RisingHeading";
 import { BusinessDetails } from "./BusinessDetails";
 import { LEGAL_PAGES } from "./legalPages";
 import { POLICIES_UPDATED } from "./policySettings";
@@ -27,9 +28,11 @@ export function LegalPage({ title, intro, children, showContact = true }: LegalP
   return (
     <div className="grid gap-x-12 gap-y-12 lg:grid-cols-12">
       <div className="flex flex-col gap-5 lg:col-span-10">
-        <h1 className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.92] font-semibold tracking-[-0.05em] text-balance">
-          {title}
-        </h1>
+        <RisingHeading
+          as="h1"
+          text={title}
+          className="text-[clamp(2.75rem,7vw,6rem)] leading-[0.92] tracking-[-0.05em]"
+        />
         <div className="flex max-w-2xl flex-col gap-2 text-lg text-pretty text-foreground/85">
           {intro}
         </div>

@@ -1,85 +1,266 @@
 /* ---------------------------------------------------------------------
-   The layout the home page's one big scroll set piece (the car-type
-   ring) switches to while it runs. GSAP turns them on by setting a data attribute (only on wide
-   screens with motion allowed) and removes it again when they stop, so
-   everyone else keeps the plain layout written in the components.
+   Pieces of the home page that need more than utility classes.
    --------------------------------------------------------------------- */
 
-/* Car types as a 3D ring (CarTypes.tsx). Each card stands on the ring
-   at its own angle; GSAP turns the ring itself. */
-[data-ring="on"] [data-ring-stage] {
-  perspective: var(--ring-perspective, 1500px);
-  perspective-origin: 50% 40%;
-  padding-block: 2rem;
-  /* Sideways drags turn the ring; up and down still scroll the page. */
-  touch-action: pan-y;
-  user-select: none;
+/* The hero before its headlights come on (HomeHero.tsx): a dark layer
+   with a growing hole of light in it. --light is the hole's size in %. */
+.hero-night {
+  --light: 0;
+  --light-x: 57%;
+  --light-y: 63%;
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+  mask-image: radial-gradient(
+    ellipse 100vmax 70vmax at var(--light-x) var(--light-y),
+    transparent calc(var(--light) * 1% - 45%),
+    #000 calc(var(--light) * 1%)
+  );
 }
 
-[data-ring="on"] [data-ring-track] {
+/* The glow of one headlight. */
+.hero-lamp {
+  position: absolute;
+  --glow: clamp(9rem, 22vw, 22rem);
+  width: var(--glow);
+  height: calc(var(--glow) / 1.6);
+  /* Centred with margins, because GSAP owns the transform. */
+  margin: calc(var(--glow) / -3.2) 0 0 calc(var(--glow) / -2);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(closest-side, rgb(255 255 255 / 0.95), transparent 16%),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-cyan-200) 75%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-sky-300) 40%, transparent),
+      transparent
+    );
+}
+
+/* The car types (CarTypes.tsx): photos in one band, cut by slanted edges.
+   --lean is how far an edge leans over, --gap the dark line between two
+   photos. Each strip reaches under its neighbour's edge by --lean, and
+   its clip-path cuts both to the same slant. */
+.type-band {
+  --lean: 1.75rem;
+  --gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.75rem;
+}
+.type-strip {
   position: relative;
-  display: block;
-  width: var(--ring-card-width);
-  height: calc(var(--ring-card-width) * 1.3);
-  margin-inline: auto;
-  transform-style: preserve-3d;
+  height: 10.5rem;
+  clip-path: polygon(0 var(--lean), 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+}
+.type-strip + .type-strip {
+  margin-top: calc(var(--gap) - var(--lean));
+}
+.type-strip:first-child {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--lean)), 0 100%);
+}
+.type-strip:last-child {
+  clip-path: polygon(0 var(--lean), 100% 0, 100% 100%, 0 100%);
+}
+.type-strip:only-child {
+  clip-path: none;
 }
 
-[data-ring="on"] [data-ring-track] > li {
+/* A little wider than the strip, so it can drift without showing an edge. */
+.type-photo {
+  position: absolute;
+  inset: 0 -5%;
+}
+.type-shade {
   position: absolute;
   inset: 0;
-  transform: rotateY(calc(var(--ring-index) * var(--ring-step))) translateZ(var(--ring-radius));
-  backface-visibility: hidden;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--background) 88%, transparent),
+    color-mix(in oklab, var(--background) 45%, transparent) 45%,
+    transparent 75%
+  );
 }
-
-[data-ring="on"] [data-ring-track] [data-type-card] {
-  height: 100%;
-  aspect-ratio: auto;
+.type-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  justify-items: start;
+  padding: 0.5rem 1.25rem 0;
 }
-
-/* Ring mode: heading and the big active name on the left, the ring on
-   the right, one screen tall (the section is pinned while it turns). */
-[data-ring-only] {
+.type-icon {
+  width: 2.75rem;
+  height: 1.375rem;
+  margin-bottom: 0.375rem;
+  color: var(--color-sky-300);
+}
+.type-name {
+  font-size: 1.875rem;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.type-price {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.type-more {
   display: none;
 }
 
-[data-ring="on"] [data-ring-only] {
-  display: block;
-}
-
-@media (min-width: 1024px) {
-  [data-ring="on"] [data-ring-layout] {
-    display: grid;
-    grid-template-columns: 5fr 7fr;
-    align-items: center;
-    min-height: 100svh;
-    padding-block: 7rem 3rem;
+@media (min-width: 40rem) {
+  .type-strip {
+    height: 14rem;
+  }
+  .type-words {
+    padding-inline: 2rem;
+  }
+  .type-name {
+    font-size: 2.5rem;
   }
 }
 
-/* The big names of the types, stacked; only the one in front shows.
-   The old name leaves quickly and the new one comes in just after it,
-   so two names are never seen on top of each other. */
-[data-ring-label] {
-  grid-area: 1 / 1;
-  opacity: 0;
-  translate: 0 0.35em;
-  transition:
-    opacity 0.15s ease,
-    translate 0.15s ease;
+@media (min-width: 64rem) {
+  .type-band {
+    --lean: 2.25rem;
+    --open: 2.3;
+    --name: clamp(3rem, 4.6vw, 4.5rem);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    flex-direction: row;
+    height: min(70svh, 38rem);
+    border-radius: 2.25rem;
+  }
+  .type-strip {
+    flex: 1 1 0;
+    min-width: 0;
+    height: auto;
+    clip-path: polygon(var(--lean) 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+    transition: flex-grow 0.75s var(--ease);
+  }
+  .type-strip[data-open] {
+    flex-grow: var(--open);
+  }
+  .type-strip + .type-strip {
+    margin-top: 0;
+    margin-left: calc(var(--gap) - var(--lean));
+  }
+  .type-strip:first-child {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--lean)) 100%, 0 100%);
+  }
+  .type-strip:last-child {
+    clip-path: polygon(var(--lean) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* As wide as an open strip whatever the strip's own width, so opening
+     one uncovers its photo instead of stretching it. */
+  .type-photo {
+    inset: 0 auto 0 50%;
+    width: max(106%, 46rem);
+    margin-left: calc(max(106%, 46rem) / -2);
+  }
+  .type-shade {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--background) 92%, transparent),
+      color-mix(in oklab, var(--background) 30%, transparent) 42%,
+      transparent 65%
+    );
+  }
+  .type-photo,
+  .type-shade {
+    transition: opacity 0.5s ease;
+  }
+  .type-strip:not([data-open]) .type-photo {
+    opacity: 0.6;
+  }
+
+  .type-words {
+    align-content: end;
+    padding: 0 0 1.75rem 1rem;
+  }
+  .type-icon {
+    width: 3.5rem;
+    height: 1.75rem;
+    margin-bottom: 0.625rem;
+    /* Comes down to the small name while the strip is closed. */
+    translate: 0 calc(var(--name) * 0.6);
+    transition: translate 0.75s var(--ease);
+  }
+  .type-strip[data-open] .type-icon {
+    translate: 0 0;
+  }
+  /* Set at its open size and drawn smaller while closed, so the letters
+     grow smoothly and never re-wrap. */
+  .type-name {
+    font-size: var(--name);
+    line-height: 1;
+    transform-origin: left bottom;
+    scale: 0.4;
+    transition: scale 0.75s var(--ease);
+  }
+  .type-strip[data-open] .type-name {
+    scale: 1;
+  }
+  .type-price {
+    margin-top: 0.375rem;
+  }
+  /* Opens a line of its own under the price. */
+  .type-more {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 0;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--color-sky-300);
+    opacity: 0;
+    transition:
+      height 0.6s var(--ease),
+      opacity 0.3s ease;
+  }
+  .type-strip[data-open] .type-more {
+    height: 2.25rem;
+    opacity: 1;
+  }
 }
 
-[data-ring-label][data-active] {
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 0.35s ease 0.12s,
-    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+@media (min-width: 80rem) {
+  .type-band {
+    --lean: 3.25rem;
+    --open: 3.1;
+  }
+  .type-words {
+    padding-left: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-ring-label],
-  [data-ring-label][data-active] {
+  .type-strip,
+  .type-icon,
+  .type-photo,
+  .type-name,
+  .type-more {
     transition: none;
   }
+}
+
+/* The road (HowItWorks.tsx): a step is dim until the car reaches it. */
+[data-road="on"] [data-road-step] {
+  opacity: 0.45;
+  translate: 0 1rem;
+  transition:
+    opacity 0.5s ease,
+    translate 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-road="on"] [data-road-step][data-reached] {
+  opacity: 1;
+  translate: 0 0;
 }

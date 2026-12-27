@@ -7,13 +7,11 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select";
-import { isoToSydneyDay, suggestedTimes, sydneyToday } from "@/lib/sydneyTime";
+import { suggestedTimes } from "@/lib/sydneyTime";
 import { useAppSelector } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
-import { citiesOf, isInCity } from "./cities";
-import { DateTimeInput } from "./DateTimeInput";
+import { ANYWHERE, CITY_PREFIX, PlaceSelect } from "./PlaceSelect";
+import { TripPicker } from "./TripPicker";
 import { useBranches } from "./useCatalog";
 
 interface CarSearchBarProps {
@@ -26,9 +24,6 @@ interface CarSearchBarProps {
   suggestTimes?: boolean;
 }
 
-// How a whole city is written in the "Pick up from" choice.
-const CITY_PREFIX = "city:";
-
 function placeValue(branchId: string, city: string): string {
   if (branchId !== "") {
     return branchId;
@@ -36,10 +31,14 @@ function placeValue(branchId: string, city: string): string {
   if (city !== "") {
     return CITY_PREFIX + city;
   }
-  return "";
+  return ANYWHERE;
 }
 
-export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes = true }: CarSearchBarProps) {
+export function CarSearchBar({
+  onSearch,
+  buttonLabel = "Find cars",
+  suggestTimes = true,
+}: CarSearchBarProps) {
   const filters = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
 
@@ -51,8 +50,7 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes
   if (filters.pickupAt !== "" && filters.returnAt !== "") {
     startTimes = { pickupAt: filters.pickupAt, returnAt: filters.returnAt };
   }
-  // The "Pick up from" choice: "" (anywhere), "city:<name>" or a
-  // branch id.
+  // "anywhere", "city:<name>" or a branch id.
   const [place, setPlace] = useState(placeValue(filters.branchId, filters.city));
   const [pickupAt, setPickupAt] = useState(startTimes.pickupAt);
   const [returnAt, setReturnAt] = useState(startTimes.returnAt);
@@ -72,6 +70,9 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes
     setProblem("");
     let branchId = place;
     let city = "";
+    if (place === ANYWHERE) {
+      branchId = "";
+    }
     if (place.startsWith(CITY_PREFIX)) {
       branchId = "";
       city = place.slice(CITY_PREFIX.length);
@@ -79,57 +80,42 @@ export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes
     onSearch({ branchId: branchId, city: city, pickupAt: pickupAt, returnAt: returnAt });
   }
 
-  // The return day can't be before the pickup day.
-  let earliestReturnDay = sydneyToday();
-  if (pickupAt !== "") {
-    earliestReturnDay = isoToSydneyDay(pickupAt);
-  }
-
   // <search> marks this as the site's search area for screen readers.
   return (
     <search>
-    <form
-      aria-label="Search for a car"
-      onSubmit={handleSubmit}
-      className="grid grid-cols-1 gap-4 rounded-2xl border bg-card/90 p-4 shadow-lg backdrop-blur md:grid-cols-[1.1fr_1fr_1fr_auto] md:items-end"
-    >
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="search-branch">Pick up from</Label>
-        <NativeSelect
-          id="search-branch"
+      <form
+        aria-label="Search for a car"
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 gap-2 rounded-[1.75rem] border border-white/10 bg-card/90 p-2 backdrop-blur-xl lg:grid-cols-[1fr_1.35fr_auto]"
+      >
+        <PlaceSelect
+          label="Pick up from"
           value={place}
-          onChange={(event) => setPlace(event.target.value)}
-          className="w-full"
-        >
-          <NativeSelectOption value="">Anywhere</NativeSelectOption>
-          {/* One group per city (from the admin panel's branches): the
-              whole city first, then each branch in it. */}
-          {citiesOf(branches).map((city) => (
-            <NativeSelectOptGroup key={city} label={city}>
-              <NativeSelectOption value={CITY_PREFIX + city}>All of {city}</NativeSelectOption>
-              {branches
-                .filter((branch) => isInCity(branch, city))
-                .map((branch) => (
-                  <NativeSelectOption key={branch.id} value={branch.id}>
-                    {branch.name}
-                  </NativeSelectOption>
-                ))}
-            </NativeSelectOptGroup>
-          ))}
-        </NativeSelect>
-      </div>
-      <DateTimeInput label="Pickup" value={pickupAt} onChange={setPickupAt} />
-      <DateTimeInput label="Return" value={returnAt} onChange={setReturnAt} minDay={earliestReturnDay} />
-      <Button type="submit" size="lg">
-        <SearchIcon data-icon="inline-start" />
-        {buttonLabel}
-      </Button>
-      {problem !== "" && (
-        <p role="alert" className="text-sm text-destructive md:col-span-4">
-          {problem}
-        </p>
-      )}
-    </form>
+          onChange={setPlace}
+          branches={branches}
+          wholeCities
+        />
+        <TripPicker
+          pickupAt={pickupAt}
+          returnAt={returnAt}
+          months={2}
+          canClear
+          onChange={(times) => {
+            setPickupAt(times.pickupAt);
+            setReturnAt(times.returnAt);
+            setProblem("");
+          }}
+        />
+        <Button type="submit" className="h-14 rounded-2xl px-8 text-lg lg:h-auto">
+          <SearchIcon data-icon="inline-start" className="size-5" />
+          {buttonLabel}
+        </Button>
+        {problem !== "" && (
+          <p role="alert" className="px-3 pb-2 text-destructive lg:col-span-3">
+            {problem}
+          </p>
+        )}
+      </form>
     </search>
   );
 }

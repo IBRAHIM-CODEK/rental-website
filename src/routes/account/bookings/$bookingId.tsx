@@ -11,14 +11,36 @@ import { Formik } from "formik";
 import { Form } from "@/components/form/Form";
 import * as Yup from "yup";
 import { toast } from "sonner";
-import { ArrowLeftIcon, FileTextIcon, MapPinIcon, MessageSquareWarningIcon, PhoneIcon, XCircleIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  FileTextIcon,
+  MapPinIcon,
+  MessageSquareWarningIcon,
+  PhoneIcon,
+  XCircleIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { TextareaField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
+import { RisingHeading } from "@/components/shared/RisingHeading";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useAccountActions } from "@/features/account/useAccountActions";
 import {
@@ -27,6 +49,7 @@ import {
   bookingStatusExplanation,
   bookingStatusLabel,
 } from "@/features/bookings/bookingText";
+import { TripRoad } from "@/features/bookings/TripRoad";
 import { CarPhoto } from "@/features/cars/CarPhoto";
 import { carName } from "@/features/cars/carOptions";
 import { formatDate, formatDateTime, formatLabel, formatMoney } from "@/lib/format";
@@ -44,7 +67,8 @@ export const Route = createFileRoute("/account/bookings/$bookingId")({
     }
     return booking;
   },
-  head: ({ loaderData }) => pageTitle(loaderData ? `Booking ${loaderData.booking_number}` : "Booking"),
+  head: ({ loaderData }) =>
+    pageTitle(loaderData ? `Booking ${loaderData.booking_number}` : "Booking"),
   component: BookingPage,
   pendingComponent: () => <Skeleton className="h-96 rounded-2xl" />,
   notFoundComponent: () => (
@@ -79,17 +103,24 @@ function BookingPage() {
         My bookings
       </Button>
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Booking {booking.booking_number}: {carName(booking.car)}
-          </h1>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-3">
+          <p className="text-lg text-foreground/75">Booking {booking.booking_number}</p>
+          <RisingHeading
+            as="h1"
+            text={carName(booking.car)}
+            className="text-[clamp(2.5rem,5.6vw,4.75rem)] leading-[0.95]"
+          />
           <div>
             <StatusBadge value={booking.status} label={bookingStatusLabel(booking.status)} />
           </div>
-          <p className="max-w-xl text-muted-foreground">{bookingStatusExplanation(booking.status)}</p>
+          <p className="max-w-xl text-lg text-foreground/75">
+            {bookingStatusExplanation(booking.status)}
+          </p>
           {booking.cancel_reason !== null && (
-            <p className="max-w-xl text-sm text-muted-foreground">Reason: {booking.cancel_reason}</p>
+            <p className="max-w-xl text-sm text-muted-foreground">
+              Reason: {booking.cancel_reason}
+            </p>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -132,11 +163,19 @@ function BookingPage() {
   );
 }
 
-function BranchLine({ label, when, branch }: { label: string; when: string; branch: BookingBranch }) {
+function BranchLine({
+  label,
+  when,
+  branch,
+}: {
+  label: string;
+  when: string;
+  branch: BookingBranch;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="font-medium">{formatSydney(when)}</p>
+      <p className="text-lg font-medium">{formatSydney(when)}</p>
       <p className="flex gap-2 text-sm">
         <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         {branch.name}, {branch.address}
@@ -159,28 +198,40 @@ function TripCard({ booking }: { booking: BookingDetails }) {
     dayWord = "day";
   }
   return (
-    <Card>
-      <CardContent className="grid gap-6 sm:grid-cols-[160px_1fr_1fr]">
-        <CarPhoto
-          imageUrl={booking.car.image_url}
-          alt={carName(booking.car)}
-          category={booking.car.category}
-          priority="main"
-          sizes="(min-width: 640px) 160px, 100vw"
-          className="aspect-[16/10] w-full rounded-xl"
-        />
+    <Card className="pt-0">
+      <CarPhoto
+        imageUrl={booking.car.image_url}
+        alt={carName(booking.car)}
+        category={booking.car.category}
+        priority="main"
+        sizes="(min-width: 1024px) 52rem, 100vw"
+        className="aspect-[2/1] w-full"
+      />
+      <CardContent className="grid gap-6 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <TripRoad booking={booking} />
+        </div>
         <BranchLine label="Pickup" when={booking.pickup_at} branch={booking.pickup_branch} />
         <BranchLine label="Return" when={booking.return_at} branch={booking.return_branch} />
-        <p className="text-sm text-muted-foreground sm:col-span-3">
-          {booking.rental_days} {dayWord} · {booking.car.seats} seats · {formatLabel(booking.car.transmission)} ·
-          Registration {booking.car.plate_number} · Times are Sydney time.
+        <p className="text-sm text-muted-foreground sm:col-span-2">
+          {booking.rental_days} {dayWord}, {booking.car.seats} seats,{" "}
+          {formatLabel(booking.car.transmission).toLowerCase()}, registration{" "}
+          {booking.car.plate_number}. Times are Sydney time.
         </p>
       </CardContent>
     </Card>
   );
 }
 
-function MoneyRow({ label, value, strong = false }: { label: string; value: number; strong?: boolean }) {
+function MoneyRow({
+  label,
+  value,
+  strong = false,
+}: {
+  label: string;
+  value: number;
+  strong?: boolean;
+}) {
   let className = "flex justify-between gap-4";
   if (strong) {
     className = "flex justify-between gap-4 font-semibold";
@@ -214,18 +265,27 @@ function MoneyCard({ booking }: { booking: BookingDetails }) {
       </CardHeader>
       <CardContent>
         <dl className="flex flex-col gap-2 text-sm">
-          <MoneyRow label={`Rental (${formatMoney(booking.daily_rate)} a day)`} value={money.rental_price} />
-          {booking.discount_amount > 0 && <MoneyRow label="Discount" value={-booking.discount_amount} />}
+          <MoneyRow
+            label={`Rental (${formatMoney(booking.daily_rate)} a day)`}
+            value={money.rental_price}
+          />
+          {booking.discount_amount > 0 && (
+            <MoneyRow label="Discount" value={-booking.discount_amount} />
+          )}
           <MoneyRow label="Paid for the rental" value={money.rental_paid} />
           {money.charges_due > 0 && <MoneyRow label="Extra charges" value={money.charges_due} />}
-          {money.charges_paid > 0 && <MoneyRow label="Paid for extra charges" value={money.charges_paid} />}
+          {money.charges_paid > 0 && (
+            <MoneyRow label="Paid for extra charges" value={money.charges_paid} />
+          )}
           <div className="border-t pt-2">
             <MoneyRow label="Still to pay" value={Math.max(owed, 0)} strong />
           </div>
           {money.deposit_taken > 0 && <MoneyRow label="Deposit held" value={money.deposit_taken} />}
           {money.refunded > 0 && <MoneyRow label="Refunded to you" value={money.refunded} />}
         </dl>
-        {oneWayFeeStillToCome(booking) && <p className="mt-3 text-xs text-muted-foreground">{ONE_WAY_FEE_NOTE}</p>}
+        {oneWayFeeStillToCome(booking) && (
+          <p className="mt-3 text-xs text-muted-foreground">{ONE_WAY_FEE_NOTE}</p>
+        )}
         {booking.pricing_note !== null && (
           <p className="mt-3 text-xs text-muted-foreground">Pricing: {booking.pricing_note}</p>
         )}
@@ -242,7 +302,9 @@ function PaymentsCard({ booking }: { booking: BookingDetails }) {
         <CardDescription>Payments taken at the branch. Keep the receipt numbers.</CardDescription>
       </CardHeader>
       <CardContent>
-        {booking.payments.length === 0 && <p className="text-sm text-muted-foreground">No payments yet.</p>}
+        {booking.payments.length === 0 && (
+          <p className="text-sm text-muted-foreground">No payments yet.</p>
+        )}
         {booking.payments.length > 0 && (
           <Table label="Payments" stackOnNarrow>
             <TableHeader>
@@ -258,14 +320,18 @@ function PaymentsCard({ booking }: { booking: BookingDetails }) {
             <TableBody>
               {booking.payments.map((payment) => (
                 <TableRow key={payment.id}>
-                  <TableCell data-label="Date">{formatDate(payment.paid_at ?? payment.created_at)}</TableCell>
+                  <TableCell data-label="Date">
+                    {formatDate(payment.paid_at ?? payment.created_at)}
+                  </TableCell>
                   <TableCell data-label="For">{PAYMENT_KIND_LABELS[payment.kind]}</TableCell>
                   <TableCell data-label="How">{PAYMENT_METHOD_LABELS[payment.method]}</TableCell>
                   <TableCell data-label="Receipt">{payment.receipt_number ?? "—"}</TableCell>
                   <TableCell data-label="Status">
                     <StatusBadge value={payment.status} />
                   </TableCell>
-                  <TableCell data-label="Amount" className="text-right">{formatMoney(payment.amount)}</TableCell>
+                  <TableCell data-label="Amount" className="text-right">
+                    {formatMoney(payment.amount)}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -281,7 +347,9 @@ function ChargesCard({ booking }: { booking: BookingDetails }) {
     <Card>
       <CardHeader>
         <CardTitle>Extra charges</CardTitle>
-        <CardDescription>Added by the branch when the car came back (fuel, kilometres, cleaning...).</CardDescription>
+        <CardDescription>
+          Added by the branch when the car came back (fuel, kilometres, cleaning...).
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <Table label="Extra charges" stackOnNarrow>
@@ -300,7 +368,9 @@ function ChargesCard({ booking }: { booking: BookingDetails }) {
                   {charge.waived && <span className="ml-2 text-xs text-emerald-300">Waived</span>}
                 </TableCell>
                 <TableCell data-label="Added">{formatDate(charge.created_at)}</TableCell>
-                <TableCell data-label="Amount" className="text-right">{formatMoney(charge.amount)}</TableCell>
+                <TableCell data-label="Amount" className="text-right">
+                  {formatMoney(charge.amount)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -339,7 +409,9 @@ function FinesCard({ booking }: { booking: BookingDetails }) {
                 <TableCell data-label="Status">
                   <StatusBadge value={fine.status} />
                 </TableCell>
-                <TableCell data-label="Amount" className="text-right">{formatMoney(fine.amount)}</TableCell>
+                <TableCell data-label="Amount" className="text-right">
+                  {formatMoney(fine.amount)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -357,7 +429,9 @@ function InvoicesCard({ booking }: { booking: BookingDetails }) {
         <CardDescription>Issued by the branch. Open one to print or save it.</CardDescription>
       </CardHeader>
       <CardContent>
-        {booking.invoices.length === 0 && <p className="text-sm text-muted-foreground">No invoices yet.</p>}
+        {booking.invoices.length === 0 && (
+          <p className="text-sm text-muted-foreground">No invoices yet.</p>
+        )}
         {booking.invoices.length > 0 && (
           <ul className="flex flex-col gap-2">
             {booking.invoices.map((invoice) => (
@@ -370,7 +444,9 @@ function InvoicesCard({ booking }: { booking: BookingDetails }) {
                   <FileTextIcon aria-hidden="true" className="size-5 shrink-0 text-sky-300" />
                   <span className="flex flex-1 flex-col">
                     <span className="font-medium">{invoice.invoice_number}</span>
-                    <span className="text-xs text-muted-foreground">{formatDate(invoice.issued_at)}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatDate(invoice.issued_at)}
+                    </span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
                     {formatMoney(invoice.total)}
@@ -442,7 +518,11 @@ function CancelDialog({ booking, open, onOpenChange }: CancelDialogProps) {
             would make a new booking. If you paid anything, the branch arranges the refund.
           </DialogDescription>
         </DialogHeader>
-        <Formik initialValues={{ reason: "" }} validationSchema={cancelSchema} onSubmit={handleSubmit}>
+        <Formik
+          initialValues={{ reason: "" }}
+          validationSchema={cancelSchema}
+          onSubmit={handleSubmit}
+        >
           {(formik) => (
             <Form className="flex flex-col gap-5">
               <TextareaField name="reason" label="Why are you cancelling?" rows={3} required />
