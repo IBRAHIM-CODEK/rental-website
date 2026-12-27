@@ -1,0 +1,65 @@
+/* =====================================================================
+   Scrollbars: a thin, faint bar with no track, using the standard
+   scrollbar-color and scrollbar-width properties (all current
+   browsers). Applies to every scrolling area (the page, tables,
+   dialogs, dropdown lists).
+
+   The thumb is 40% of the text colour, so it has at least 3:1 contrast
+   against the page and the cards (WCAG 1.4.11), and you can always see
+   how far you have scrolled.
+
+   Older Chrome and Safari versions without scrollbar-color get the same
+   look from the ::-webkit-scrollbar rules at the bottom.
+
+   Everything is inside @layer base, so Tailwind utilities still win.
+   For example, `no-scrollbar` keeps a scrollbar hidden.
+   ===================================================================== */
+
+@layer base {
+  :root {
+    --scrollbar-thumb: color-mix(in oklch, var(--foreground) 40%, transparent);
+    --scrollbar-thumb-hover: color-mix(in oklch, var(--foreground) 60%, transparent);
+    --scrollbar-track: transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  /* ---- Fallback for browsers without scrollbar-color ---- */
+  @supports not (scrollbar-color: auto) {
+    * {
+      /* scrollbar-width: thin would switch off the rules below. */
+      scrollbar-width: auto;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: var(--scrollbar-track);
+    }
+
+    ::-webkit-scrollbar-button {
+      display: none;
+    }
+
+    /* A thin rounded pill floating in the middle of the 10px space. */
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: padding-box;
+      background-color: var(--scrollbar-thumb);
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: var(--scrollbar-thumb-hover);
+    }
+  }
+}

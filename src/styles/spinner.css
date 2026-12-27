@@ -1,0 +1,132 @@
+/* =====================================================================
+   The loading spinner (components/ui/spinner.tsx).
+
+   It is a native <progress> with no value, which screen readers
+   announce as "busy" without any extra ARIA. CSS hides the native bar
+   and draws a turning ring in the current text colour instead.
+
+   People who ask their system for less motion get a slow, steady turn
+   instead of the fast stretching arc.
+   ===================================================================== */
+
+@property --arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* The stretching "dash" only runs where @property works. */
+@property --spinner-dash-animation {
+  syntax: "*";
+  inherits: false;
+  initial-value: , spinner-dash 3s ease-in-out infinite;
+}
+
+/* Hide the browser's own progress bar. Chrome also draws an inner box
+   that covers the element's background, so that goes too.
+   One rule each: a browser drops a whole rule if it doesn't know one of
+   the pseudo-elements in it (Chrome doesn't know ::-moz-..., Firefox
+   doesn't know ::-webkit-...). */
+progress.loading-spinner::-webkit-progress-inner-element {
+  display: none;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.loading-spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.loading-spinner:indeterminate {
+  --_from: calc(90deg + var(--arc-start, 0deg));
+  --_to: calc(90deg + var(--arc-end, 158deg));
+  --thickness: 0.125rem;
+  --spinner-color: currentColor;
+  --track-color: color-mix(in oklch, currentColor 20%, transparent);
+  --_duration: 1.5s;
+
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--spinner-color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    )
+    var(--track-color);
+  animation:
+    spinner-turn var(--_duration) linear infinite
+    var(--spinner-dash-animation, );
+}
+
+/* Cut the middle out so only a ring is left: clip the background to the
+   border where the browser can, otherwise mask out the middle. */
+@supports (background-clip: border-area) {
+  progress.loading-spinner:indeterminate {
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+    background-clip: border-area;
+  }
+}
+
+@supports not (background-clip: border-area) {
+  progress.loading-spinner:indeterminate {
+    --_inner: calc(100% - var(--thickness));
+    border: 0;
+    mask-image: radial-gradient(farthest-side, transparent var(--_inner), black var(--_inner));
+  }
+}
+
+/* High contrast mode removes gradients, which would hide the ring. */
+@media (forced-colors: active) {
+  progress.loading-spinner:indeterminate {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.loading-spinner:indeterminate {
+    --_duration: 6s;
+    --spinner-dash-animation: ;
+    --arc-end: 158deg;
+  }
+}
+
+@keyframes spinner-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes spinner-dash {
+  from {
+    --arc-start: 0deg;
+    --arc-end: 3deg;
+  }
+  50% {
+    --arc-start: 100deg;
+    --arc-end: 358deg;
+  }
+  to {
+    --arc-start: 360deg;
+    --arc-end: 363deg;
+  }
+}

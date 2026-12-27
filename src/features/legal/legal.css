@@ -1,0 +1,72 @@
+/* -------------------------------------------------------------------
+   Reading text on the legal pages: one comfortable column, clear
+   section headings, real lists, underlined links.
+   ------------------------------------------------------------------- */
+.legal-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+  max-width: 68ch;
+  line-height: 1.7;
+  color: color-mix(in oklab, var(--foreground) 86%, transparent);
+}
+
+.legal-prose section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  scroll-margin-top: 6rem;
+}
+
+.legal-prose h2 {
+  color: var(--foreground);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.legal-prose h3 {
+  color: var(--foreground);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 0.5rem;
+}
+
+.legal-prose ul,
+.legal-prose ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.legal-prose ul {
+  list-style: disc;
+}
+
+.legal-prose ol {
+  list-style: decimal;
+}
+
+.legal-prose li::marker {
+  color: var(--color-sky-300);
+}
+
+.legal-prose a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in oklab, var(--color-sky-300) 60%, transparent);
+}
+
+.legal-prose a:hover {
+  text-decoration-color: var(--color-sky-300);
+}
+
+.legal-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
