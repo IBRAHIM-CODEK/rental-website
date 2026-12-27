@@ -40,7 +40,7 @@ gsap.defaults({ ease: "power4.out", duration: 0.7 });
 // parts fade in and rise a little (16px for words, 14px for pictures),
 // once, about 75ms apart, and everything that arrives together is in
 // within a quarter of a second. Calm on purpose, so the big moments on
-// the home page (the showroom and the road) are the ones people notice.
+// the home page (the headlights and the road) are the ones people notice.
 //
 //   reveal("[data-card]", { trigger: section });
 export function reveal(

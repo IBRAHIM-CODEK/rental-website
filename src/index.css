@@ -134,17 +134,8 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  /* Form controls: keep native select arrows hidden across Chromium/WebKit
-     (we draw a single Lucide chevron) and keep dark-mode date/time picker
-     indicators clearly visible and clickable. color-scheme: dark already
-     draws them white, so don't invert them. */
-  select[data-slot="native-select"] {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  select[data-slot="native-select"]::-ms-expand {
-    display: none;
-  }
+  /* Date boxes: keep the browser's calendar button visible and clickable.
+     color-scheme: dark already draws it white, so don't invert it. */
   input[type="date"]::-webkit-calendar-picker-indicator,
   input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;

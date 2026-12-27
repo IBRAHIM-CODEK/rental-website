@@ -115,7 +115,7 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
   );
 
   return (
-    <div ref={scope} className="relative grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+    <div ref={scope} className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {cars.map((car, index) => (
         <div key={car.id} data-car-id={car.id} className="flex">
           <CarCard car={car} photoPriority={photoPriorityForCard(index)} />

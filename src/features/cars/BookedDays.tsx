@@ -9,8 +9,9 @@
 import { useRef } from "react";
 import dayjs from "dayjs";
 import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { addDays, formatSydney, sydneyToday, sydneyToIso } from "@/lib/sydneyTime";
+import { addDays, formatSydney, sydneyToday } from "@/lib/sydneyTime";
 import type { BookedPeriod } from "@/types/site";
+import { bookedState } from "./bookedDayState";
 import "./cars.css";
 
 const WEEKS = 6;
@@ -23,25 +24,11 @@ interface CalendarDay {
   state: DayState;
 }
 
-// Booked all day, part of the day, or free.
 function dayState(day: string, today: string, booked: BookedPeriod[]): DayState {
   if (day < today) {
     return "past";
   }
-  const start = Date.parse(sydneyToIso(day, "00:00"));
-  const end = Date.parse(sydneyToIso(addDays(day, 1), "00:00"));
-  let state: DayState = "free";
-  for (const period of booked) {
-    const from = Date.parse(period.from);
-    const to = Date.parse(period.to);
-    if (from <= start && to >= end) {
-      return "booked";
-    }
-    if (from < end && to > start) {
-      state = "part";
-    }
-  }
-  return state;
+  return bookedState(day, booked);
 }
 
 // Whole weeks, Monday first, starting with this one.

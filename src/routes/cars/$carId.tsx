@@ -7,12 +7,17 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
-import { ArrowLeftIcon, MapPinIcon, MessageCircleQuestionIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  CalendarDaysIcon,
+  MapPinIcon,
+  MessageCircleQuestionIcon,
+  PaintBucketIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CarTypeIcon, FuelTypeIcon, GearboxIcon, SeatIcon } from "@/components/shared/CarIcons";
 import { RisingHeading } from "@/components/shared/RisingHeading";
 import { HelpTip } from "@/components/shared/HelpTip";
 import { QuoteSummary } from "@/features/booking/QuoteSummary";
@@ -26,11 +31,12 @@ import {
   TRANSMISSION_LABELS,
   carName,
 } from "@/features/cars/carOptions";
-import { DateTimeInput } from "@/features/cars/DateTimeInput";
+import { PlaceSelect } from "@/features/cars/PlaceSelect";
+import { TripPicker } from "@/features/cars/TripPicker";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatLabel, formatMoney } from "@/lib/format";
 import { gsap, SWEEP_CLOSED, SWEEP_OPEN, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { firstFreeTimes, isoToSydneyDay, sydneyToday } from "@/lib/sydneyTime";
+import { firstFreeTimes } from "@/lib/sydneyTime";
 import { fetchBranches, fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
@@ -190,21 +196,46 @@ function CarPage() {
 }
 
 function CarFacts({ car }: { car: CarDetails }) {
+  const iconStyle = "size-6 text-sky-300";
+  const lucideStyle = { "aria-hidden": true, strokeWidth: 1.5, className: iconStyle } as const;
   const facts = [
-    { label: "Type", value: CATEGORY_LABELS[car.category] },
-    { label: "Year", value: String(car.year) },
-    { label: "Seats", value: String(car.seats) },
-    { label: "Gearbox", value: TRANSMISSION_LABELS[car.transmission] },
-    { label: "Fuel", value: FUEL_LABELS[car.fuel_type] },
-    { label: "Colour", value: car.color ?? "Ask the branch" },
+    {
+      label: "Type",
+      value: CATEGORY_LABELS[car.category],
+      icon: <CarTypeIcon category={car.category} className="h-6 w-12 text-sky-300" />,
+    },
+    {
+      label: "Seats",
+      value: String(car.seats),
+      icon: <SeatIcon className={iconStyle} />,
+    },
+    {
+      label: "Gearbox",
+      value: TRANSMISSION_LABELS[car.transmission],
+      icon: <GearboxIcon gearbox={car.transmission} className={iconStyle} />,
+    },
+    {
+      label: "Fuel",
+      value: FUEL_LABELS[car.fuel_type],
+      icon: <FuelTypeIcon fuel={car.fuel_type} className={iconStyle} />,
+    },
+    { label: "Year", value: String(car.year), icon: <CalendarDaysIcon {...lucideStyle} /> },
+    {
+      label: "Colour",
+      value: car.color ?? "Ask the branch",
+      icon: <PaintBucketIcon {...lucideStyle} />,
+    },
   ];
   return (
     <div className="flex flex-col gap-8">
-      <dl className="grid grid-cols-2 gap-x-8 gap-y-7 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {facts.map((fact) => (
-          <div key={fact.label} className="flex flex-col">
-            <dt className="text-foreground/65">{fact.label}</dt>
-            <dd className="text-2xl font-semibold tracking-tight">{fact.value}</dd>
+          <div key={fact.label} className="flex flex-col rounded-2xl bg-card p-4 sm:p-5">
+            <dt className="flex flex-col gap-4 text-foreground/70">
+              {fact.icon}
+              {fact.label}
+            </dt>
+            <dd className="text-xl font-semibold tracking-tight sm:text-2xl">{fact.value}</dd>
           </div>
         ))}
       </dl>
@@ -292,11 +323,6 @@ function PriceBox({ car, hours }: { car: CarDetails; hours: BranchDay[] }) {
     });
   }
 
-  let earliestReturnDay = sydneyToday();
-  if (pickupAt !== "") {
-    earliestReturnDay = isoToSydneyDay(pickupAt);
-  }
-
   let canBook = false;
   if (quote !== null && quote.can_book && !loading) {
     canBook = true;
@@ -309,36 +335,25 @@ function PriceBox({ car, hours }: { car: CarDetails; hours: BranchDay[] }) {
         <CardDescription>Pick up at {car.branch.name}. Times are Sydney time.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <DateTimeInput label="Pickup" value={pickupAt} onChange={setPickupAt} />
-        <DateTimeInput
-          label="Return"
-          value={returnAt}
-          onChange={setReturnAt}
-          minDay={earliestReturnDay}
-        />
         <div className="flex flex-col gap-2">
-          <Label htmlFor="return-branch" className="flex items-center gap-1">
-            Return to
-            <HelpTip
-              topic="Return branch"
-              text="Returning the car to another branch adds that branch's one-way fee."
-            />
-          </Label>
-          <NativeSelect
-            id="return-branch"
+          <TripPicker
+            pickupAt={pickupAt}
+            returnAt={returnAt}
+            booked={car.booked}
+            pickupHours={hours}
+            onChange={(times) => {
+              setPickupAt(times.pickupAt);
+              setReturnAt(times.returnAt);
+            }}
+          />
+          <PlaceSelect
+            label="Return to"
             value={returnBranchId}
-            onChange={(event) => setReturnBranchId(event.target.value)}
-            className="w-full"
-          >
-            {branches.length === 0 && (
-              <NativeSelectOption value={car.branch.id}>{car.branch.name}</NativeSelectOption>
-            )}
-            {branches.map((branch) => (
-              <NativeSelectOption key={branch.id} value={branch.id}>
-                {branch.name}, {branch.city}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            onChange={setReturnBranchId}
+            branches={branches}
+            returnFrom={car.branch.id}
+            fallbackName={car.branch.name}
+          />
         </div>
 
         <PriceArea loading={loading} error={error}>

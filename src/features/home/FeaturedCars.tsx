@@ -39,7 +39,12 @@ export function FeaturedCars({ cars, failed }: FeaturedCarsProps) {
   );
 
   return (
-    <section ref={scope} aria-labelledby="cars-title" className="flex flex-col gap-10">
+    <section
+      ref={scope}
+      aria-labelledby="cars-title"
+      // As wide as the car types above it, so four cards fit side by side.
+      className="flex flex-col gap-10 xl:w-[min(100vw-6rem,94rem)] xl:self-center"
+    >
       <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
         <RisingHeading
           id="cars-title"
@@ -64,7 +69,13 @@ export function FeaturedCars({ cars, failed }: FeaturedCarsProps) {
 
 function FeaturedCarsRow({ cars, failed }: FeaturedCarsProps) {
   if (cars === null) {
-    return <LoadingCards count={4} className="h-80" />;
+    return (
+      <LoadingCards
+        count={4}
+        className="h-104"
+        gridClassName="grid gap-5 sm:grid-cols-2 xl:grid-cols-4"
+      />
+    );
   }
   if (failed) {
     return (
@@ -81,7 +92,7 @@ function FeaturedCarsRow({ cars, failed }: FeaturedCarsProps) {
     );
   }
   return (
-    <div data-car-row className="relative grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div data-car-row className="relative grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {cars.map((car) => (
         <div key={car.id} data-car className="flex">
           {/* Far down the home page: photos load as they get near the screen. */}

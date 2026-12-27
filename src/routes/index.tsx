@@ -3,8 +3,8 @@
 //   1. the hero: a car at night whose headlights light the street, the
 //      headline and the car search
 //   2. four facts about renting with Flux
-//   3. car types as a showroom: a list of names and one large photo that
-//      changes as you scroll or point (a grid of cards on phones)
+//   3. car types: a band of photos cut by slanted edges; the one you
+//      point at opens wide
 //   4. the cheapest cars
 //   5. what is free right now, as one live sentence
 //   6. the four steps along a road, with a car driving down it as you

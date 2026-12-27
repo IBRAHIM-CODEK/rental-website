@@ -1,42 +1,90 @@
 /* ---------------------------------------------------------------------
-   The car card ("offset print"), see CarCard.tsx.
+   The car card, see CarCard.tsx.
    --------------------------------------------------------------------- */
 
-/* The photo plate has a round bite out of its bottom-right corner, where
-   the go button sits. The mask is see-through inside the circle. */
+/* The photo loses a slanted notch at its bottom-right corner, and the
+   price sits in it. Both use the same measures. */
+.car-card {
+  --notch-width: 9.75rem;
+  --notch-height: 3.25rem;
+  --notch-slant: 1.25rem;
+}
 .car-card-photo {
-  --bite-center: 2.1rem;
-  --bite-radius: 2.65rem;
-  mask-image: radial-gradient(
-    circle var(--bite-radius) at calc(100% - var(--bite-center)) calc(100% - var(--bite-center)),
-    transparent calc(var(--bite-radius) - 0.5px),
-    #000 var(--bite-radius)
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--notch-height)),
+    calc(100% - var(--notch-width) + var(--notch-slant)) calc(100% - var(--notch-height)),
+    calc(100% - var(--notch-width)) 100%,
+    0 100%
   );
 }
+.car-card-price {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  width: var(--notch-width);
+  height: var(--notch-height);
+  padding: 0.625rem 1.25rem 0 var(--notch-slant);
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: polygon(var(--notch-slant) 0, 100% 0, 100% 100%, 0 100%);
+  transition: color 0.3s ease;
+}
+/* The light that fills the notch, from its slanted side. */
+.car-card-price::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--primary);
+  clip-path: polygon(var(--notch-slant) 0, var(--notch-slant) 0, 0 100%, 0 100%);
+  transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.car-card:is(:hover, :focus-visible) .car-card-price {
+  color: var(--primary-foreground);
+}
+.car-card:is(:hover, :focus-visible) .car-card-price::before {
+  clip-path: polygon(var(--notch-slant) 0, calc(100% + var(--notch-slant)) 0, 100% 100%, 0 100%);
+}
 
-/* The plates sit out of register (the photo up and to the right of the
-   plate behind it) and slide closer together when the card is pointed at
-   or focused. */
-.car-card-plate,
-.car-card-photo-wrap {
-  transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+/* A headlight beam that passes over the photo once. */
+.car-card-beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.28) 50%,
+    transparent 62%
+  );
+  translate: -100% 0;
 }
-.car-card:is(:hover, :focus-visible) .car-card-photo-wrap {
-  translate: -0.45rem 0.45rem;
-}
-.car-card:is(:hover, :focus-visible) .car-card-plate {
-  translate: 0.45rem -0.45rem;
+.car-card:is(:hover, :focus-visible) .car-card-beam {
+  translate: 100% 0;
+  transition: translate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The car type set along the back plate's edge, reading upwards. */
-.car-card-type {
-  writing-mode: vertical-rl;
-  rotate: 180deg;
+.car-card-go {
+  color: var(--color-sky-300);
+  transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.car-card:is(:hover, :focus-visible) .car-card-go {
+  translate: 0.25rem 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .car-card-plate,
-  .car-card-photo-wrap {
+  .car-card-beam {
+    display: none;
+  }
+  .car-card-price::before,
+  .car-card-go {
     transition: none;
   }
 }
@@ -56,4 +104,16 @@
     color-mix(in oklab, var(--foreground) 9%, transparent) 50%,
     color-mix(in oklab, var(--color-sky-300) 30%, transparent) 50%
   );
+}
+
+/* ---------------------------------------------------------------------
+   The trip calendar, see TripCalendar.tsx.
+   --------------------------------------------------------------------- */
+
+/* The pickup and return days lean into the days between them. */
+.trip-day-start {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.5rem) 100%, 0 100%);
+}
+.trip-day-end {
+  clip-path: polygon(0.5rem 0, 100% 0, 100% 100%, 0 100%);
 }

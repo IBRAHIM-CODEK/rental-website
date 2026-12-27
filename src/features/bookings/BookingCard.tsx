@@ -3,6 +3,7 @@
 // The whole card links to the booking's page.
 // ---------------------------------------------------------------------
 import { Link } from "@tanstack/react-router";
+import { CalendarArrowDownIcon, CalendarArrowUpIcon, MapPinIcon } from "lucide-react";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { CarPhoto } from "@/features/cars/CarPhoto";
 import { carName } from "@/features/cars/carOptions";
@@ -11,6 +12,12 @@ import { formatSydney } from "@/lib/sydneyTime";
 import type { BookingSummary } from "@/types/site";
 import { oneWayFeeStillToCome } from "./oneWayFee";
 import { bookingStatusLabel } from "./bookingText";
+
+const ICON = {
+  "aria-hidden": true,
+  strokeWidth: 1.5,
+  className: "mt-0.5 size-5 shrink-0 text-sky-300",
+} as const;
 
 export function BookingCard({ booking }: { booking: BookingSummary }) {
   const owed = booking.money.rental_owed + booking.money.charges_owed;
@@ -36,12 +43,26 @@ export function BookingCard({ booking }: { booking: BookingSummary }) {
           <span className="text-2xl font-semibold tracking-[-0.03em]">{carName(booking.car)}</span>
           <StatusBadge value={booking.status} label={bookingStatusLabel(booking.status)} />
         </div>
-        <p className="text-foreground/75">
-          {formatSydney(booking.pickup_at)} to {formatSydney(booking.return_at)}
-        </p>
-        <p className="text-foreground/75">
-          {booking.pickup_branch.name}, {booking.booking_number}
-        </p>
+        <ul className="flex flex-col gap-1.5 text-foreground/75">
+          <li className="flex items-start gap-2.5">
+            <CalendarArrowUpIcon {...ICON} />
+            <span>
+              <span className="sr-only">Pickup: </span>
+              {formatSydney(booking.pickup_at)}
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <CalendarArrowDownIcon {...ICON} />
+            <span>
+              <span className="sr-only">Return: </span>
+              {formatSydney(booking.return_at)}
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <MapPinIcon {...ICON} />
+            {booking.pickup_branch.name}, {booking.booking_number}
+          </li>
+        </ul>
       </div>
       <div className="flex flex-col sm:items-end">
         <span className="text-2xl font-semibold tracking-tight">
