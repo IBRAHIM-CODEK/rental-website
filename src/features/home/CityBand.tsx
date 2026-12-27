@@ -6,21 +6,20 @@
 //   * A heading ("Rent in 3 cities") and one button per city with how
 //     many cars wait there. Choosing one lists that city's cars.
 //   * Under it, a full-width band of very large city names, two rows:
-//     the first in white with small car icons between the names, the
+//     the first in white with thin dividers between the names, the
 //     second in teal with small rounded car photos set into the line.
 //     With a mouse, the names in the band can be clicked too.
 //
 // Motion: it only moves while the visitor scrolls (no endless loop):
-// the rows slide in opposite directions with the scroll, and lean
-// forward or back with the scroll speed, like a car's speed lines.
-// When scrolling stops, the band stops and straightens.
+// the rows slide gently in opposite directions with the scroll, and
+// stop when scrolling stops. The city buttons fade in once.
 // The band repeats the buttons' words, so screen readers skip it.
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
 import { SitePhoto } from "@/components/shared/SitePhoto";
 import { isInCity } from "@/features/cars/cities";
-import { gsap, ScrollTrigger, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { gsap, reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { carCountText } from "@/features/cars/carOptions";
 import type { Branch } from "@/types/site";
 import { Separator } from "@/components/ui/separator";
@@ -45,15 +44,7 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
         return;
       }
       whenMotionAllowed(() => {
-        gsap.from("[data-city-choice]", {
-          yPercent: 60,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.06,
-          ease: "expo.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: { trigger: "[data-city-choices]", start: "top 90%", once: true },
-        });
+        reveal("[data-city-choice]", { trigger: "[data-city-choices]", start: "top 90%" });
         const passing = {
           trigger: scope.current,
           start: "top bottom",
@@ -71,36 +62,6 @@ export function CityBand({ cities, branches, onChoose }: CityBandProps) {
           { xPercent: 0, ease: "none", scrollTrigger: passing },
         );
 
-        // Lean with the scroll speed: fast scrolling leans more. quickTo
-        // eases toward each new value, so it settles back to 0 smoothly.
-        const lean = gsap.quickTo("[data-band-row]", "skewX", {
-          duration: 0.6,
-          ease: "power3.out",
-        });
-        const speed = ScrollTrigger.create({
-          trigger: scope.current,
-          start: "top bottom",
-          end: "bottom top",
-          onUpdate(self) {
-            const skew = gsap.utils.clamp(-14, 14, self.getVelocity() / -180);
-            lean(skew);
-          },
-          onLeave: () => lean(0),
-          onLeaveBack: () => lean(0),
-        });
-
-        // With no scroll events, onUpdate stops: straighten after a pause.
-        let settle = 0;
-        function straightenSoon() {
-          window.clearTimeout(settle);
-          settle = window.setTimeout(() => lean(0), 140);
-        }
-        window.addEventListener("scroll", straightenSoon, { passive: true });
-        return () => {
-          window.clearTimeout(settle);
-          window.removeEventListener("scroll", straightenSoon);
-          speed.kill();
-        };
       });
     },
     { scope, dependencies: [cities.length] },

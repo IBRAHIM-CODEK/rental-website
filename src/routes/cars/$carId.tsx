@@ -32,7 +32,7 @@ import { CATEGORY_LABELS, FUEL_LABELS, TRANSMISSION_LABELS, carName } from "@/fe
 import { DateTimeInput } from "@/features/cars/DateTimeInput";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatLabel, formatMoney } from "@/lib/format";
-import { gsap, SplitText, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { firstFreeTimes, formatSydney, isoToSydneyDay, sydneyToday } from "@/lib/sydneyTime";
 import { fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -59,25 +59,18 @@ function CarPage() {
   const scope = useRef<HTMLDivElement>(null);
 
   // The page opens in well under a second and nothing waits for it: the
-  // photo is uncovered from a window in its middle as it settles, the
-  // name rises letter by letter, and the rest (facts, price box) rises
-  // in behind. Only when the browser allows motion.
+  // photo fades in as it settles from a slight zoom, and the name, the
+  // facts and the price box rise in a little behind it. Only when the
+  // browser allows motion.
   useGSAP(
     () => {
       whenMotionAllowed(() => {
-        const opening = gsap.timeline({ defaults: { ease: "expo.out" } });
-        opening.from("[data-car-photo]", {
-          clipPath: "inset(18% 22% 18% 22% round 1.5rem)",
-          scale: 1.08,
-          duration: 1,
-          clearProps: "clipPath,transform",
-        });
-        const title = SplitText.create("[data-car-title]", { type: "chars", mask: "chars" });
-        opening.from(title.chars, { yPercent: 110, duration: 0.7, stagger: 0.02 }, 0.1);
+        const opening = gsap.timeline();
+        opening.from("[data-car-photo]", { opacity: 0, scale: 1.05, duration: 0.9, clearProps: "opacity,transform" });
         opening.from(
-          "[data-car-rise]",
-          { opacity: 0, y: 18, duration: 0.6, stagger: 0.06, ease: "power3.out", clearProps: "opacity,transform" },
-          0.2,
+          "[data-car-title], [data-car-rise]",
+          { opacity: 0, y: 16, duration: 0.7, stagger: { each: 0.075, amount: 0.24 }, clearProps: "opacity,transform" },
+          0.1,
         );
       });
     },

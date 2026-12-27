@@ -38,24 +38,22 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
         gsap.from("[data-branch-rule]", {
           scaleX: 0,
           transformOrigin: "left center",
-          duration: 1.2,
-          stagger: 0.08,
-          ease: "expo.inOut",
+          duration: 0.9,
+          stagger: 0.075,
           scrollTrigger: trigger,
         });
         gsap.from("[data-branch-name]", {
-          yPercent: 110,
-          duration: 1.1,
-          stagger: 0.08,
-          delay: 0.2,
-          ease: "expo.out",
+          yPercent: 105,
+          duration: 0.8,
+          stagger: 0.075,
+          delay: 0.1,
           scrollTrigger: trigger,
         });
         gsap.from("[data-branch-meta]", {
           opacity: 0,
-          duration: 0.8,
-          stagger: 0.08,
-          delay: 0.5,
+          duration: 0.7,
+          stagger: 0.075,
+          delay: 0.25,
           scrollTrigger: trigger,
         });
       });
@@ -70,24 +68,19 @@ export function BranchPicker({ branches, onChoose }: BranchPickerProps) {
         // what makes it feel like it is being pulled along.
         const moveX = gsap.quickTo(card, "x", { duration: 0.55, ease: "power3.out" });
         const moveY = gsap.quickTo(card, "y", { duration: 0.55, ease: "power3.out" });
-        const tilt = gsap.quickTo(card, "rotate", { duration: 0.8, ease: "power3.out" });
-        let lastX = 0;
 
         function follow(event: PointerEvent) {
           const box = list!.getBoundingClientRect();
           moveX(event.clientX - box.left + 28);
           moveY(event.clientY - box.top - 60);
-          // Lean in the direction of travel.
-          tilt(gsap.utils.clamp(-10, 10, (event.clientX - lastX) * 0.6));
-          lastX = event.clientX;
         }
         function show() {
-          gsap.to(card!, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(1.6)" });
+          gsap.to(card!, { opacity: 1, scale: 1, duration: 0.3 });
         }
         function hide() {
-          gsap.to(card!, { opacity: 0, scale: 0.6, duration: 0.3, ease: "power2.in" });
+          gsap.to(card!, { opacity: 0, scale: 0.96, duration: 0.2, ease: "power2.in" });
         }
-        gsap.set(card, { opacity: 0, scale: 0.6, display: "block" });
+        gsap.set(card, { opacity: 0, scale: 0.96, display: "block" });
         list.addEventListener("pointermove", follow);
         list.addEventListener("pointerenter", show);
         list.addEventListener("pointerleave", hide);

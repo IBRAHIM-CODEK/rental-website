@@ -5,9 +5,11 @@
 // sits at a different height). The numbers are checked again every
 // minute, and the time of the last check is shown.
 //
-// Motion: every digit is a strip of 0-9 behind a one-digit window, and
-// the strips roll to the right digit (in about a second) when the band
-// comes into view or a number changes, like a car's odometer. Screen readers and people
+// Motion: every digit of a count is a strip of 0-9 behind a one-digit
+// window, and the strips roll to the right digit (in about a second)
+// when the band comes into view or a number changes, like a car's
+// odometer. The price doesn't roll: a price that spins reads like a
+// slot machine, so it simply fades in with the labels. Screen readers and people
 // with motion turned off get the final number straight away: the
 // strips are already parked on the right digit, and the real number is
 // always in the page as text.
@@ -29,6 +31,8 @@ interface Figure {
   text: string;
   spoken: string;
   label: string;
+  // Counts roll like an odometer; a price is shown as it is.
+  roll: boolean;
 }
 
 // Each strip holds the digits twice (0-9, 0-9) so every digit rolls a
@@ -44,19 +48,25 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
   const figures: Figure[] = [];
   if (fleet !== null) {
     const free = fleet.freeNow.toLocaleString("en-AU");
-    figures.push({ text: free, spoken: free, label: "cars free to pick up in the next hour" });
+    figures.push({ text: free, spoken: free, label: "cars free to pick up in the next hour", roll: true });
     figures.push({
       text: `${fleet.openNow}/${fleet.branchCount}`,
       spoken: `${fleet.openNow} of ${fleet.branchCount}`,
       label: "branches open right now",
+      roll: true,
     });
     const cities = fleet.cityCount.toLocaleString("en-AU");
-    figures.push({ text: cities, spoken: cities, label: "cities with a branch" });
+    figures.push({ text: cities, spoken: cities, label: "cities with a branch", roll: true });
     if (fleet.lowestDailyRate !== null) {
       // The exact rate: whole dollars as "$59", cents only when there
       // are some ("$86.25"), so the big number is never rounded wrong.
       const price = formatPrice(fleet.lowestDailyRate);
-      figures.push({ text: price, spoken: price, label: "a day, the lowest rate free right now, GST included" });
+      figures.push({
+        text: price,
+        spoken: price,
+        label: "a day, the lowest rate free right now, GST included",
+        roll: false,
+      });
     }
   }
 
@@ -83,17 +93,18 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
             yPercent: -((10 + digit) * 100) / STRIP.length,
             duration: 1.1,
             ease: "power4.inOut",
-            delay: 0.1 + index * 0.04,
+            delay: index * 0.04,
             scrollTrigger: trigger,
           });
         });
 
-        gsap.from("[data-figure-label]", {
+        gsap.from("[data-figure-label], [data-figure-still]", {
           opacity: 0,
-          y: 20,
-          duration: 0.6,
-          stagger: 0.06,
-          delay: 0.35,
+          y: 16,
+          duration: 0.7,
+          stagger: 0.075,
+          delay: 0.2,
+          clearProps: "opacity,transform",
           scrollTrigger: trigger,
         });
         gsap.from("[data-figure-rule]", {
@@ -101,8 +112,7 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
           transformOrigin: "left center",
           duration: 0.8,
           stagger: 0.06,
-          ease: "expo.inOut",
-          delay: 0.15,
+          delay: 0.1,
           scrollTrigger: trigger,
         });
       });
@@ -150,7 +160,13 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
                 </span>
               </dt>
               <dd className="order-1 text-[clamp(3.5rem,7vw,7.5rem)] leading-none font-semibold tracking-[-0.05em] tabular-nums">
-                <Odometer text={figure.text} />
+                {figure.roll ? (
+                  <Odometer text={figure.text} />
+                ) : (
+                  <span data-figure-still aria-hidden="true" className="inline-block">
+                    {figure.text}
+                  </span>
+                )}
                 <span className="sr-only">{figure.spoken}</span>
               </dd>
             </div>
