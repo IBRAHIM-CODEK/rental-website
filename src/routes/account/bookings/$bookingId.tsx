@@ -195,10 +195,14 @@ function MoneyRow({ label, value, strong = false }: { label: string; value: numb
 
 function MoneyCard({ booking }: { booking: BookingDetails }) {
   const money = booking.money;
-  const owed = money.rental_owed + money.charges_owed;
+  // Nothing is left to pay for a cancelled booking.
+  let owed = 0;
+  if (booking.status !== "cancelled") {
+    owed = money.rental_owed + money.charges_owed;
+  }
 
   let owedText = "Nothing to pay right now.";
-  if (owed > 0 && booking.status !== "cancelled") {
+  if (owed > 0) {
     owedText = `${formatMoney(owed)} to pay at the branch.`;
   }
 
