@@ -50,6 +50,21 @@ export class SiteError extends Error {
 const PLAIN_MESSAGE_CODE = "P0001"; // raise exception '...' in a site_* function
 const CHECK_FAILED_CODE = "23514"; // a check rule on a column failed
 
+// Each browser words a lost connection its own way: "Failed to fetch"
+// (Chrome, Edge), "NetworkError when attempting to fetch resource"
+// (Firefox), "Load failed" or "The network connection was lost" (Safari).
+const CONNECTION_LOST = /Failed to fetch|NetworkError|Load failed|network connection was lost|appears to be offline/i;
+const CONNECTION_MESSAGE = "We couldn't reach Flux. Check your connection and try again.";
+
+// A sign-in, sign-up or password error -> a message for the form. A lost
+// connection is explained; anything else is Supabase's own message.
+export function getAuthErrorMessage(message: string): string {
+  if (CONNECTION_LOST.test(message)) {
+    return CONNECTION_MESSAGE;
+  }
+  return message;
+}
+
 const UNEXPECTED_MESSAGE = "Something went wrong on our side. Please try again in a moment.";
 
 // Turns a Supabase error into a SiteError with a friendly message.
@@ -63,8 +78,8 @@ export function toSiteError(error: PostgrestError): SiteError {
   if (code === null && /permission denied/i.test(error.message)) {
     return new SiteError("Please sign in again.", "not_signed_in");
   }
-  if (/Failed to fetch|NetworkError/i.test(error.message)) {
-    return new SiteError("We couldn't reach Flux. Check your connection and try again.", null);
+  if (CONNECTION_LOST.test(error.message)) {
+    return new SiteError(CONNECTION_MESSAGE, null);
   }
   // Messages a site_* function wrote for customers on purpose come with
   // code P0001 or one of our hint codes. Anything else (a database rule,

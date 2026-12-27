@@ -94,8 +94,10 @@
   --card-foreground: oklch(0.987 0.002 197.1);
   --popover: oklch(0.218 0.008 223.9);
   --popover-foreground: oklch(0.987 0.002 197.1);
-  --primary: oklch(0.45 0.085 224.283);
-  --primary-foreground: oklch(0.984 0.019 200.873);
+  /* Brighter than the admin panel's button teal (same colour family), so
+     the one main action on each page stands out on the dark ground. */
+  --primary: oklch(0.828 0.111 230.318);
+  --primary-foreground: oklch(0.19 0.02 229);
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.275 0.011 216.9);
@@ -132,8 +134,17 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  html {
-    @apply font-sans;
+  /* Date boxes: keep the browser's calendar button visible and clickable.
+     color-scheme: dark already draws it white, so don't invert it. */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.15s ease;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator:hover,
+  input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
   }
 }
 
@@ -257,12 +268,57 @@ html {
     }
   }
   .phone-menu[data-open] .phone-menu-link {
-    animation: menu-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--i, 0) * 60ms) backwards;
+    animation: menu-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(90ms + var(--i, 0) * 60ms)
+      backwards;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-site-header] {
     transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   The headlight sweep between pages (PageSweep in routes/__root.tsx):
+   a slanted band of light, leaning like the strokes of the Flux logo,
+   passes over the new page once. It never blocks a click.
+   --------------------------------------------------------------------- */
+[data-page-sweep] {
+  position: fixed;
+  inset: -10% auto -10% 0;
+  z-index: 45;
+  width: 45vw;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-sky-300) 16%, transparent) 70%,
+    color-mix(in oklab, var(--color-sky-100) 34%, transparent) 97%,
+    transparent
+  );
+}
+
+/* A car's photo travels from its card to the car's page (CarCard.tsx),
+   in browsers that support view transitions. */
+::view-transition-group(car-photo) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+::view-transition-old(car-photo),
+::view-transition-new(car-photo) {
+  height: 100%;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

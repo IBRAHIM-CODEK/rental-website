@@ -69,7 +69,8 @@ export const Route = createFileRoute("/book/$carId")({
     }
     return car;
   },
-  head: ({ loaderData }) => pageTitle(loaderData ? `Book the ${carName(loaderData)}` : "Book a car"),
+  head: ({ loaderData }) =>
+    pageTitle(loaderData ? `Book the ${carName(loaderData)}` : "Book a car"),
   component: BookPage,
   pendingComponent: () => <Skeleton className="h-[32rem] rounded-2xl" />,
 });
@@ -117,11 +118,14 @@ function BookPage() {
         <ArrowLeftIcon data-icon="inline-start" />
         Change the times
       </Button>
-      <PageTitle title="Book your car" description="Check everything, read the agreement and sign it." />
+      <PageTitle
+        title="Book your car"
+        description="Check everything, read the agreement and sign it."
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-        <div className="flex flex-col gap-4">
-          <Card>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[24rem_1fr] lg:gap-10">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+          <Card className="pt-0">
             <CarPhoto
               imageUrl={car.image_url}
               alt={carName(car)}
@@ -131,7 +135,7 @@ function BookPage() {
               className="aspect-[16/9] w-full"
             />
             <CardHeader>
-              <CardTitle>{carName(car)}</CardTitle>
+              <CardTitle className="text-2xl">{carName(car)}</CardTitle>
               <CardDescription>{formatMoney(car.daily_rate)} a day</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3 text-sm">
@@ -205,7 +209,12 @@ function ReadinessCard({ profile }: { profile: Profile }) {
             <li key={blocker}>{blocker}</li>
           ))}
         </ul>
-        <Button size="sm" variant="secondary" render={<Link to="/account/profile" />} nativeButton={false}>
+        <Button
+          size="sm"
+          variant="secondary"
+          render={<Link to="/account/profile" />}
+          nativeButton={false}
+        >
           Go to details and licence
         </Button>
       </AlertDescription>
@@ -230,12 +239,25 @@ interface AgreementCardProps {
   booking: { pickupAt: string; returnAt: string; returnBranchId: string };
 }
 
-function AgreementCard({ car, profile, terms, termsFailed, onTermsChanged, canBook, booking }: AgreementCardProps) {
+function AgreementCard({
+  car,
+  profile,
+  terms,
+  termsFailed,
+  onTermsChanged,
+  canBook,
+  booking,
+}: AgreementCardProps) {
   const navigate = useNavigate();
   const { handleError, refreshProfile } = useAccountActions();
 
   if (terms === null && termsFailed) {
-    return <ErrorPanel message="The rental agreement didn't load, so you can't sign it yet." onRetry={onTermsChanged} />;
+    return (
+      <ErrorPanel
+        message="The rental agreement didn't load, so you can't sign it yet."
+        onRetry={onTermsChanged}
+      />
+    );
   }
   if (terms === null) {
     return <Skeleton className="h-[32rem] rounded-2xl" />;
@@ -245,9 +267,13 @@ function AgreementCard({ car, profile, terms, termsFailed, onTermsChanged, canBo
     signedName: Yup.string()
       .trim()
       .required("Type your full name to sign")
-      .test("matches", `Type your name exactly as on your account: ${profile.full_name}`, (value) => {
-        return (value ?? "").trim().toLowerCase() === profile.full_name.trim().toLowerCase();
-      }),
+      .test(
+        "matches",
+        `Type your name exactly as on your account: ${profile.full_name}`,
+        (value) => {
+          return (value ?? "").trim().toLowerCase() === profile.full_name.trim().toLowerCase();
+        },
+      ),
     agreed: Yup.boolean().oneOf([true], "Tick the box to agree to the rental agreement"),
     notes: Yup.string().max(500, "Keep the note under 500 characters"),
   });
@@ -334,13 +360,18 @@ function AgreementCard({ car, profile, terms, termsFailed, onTermsChanged, canBo
                 rows={3}
                 placeholder="For example: a child seat, or arriving on a late flight."
               />
-              <SubmitButton busy={formik.isSubmitting} busyLabel="Sending..." disabled={!canBook} size="lg">
+              <SubmitButton
+                busy={formik.isSubmitting}
+                busyLabel="Sending..."
+                disabled={!canBook}
+                size="lg"
+              >
                 <CircleCheckIcon data-icon="inline-start" />
                 Send booking request
               </SubmitButton>
               <p className="text-xs text-muted-foreground">
-                Nothing is charged now. Flux confirms your request, then you pay at the branch
-                when you pick the car up.
+                Nothing is charged now. Flux confirms your request, then you pay at the branch when
+                you pick the car up.
               </p>
             </Form>
           )}

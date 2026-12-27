@@ -27,6 +27,14 @@ import { fetchAndCount } from "@/lib/runningRequests";
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
+// Without these two the app can't start: say so plainly in the browser
+// console, instead of a confusing "undefined is not a valid URL".
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error(
+    "VITE_SUPABASE_URL or VITE_SUPABASE_PUBLISHABLE_KEY is missing. Copy .env.example to .env.local, fill in both values, then restart the dev server.",
+  );
+}
+
 // "https://abcd.supabase.co" -> "abcd" (createClient's naming rule).
 const projectRef = new URL(supabaseUrl).hostname.split(".")[0];
 

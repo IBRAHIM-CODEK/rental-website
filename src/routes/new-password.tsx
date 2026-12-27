@@ -13,6 +13,7 @@ import { PasswordField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { AuthCard } from "@/features/account/AuthCard";
 import { getSession } from "@/lib/routeGuards";
+import { getAuthErrorMessage } from "@/lib/siteErrors";
 import { supabase } from "@/lib/supabaseClient";
 
 export const Route = createFileRoute("/new-password")({
@@ -38,7 +39,7 @@ function NewPasswordPage() {
     setSaveError("");
     const { error } = await supabase.auth.updateUser({ password: values.password });
     if (error) {
-      setSaveError(error.message);
+      setSaveError(getAuthErrorMessage(error.message));
       return;
     }
     toast.success("Your new password is saved.");

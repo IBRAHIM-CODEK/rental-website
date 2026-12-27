@@ -266,6 +266,8 @@ function SendVerificationForm({ profile }: { profile: Profile }) {
       initialValues={{ documentType: "driving_license" as DocumentType, documentNumber: startNumber }}
       validationSchema={sendSchema}
       onSubmit={handleSubmit}
+      // Fill in the licence number as soon as it is saved in "Your details".
+      enableReinitialize
     >
       {(formik) => (
         <Form className="flex flex-col gap-5">

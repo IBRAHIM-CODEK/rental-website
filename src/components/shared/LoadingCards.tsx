@@ -7,12 +7,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 interface LoadingCardsProps {
   count?: number;
   className?: string;
+  gridClassName?: string;
 }
 
-export function LoadingCards({ count = 6, className = "h-72" }: LoadingCardsProps) {
+export function LoadingCards({
+  count = 6,
+  className = "h-72",
+  gridClassName = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
+}: LoadingCardsProps) {
   const boxes = Array.from({ length: count }, (_, index) => index);
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading">
+    <div className={gridClassName} aria-busy="true" aria-label="Loading">
       {boxes.map((index) => (
         <Skeleton key={index} className={`rounded-2xl ${className}`} />
       ))}
