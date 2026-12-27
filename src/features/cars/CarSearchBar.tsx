@@ -19,6 +19,11 @@ import { useBranches } from "./useCatalog";
 interface CarSearchBarProps {
   onSearch: (changes: Partial<CarSearch>) => void;
   buttonLabel?: string;
+  // Fill in tomorrow's times when no times are picked yet. The home page
+  // does (the visitor sends the bar, so the times are used). The cars
+  // page doesn't: its results only use times that were sent, so empty
+  // boxes there tell the truth ("every car, any time").
+  suggestTimes?: boolean;
 }
 
 // How a whole city is written in the "Pick up from" choice.
@@ -34,12 +39,15 @@ function placeValue(branchId: string, city: string): string {
   return "";
 }
 
-export function CarSearchBar({ onSearch, buttonLabel = "Find cars" }: CarSearchBarProps) {
+export function CarSearchBar({ onSearch, buttonLabel = "Find cars", suggestTimes = true }: CarSearchBarProps) {
   const filters = useAppSelector((state) => state.carSearch.filters);
   const { branches } = useBranches();
 
   // Start from the search already in Redux, or the suggestion.
-  let startTimes = suggestedTimes();
+  let startTimes = { pickupAt: "", returnAt: "" };
+  if (suggestTimes) {
+    startTimes = suggestedTimes();
+  }
   if (filters.pickupAt !== "" && filters.returnAt !== "") {
     startTimes = { pickupAt: filters.pickupAt, returnAt: filters.returnAt };
   }

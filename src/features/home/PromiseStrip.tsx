@@ -2,11 +2,12 @@
 // Four short facts about renting with Flux, straight under the hero.
 // Each one is how the website really works (see the booking rules in
 // the database), not a sales line.
-// Motion: the four slide in one after another when they come into view.
+// Motion: the four fade in one after another when they come into view
+// (the site's quiet reveal).
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { BadgeCheckIcon, CalendarXIcon, ReceiptTextIcon, WalletIcon } from "lucide-react";
-import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
+import { reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
 
 const PROMISES = [
   {
@@ -37,22 +38,7 @@ export function PromiseStrip() {
   useGSAP(
     () => {
       whenMotionAllowed(() => {
-        gsap.from("[data-promise]", {
-          opacity: 0,
-          x: -24,
-          duration: 0.7,
-          stagger: 0.1,
-          clearProps: "opacity,transform",
-          scrollTrigger: { trigger: scope.current, start: "top 85%", once: true },
-        });
-        gsap.from("[data-promise-icon]", {
-          scale: 0.4,
-          rotate: -30,
-          duration: 0.8,
-          stagger: 0.1,
-          ease: "back.out(2)",
-          scrollTrigger: { trigger: scope.current, start: "top 85%", once: true },
-        });
+        reveal("[data-promise]", { trigger: scope.current });
       });
     },
     { scope },
@@ -68,7 +54,7 @@ export function PromiseStrip() {
         <li key={promise.title} data-promise className="flex gap-4 bg-card p-6">
           <span
             data-promise-icon
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/25 text-sky-300 ring-1 ring-sky-300/25"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/25"
           >
             <promise.icon aria-hidden="true" className="size-5" />
           </span>

@@ -161,7 +161,14 @@ function TripCard({ booking }: { booking: BookingDetails }) {
   return (
     <Card>
       <CardContent className="grid gap-6 sm:grid-cols-[160px_1fr_1fr]">
-        <CarPhoto imageUrl={booking.car.image_url} alt={carName(booking.car)} priority="main" className="aspect-[16/10] w-full rounded-xl" />
+        <CarPhoto
+          imageUrl={booking.car.image_url}
+          alt={carName(booking.car)}
+          category={booking.car.category}
+          priority="main"
+          sizes="(min-width: 640px) 160px, 100vw"
+          className="aspect-[16/10] w-full rounded-xl"
+        />
         <BranchLine label="Pickup" when={booking.pickup_at} branch={booking.pickup_branch} />
         <BranchLine label="Return" when={booking.return_at} branch={booking.return_branch} />
         <p className="text-sm text-muted-foreground sm:col-span-3">

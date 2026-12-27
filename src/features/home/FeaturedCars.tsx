@@ -3,11 +3,8 @@
 // The heading is set large on the left and the note and the "All cars"
 // link sit low on the right (an off-balance header).
 //
-// Motion:
-//   * Wide screens: the cards start as one stacked, fanned hand in the
-//     middle and are dealt out to their places as the row scrolls up
-//     the screen (tied to the scroll, so scrolling back gathers them).
-//   * Small screens: the cards rise in one after another.
+// Motion: the cards fade in and rise a little, one after another, the
+// first time the row scrolls into view (the site's quiet reveal).
 // ---------------------------------------------------------------------
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
@@ -15,7 +12,7 @@ import { ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { CarCard } from "@/features/cars/CarCard";
-import { gsap, MOTION_SETS, remeasureScroll, useGSAP } from "@/lib/motion";
+import { reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
 
 interface FeaturedCarsProps {
@@ -32,54 +29,9 @@ export function FeaturedCars({ cars, failed }: FeaturedCarsProps) {
       if (count === 0) {
         return;
       }
-      const media = gsap.matchMedia();
-      media.add(MOTION_SETS, (context) => {
-        const { wide } = context.conditions as { wide: boolean; narrow: boolean };
-        const cards = gsap.utils.toArray<HTMLElement>("[data-car]");
-
-        if (!wide) {
-          gsap.from(cards, {
-            opacity: 0,
-            y: 60,
-            duration: 1,
-            stagger: 0.1,
-            ease: "expo.out",
-            scrollTrigger: { trigger: "[data-car-row]", start: "top 85%", once: true },
-          });
-          return;
-        }
-
-        // How far each card must move to sit in the middle of the row.
-        // offsetLeft ignores transforms, so the answer is right even while
-        // a card is mid-animation. Worked out again on every resize.
-        function toMiddle(index: number) {
-          const card = cards[index];
-          const row = card?.parentElement;
-          if (card === undefined || row === null || row === undefined) {
-            return 0;
-          }
-          return row.clientWidth / 2 - (card.offsetLeft + card.offsetWidth / 2);
-        }
-
-        const middle = (count - 1) / 2;
-        gsap.from(cards, {
-          x: (index: number) => toMiddle(index),
-          y: (index: number) => 80 + Math.abs(index - middle) * 26,
-          rotate: (index: number) => (index - middle) * 7,
-          scale: 0.86,
-          ease: "power2.inOut",
-          stagger: 0.04,
-          scrollTrigger: {
-            trigger: "[data-car-row]",
-            start: "top 92%",
-            end: "top 38%",
-            scrub: 0.8,
-            invalidateOnRefresh: true,
-          },
-        });
-        remeasureScroll();
+      whenMotionAllowed(() => {
+        reveal("[data-car]", { trigger: "[data-car-row]", y: 14 });
       });
-      return () => media.revert();
     },
     { scope, dependencies: [count] },
   );

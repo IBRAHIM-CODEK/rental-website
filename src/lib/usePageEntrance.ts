@@ -33,10 +33,10 @@ export function usePageEntrance<T extends HTMLElement>(parts: string, ready = tr
         gsap.from(elements, {
           opacity: 0,
           y: 16,
-          duration: 0.5,
-          // However many parts there are, the last one starts within
-          // 0.3 seconds.
-          stagger: { amount: Math.min(0.3, elements.length * 0.06) },
+          duration: 0.7,
+          // About 75ms apart, and however many parts there are, the last
+          // one starts within a quarter of a second.
+          stagger: { amount: Math.min(0.24, (elements.length - 1) * 0.075) },
           clearProps: "opacity,transform",
         });
       });
