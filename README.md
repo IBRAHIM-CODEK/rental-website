@@ -26,10 +26,13 @@ The dark theme and logo are the admin panel's; the main colour is a brighter sha
 
 ## Getting started
 
+Install the `vp` command once per computer
+([guide](https://viteplus.dev/guide/)), then:
+
 ```bash
-pnpm install
+vp install
 cp .env.example .env.local   # then fill in the two values
-pnpm dev                     # http://localhost:5180
+vp dev                       # http://localhost:5180
 ```
 
 `.env.local` needs the **same Supabase project** as the admin panel, and
@@ -39,9 +42,8 @@ only its publishable (anon) key. Never put the service-role key in a
 Checks before committing (the pre-commit hook also runs `vp check --fix`):
 
 ```bash
-pnpm exec tsc -b
-pnpm exec vp lint
-pnpm run build
+vp lint          # lint and type check
+vp run build     # type check and production build
 ```
 
 ## How the website talks to the database
