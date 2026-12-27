@@ -99,7 +99,7 @@ export function CarSearchBar({
       <form
         aria-label="Search for a car"
         onSubmit={handleSubmit}
-        className="grid gap-4 rounded-3xl border border-white/10 bg-card/85 p-5 backdrop-blur-xl lg:grid-cols-[1.1fr_1fr_1fr_auto] lg:items-end"
+        className="grid grid-cols-1 gap-4 rounded-3xl border border-white/10 bg-card/85 p-5 backdrop-blur-xl lg:grid-cols-[1.1fr_1fr_1fr_auto] lg:items-end"
       >
         <div className="flex flex-col gap-2">
           <Label htmlFor="search-branch">Pick up from</Label>

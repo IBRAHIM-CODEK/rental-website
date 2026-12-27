@@ -68,7 +68,7 @@ export function DateTimeInput({
           value={time}
           disabled={day === ""}
           onChange={(event) => changeTime(event.target.value)}
-          className="w-[8.5rem] shrink-0"
+          className="w-34 shrink-0"
         />
       </div>
     </div>
