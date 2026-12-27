@@ -35,8 +35,35 @@ import { useGSAP } from "@gsap/react";
 // gliding after you let go (the car-type ring).
 gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin, useGSAP);
 
-// One gentle curve for the whole site, so everything feels related.
-gsap.defaults({ ease: "power3.out", duration: 0.8 });
+// One curve for the whole site, so everything feels related: a fast
+// start that settles softly (close to the CSS cubic-bezier(0.22, 1,
+// 0.36, 1) that lightMotion.ts uses). Never a bounce.
+gsap.defaults({ ease: "power4.out", duration: 0.7 });
+
+// The quiet reveal every section uses when it scrolls into view: the
+// parts fade in and rise a little (16px for words, 14px for pictures),
+// once, about 75ms apart, and everything that arrives together is in
+// within a quarter of a second. Calm on purpose, so the one big moment
+// on the home page (the car-type ring) is the one people notice.
+//
+//   reveal("[data-card]", { trigger: section });
+export function reveal(
+  targets: gsap.TweenTarget,
+  { trigger, y = 16, start = "top 85%" }: { trigger: Element | string | null; y?: number; start?: string },
+) {
+  const parts = gsap.utils.toArray<HTMLElement>(targets);
+  if (parts.length === 0) {
+    return;
+  }
+  gsap.from(parts, {
+    opacity: 0,
+    y: y,
+    duration: 0.7,
+    stagger: { each: 0.075, amount: Math.min(0.24, (parts.length - 1) * 0.075) },
+    clearProps: "opacity,transform",
+    scrollTrigger: { trigger: trigger ?? parts[0], start: start, once: true },
+  });
+}
 
 // The media query for "this person is fine with motion".
 const MOTION_OK = "(prefers-reduced-motion: no-preference)";

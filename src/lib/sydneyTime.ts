@@ -64,3 +64,25 @@ export function suggestedTimes(): { pickupAt: string; returnAt: string } {
     returnAt: sydneyToIso(addDays(tomorrow, 3), "10:00"),
   };
 }
+
+// The suggested three days, moved past any time the car is already
+// booked, so a car page doesn't open on "already booked". Each clash
+// moves the pickup to 10 am the day after that booking ends. Gives up
+// after a few tries and returns the last try (the price box then says
+// why it can't be booked).
+export function firstFreeTimes(booked: { from: string; to: string }[]): { pickupAt: string; returnAt: string } {
+  let times = suggestedTimes();
+  for (let tries = 0; tries < 10; tries++) {
+    // Compared as times, not text: the database writes "+00:00", the
+    // browser "Z".
+    const start = Date.parse(times.pickupAt);
+    const end = Date.parse(times.returnAt);
+    const clash = booked.find((period) => start < Date.parse(period.to) && Date.parse(period.from) < end);
+    if (clash === undefined) {
+      return times;
+    }
+    const nextDay = addDays(isoToSydneyDay(clash.to), 1);
+    times = { pickupAt: sydneyToIso(nextDay, "10:00"), returnAt: sydneyToIso(addDays(nextDay, 3), "10:00") };
+  }
+  return times;
+}

@@ -2,10 +2,10 @@
 // The grid of car tickets on the car list.
 //
 // Motion (only when the browser allows it):
-//   * First time: the tickets are dealt onto the page as they scroll
-//     into view, a few at a time, each settling from a slight tilt.
+//   * First time: the tickets fade in and rise a little as they scroll
+//     into view, a few at a time.
 //   * When the filters change the list: tickets that stay slide from
-//     where they were to where they are now, and new ones pop in. So you
+//     where they were to where they are now, and new ones fade in. So you
 //     can see what changed instead of the grid just flashing. Nothing
 //     waits for the animation: the new list is there straight away.
 // ---------------------------------------------------------------------
@@ -46,7 +46,7 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
       whenMotionAllowed(() => {
         if (!dealt.current) {
           dealt.current = true;
-          gsap.set(tickets, { opacity: 0, y: 60, rotation: (index: number) => (index % 2 === 0 ? -2 : 2) });
+          gsap.set(tickets, { opacity: 0, y: 14 });
           ScrollTrigger.batch(tickets, {
             start: "top 95%",
             once: true,
@@ -54,10 +54,8 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
               gsap.to(batch, {
                 opacity: 1,
                 y: 0,
-                rotation: 0,
-                duration: 0.9,
-                stagger: 0.09,
-                ease: "expo.out",
+                duration: 0.6,
+                stagger: 0.075,
                 clearProps: "opacity,transform",
               }),
           });
@@ -72,11 +70,9 @@ export function CarGrid({ cars }: { cars: CarSummary[] }) {
           if (was === undefined || is === undefined) {
             gsap.from(ticket, {
               opacity: 0,
-              scale: 0.9,
-              y: 30,
+              y: 14,
               duration: 0.6,
-              delay: Math.min(newOnes * 0.05, 0.3),
-              ease: "back.out(1.4)",
+              delay: Math.min(newOnes * 0.06, 0.24),
               clearProps: "opacity,transform",
             });
             newOnes += 1;

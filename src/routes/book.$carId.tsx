@@ -122,7 +122,14 @@ function BookPage() {
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <div className="flex flex-col gap-4">
           <Card>
-            <CarPhoto imageUrl={car.image_url} alt={carName(car)} priority="main" className="aspect-[16/9] w-full" />
+            <CarPhoto
+              imageUrl={car.image_url}
+              alt={carName(car)}
+              category={car.category}
+              priority="main"
+              sizes="(min-width: 1024px) 380px, 100vw"
+              className="aspect-[16/9] w-full"
+            />
             <CardHeader>
               <CardTitle>{carName(car)}</CardTitle>
               <CardDescription>{formatMoney(car.daily_rate)} a day</CardDescription>
