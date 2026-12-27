@@ -50,7 +50,7 @@ function BranchList({ branches, status, onRetry }: BranchListProps) {
     return <ErrorPanel message="We couldn't load the branches." onRetry={onRetry} />;
   }
   if (status !== "succeeded") {
-    return <LoadingCards count={4} className="h-80" />;
+    return <LoadingCards count={4} className="h-80" gridClassName="grid gap-4 md:grid-cols-2" />;
   }
   if (branches.length === 0) {
     return <p className="text-muted-foreground">No branches are open right now.</p>;
