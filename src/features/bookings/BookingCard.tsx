@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { CarPhoto } from "@/features/cars/CarPhoto";
 import { carName } from "@/features/cars/carOptions";
 import { formatMoney } from "@/lib/format";
-import { formatSydney } from "@/lib/sydneyTime";
+import { formatBusinessTime } from "@/lib/businessTime";
 import type { BookingSummary } from "@/types/site";
 import { oneWayFeeStillToCome } from "./oneWayFee";
 import { bookingStatusLabel } from "./bookingText";
@@ -48,14 +48,14 @@ export function BookingCard({ booking }: { booking: BookingSummary }) {
             <CalendarArrowUpIcon {...ICON} />
             <span>
               <span className="sr-only">Pickup: </span>
-              {formatSydney(booking.pickup_at)}
+              {formatBusinessTime(booking.pickup_at)}
             </span>
           </li>
           <li className="flex items-start gap-2.5">
             <CalendarArrowDownIcon {...ICON} />
             <span>
               <span className="sr-only">Return: </span>
-              {formatSydney(booking.return_at)}
+              {formatBusinessTime(booking.return_at)}
             </span>
           </li>
           <li className="flex items-start gap-2.5">

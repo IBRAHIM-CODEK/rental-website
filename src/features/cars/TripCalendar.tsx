@@ -14,7 +14,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { gsap, useGSAP } from "@/lib/motion";
 import { motionAllowed } from "@/lib/lightMotion";
-import { addDays, sydneyToday } from "@/lib/sydneyTime";
+import { addDays, businessToday } from "@/lib/businessTime";
 import type { BookedPeriod } from "@/types/site";
 import { bookedState } from "./bookedDayState";
 import "./cars.css";
@@ -50,7 +50,7 @@ export function TripCalendar({
   booked = [],
 }: TripCalendarProps) {
   const scope = useRef<HTMLDivElement>(null);
-  const today = sydneyToday();
+  const today = businessToday();
 
   let startDay = pickupDay || today;
   if (picking === "return" && months === 1) {

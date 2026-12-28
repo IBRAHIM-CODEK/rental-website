@@ -5,7 +5,8 @@
 /* The photo loses a slanted notch at its bottom-right corner, and the
    price sits in it. Both use the same measures. */
 .car-card {
-  --notch-width: 9.75rem;
+  /* Wide enough for the price: CarCard sets how many letters it has. */
+  --notch-width: max(9.75rem, 5.5rem + 0.85rem * var(--price-length, 4));
   --notch-height: 3.25rem;
   --notch-slant: 1.25rem;
 }

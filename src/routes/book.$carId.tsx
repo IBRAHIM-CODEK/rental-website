@@ -29,11 +29,12 @@ import { useBranches, useRentalTerms } from "@/features/cars/useCatalog";
 import { formatMoney } from "@/lib/format";
 import { requireCustomer } from "@/lib/routeGuards";
 import { getErrorCode } from "@/lib/siteErrors";
-import { formatSydney } from "@/lib/sydneyTime";
+import { formatBusinessTime } from "@/lib/businessTime";
 import { bookCar } from "@/services/bookingsService";
 import { fetchCar } from "@/services/catalogService";
 import { useAppSelector } from "@/store/hooks";
 import type { CarDetails, Profile, RentalTerms } from "@/types/site";
+import { formatDistance, localTimeName } from "@/lib/region";
 
 export interface BookSearch {
   pickup?: string;
@@ -141,13 +142,13 @@ function BookPage() {
             <CardContent className="flex flex-col gap-3 text-sm">
               <p>
                 <span className="block text-xs text-muted-foreground">Pickup</span>
-                {formatSydney(pickupAt)} at {car.branch.name}
+                {formatBusinessTime(pickupAt)} at {car.branch.name}
               </p>
               <p>
                 <span className="block text-xs text-muted-foreground">Return</span>
-                {formatSydney(returnAt)} at {returnBranchName}
+                {formatBusinessTime(returnAt)} at {returnBranchName}
               </p>
-              <p className="text-xs text-muted-foreground">Times are Sydney time.</p>
+              <p className="text-xs text-muted-foreground">Times are {localTimeName()}.</p>
               <div className="border-t pt-3">
                 {loading && <Skeleton className="h-24 rounded-xl" />}
                 {error !== "" && <p className="text-destructive">{error}</p>}
@@ -312,8 +313,11 @@ function AgreementCard({
       <CardHeader>
         <CardTitle>Rental agreement</CardTitle>
         <CardDescription>
-          Version {terms.agreement_version}. Includes {terms.daily_km_allowance} km a day; drivers
-          must be at least {terms.minimum_driver_age}.
+          Version {terms.agreement_version}. Includes{" "}
+          {terms.daily_km_allowance > 0
+            ? formatDistance(terms.daily_km_allowance)
+            : "unlimited driving"}{" "}
+          a day; drivers must be at least {terms.minimum_driver_age}.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">

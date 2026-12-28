@@ -9,7 +9,7 @@
 import { useRef } from "react";
 import dayjs from "dayjs";
 import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { addDays, formatSydney, sydneyToday } from "@/lib/sydneyTime";
+import { addDays, formatBusinessTime, businessToday } from "@/lib/businessTime";
 import type { BookedPeriod } from "@/types/site";
 import { bookedState } from "./bookedDayState";
 import "./cars.css";
@@ -33,7 +33,7 @@ function dayState(day: string, today: string, booked: BookedPeriod[]): DayState 
 
 // Whole weeks, Monday first, starting with this one.
 function calendarDays(booked: BookedPeriod[]): CalendarDay[] {
-  const today = sydneyToday();
+  const today = businessToday();
   // dayjs counts Sunday as 0; here Monday is the first day.
   const sinceMonday = (dayjs(today).day() + 6) % 7;
   const monday = addDays(today, -sinceMonday);
@@ -115,7 +115,7 @@ export function BookedDays({ booked }: { booked: BookedPeriod[] }) {
         <ul className="flex flex-col gap-1.5 text-foreground/75">
           {booked.map((period) => (
             <li key={period.from}>
-              Booked {formatSydney(period.from)} to {formatSydney(period.to)}
+              Booked {formatBusinessTime(period.from)} to {formatBusinessTime(period.to)}
             </li>
           ))}
         </ul>

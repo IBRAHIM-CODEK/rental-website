@@ -53,11 +53,12 @@ import { TripRoad } from "@/features/bookings/TripRoad";
 import { CarPhoto } from "@/features/cars/CarPhoto";
 import { carName } from "@/features/cars/carOptions";
 import { formatDate, formatDateTime, formatLabel, formatMoney } from "@/lib/format";
-import { formatSydney } from "@/lib/sydneyTime";
+import { formatBusinessTime } from "@/lib/businessTime";
 import { cancelMyBooking, fetchMyBooking } from "@/services/bookingsService";
 import { ONE_WAY_FEE_NOTE, oneWayFeeStillToCome } from "@/features/bookings/oneWayFee";
 import { BookingComplaints } from "@/features/complaints/BookingComplaints";
 import type { BookingBranch, BookingDetails } from "@/types/site";
+import { localTimeName } from "@/lib/region";
 
 export const Route = createFileRoute("/account/bookings/$bookingId")({
   loader: async ({ params }) => {
@@ -175,7 +176,7 @@ function BranchLine({
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-lg font-medium">{formatSydney(when)}</p>
+      <p className="text-lg font-medium">{formatBusinessTime(when)}</p>
       <p className="flex gap-2 text-sm">
         <MapPinIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         {branch.name}, {branch.address}
@@ -216,7 +217,7 @@ function TripCard({ booking }: { booking: BookingDetails }) {
         <p className="text-sm text-muted-foreground sm:col-span-2">
           {booking.rental_days} {dayWord}, {booking.car.seats} seats,{" "}
           {formatLabel(booking.car.transmission).toLowerCase()}, registration{" "}
-          {booking.car.plate_number}. Times are Sydney time.
+          {booking.car.plate_number}. Times are {localTimeName()}.
         </p>
       </CardContent>
     </Card>
@@ -348,7 +349,7 @@ function ChargesCard({ booking }: { booking: BookingDetails }) {
       <CardHeader>
         <CardTitle>Extra charges</CardTitle>
         <CardDescription>
-          Added by the branch when the car came back (fuel, kilometres, cleaning...).
+          Added by the branch when the car came back (fuel, distance, cleaning...).
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { RegionGate } from "@/components/layout/RegionGate";
 import { PageError } from "@/components/layout/PageError";
 import "./index.css";
 import "./styles/scrollbar.css";
@@ -67,7 +68,9 @@ createRoot(rootElement).render(
       <Suspense fallback={null}>
         <Toaster position="top-right" theme="dark" />
       </Suspense>
-      <RouterProvider router={router} />
+      <RegionGate>
+        <RouterProvider router={router} />
+      </RegionGate>
     </Provider>
   </StrictMode>,
 );

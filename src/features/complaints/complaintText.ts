@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------
 import { bookingStatusLabel } from "@/features/bookings/bookingText";
 import { carName } from "@/features/cars/carOptions";
-import { formatSydney } from "@/lib/sydneyTime";
+import { formatBusinessTime } from "@/lib/businessTime";
 import type { BookingSummary, Complaint } from "@/types/site";
 
 // The complaint's status, in customers' words.
@@ -26,7 +26,7 @@ export function complaintBookingLabel(booking: BookingSummary): string {
   return [
     booking.booking_number,
     carName(booking.car),
-    formatSydney(booking.pickup_at),
+    formatBusinessTime(booking.pickup_at),
     bookingStatusLabel(booking.status),
   ].join(" · ");
 }

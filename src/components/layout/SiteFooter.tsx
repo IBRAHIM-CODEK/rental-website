@@ -4,6 +4,7 @@
 // ---------------------------------------------------------------------
 import { Link } from "@tanstack/react-router";
 import { LEGAL_PAGES } from "@/features/legal/legalPages";
+import { chargesTax, currencyName, getRegion, localTimeName } from "@/lib/region";
 
 // Worked out once when the website loads.
 const THIS_YEAR = new Date().getFullYear();
@@ -50,8 +51,11 @@ export function SiteFooter() {
             <img src="/favicon.png" alt="" className="size-7" />
             <span className="font-semibold">Flux</span>
           </span>
-          <p>Prices are in Australian dollars and include GST.</p>
-          <p>All pickup and return times are Sydney time.</p>
+          <p>
+            Prices are in {currencyName()}
+            {chargesTax() && ` and include ${getRegion().tax_name}`}.
+          </p>
+          <p>All pickup and return times are {localTimeName()}.</p>
           <p className="lg:ml-auto">© {THIS_YEAR} Flux</p>
         </div>
       </div>

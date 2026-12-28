@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------
-// Flux runs on Sydney time: branches open and close in Sydney time, and
-// every pickup and return time on the website is a Sydney time, even
-// when the visitor's computer is somewhere else.
+// Flux runs on the business's own time zone (lib/region.ts): branches
+// open and close in it, and every pickup and return time on the website
+// is in it, even when the visitor's computer is somewhere else.
 //
 // The database stores times as ISO text ("2027-01-06T23:00:00Z"). These
 // helpers turn the date and time a customer picks into that, and back.
@@ -16,53 +16,52 @@
 import dayjs from "dayjs";
 import timezone from "dayjs/plugin/timezone";
 import utc from "dayjs/plugin/utc";
+import { getRegion } from "@/lib/region";
 import type { BranchDay } from "@/types/site";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-export const BUSINESS_TIME_ZONE = "Australia/Sydney";
-
-// Today's date in Sydney, e.g. "2026-12-24".
-export function sydneyToday(): string {
-  return dayjs().tz(BUSINESS_TIME_ZONE).format("YYYY-MM-DD");
+// Today's date at the business, e.g. "2026-12-24".
+export function businessToday(): string {
+  return dayjs().tz(getRegion().time_zone).format("YYYY-MM-DD");
 }
 
-// A Sydney date and time ("2027-01-07", "10:00") as ISO text for the database.
-export function sydneyToIso(day: string, time: string): string {
-  return dayjs.tz(`${day}T${time}`, BUSINESS_TIME_ZONE).toISOString();
+// A date and time at the business ("2027-01-07", "10:00") as ISO text for the database.
+export function businessToIso(day: string, time: string): string {
+  return dayjs.tz(`${day}T${time}`, getRegion().time_zone).toISOString();
 }
 
-// ISO text -> the Sydney date, e.g. "2027-01-07".
-export function isoToSydneyDay(iso: string): string {
-  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("YYYY-MM-DD");
+// ISO text -> the date at the business, e.g. "2027-01-07".
+export function isoToBusinessDay(iso: string): string {
+  return dayjs(iso).tz(getRegion().time_zone).format("YYYY-MM-DD");
 }
 
-// ISO text -> the Sydney time, e.g. "10:00".
-export function isoToSydneyTime(iso: string): string {
-  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("HH:mm");
+// ISO text -> the time at the business, e.g. "10:00".
+export function isoToBusinessTime(iso: string): string {
+  return dayjs(iso).tz(getRegion().time_zone).format("HH:mm");
 }
 
-// ISO text -> "Thu 7 Jan 2027, 10:00 am" in Sydney time.
-export function formatSydney(iso: string | null): string {
+// ISO text -> "Thu 7 Jan 2027, 10:00 am" in the business's time.
+export function formatBusinessTime(iso: string | null): string {
   if (iso === null || iso === "") {
     return "—";
   }
-  return dayjs(iso).tz(BUSINESS_TIME_ZONE).format("ddd D MMM YYYY, h:mm a");
+  return dayjs(iso).tz(getRegion().time_zone).format("ddd D MMM YYYY, h:mm a");
 }
 
-// A Sydney date ("2027-01-07") moved by some days.
+// A date ("2027-01-07") moved by some days.
 export function addDays(day: string, days: number): string {
   return dayjs(day).add(days, "day").format("YYYY-MM-DD");
 }
 
 // The rental times forms start with: tomorrow 10 am, back three days
-// later at 10 am (Sydney time).
+// later at 10 am (the business's time).
 export function suggestedTimes(): { pickupAt: string; returnAt: string } {
-  const tomorrow = addDays(sydneyToday(), 1);
+  const tomorrow = addDays(businessToday(), 1);
   return {
-    pickupAt: sydneyToIso(tomorrow, "10:00"),
-    returnAt: sydneyToIso(addDays(tomorrow, 3), "10:00"),
+    pickupAt: businessToIso(tomorrow, "10:00"),
+    returnAt: businessToIso(addDays(tomorrow, 3), "10:00"),
   };
 }
 
@@ -73,8 +72,8 @@ export function isBranchOpenAt(hours: BranchDay[], iso: string): boolean {
     return true;
   }
   // dayjs counts Sunday as 0; the database counts Monday 1 ... Sunday 7.
-  const weekday = dayjs(iso).tz(BUSINESS_TIME_ZONE).day() || 7;
-  const time = isoToSydneyTime(iso);
+  const weekday = dayjs(iso).tz(getRegion().time_zone).day() || 7;
+  const time = isoToBusinessTime(iso);
   const day = hours.find((item) => item.weekday === weekday);
   if (day === undefined || day.opens_at === null || day.closes_at === null) {
     return false;
@@ -115,13 +114,13 @@ export function firstFreeTimes(
     if (clash === undefined && canPickUp && canReturn) {
       return times;
     }
-    let nextDay = addDays(isoToSydneyDay(times.pickupAt), 1);
+    let nextDay = addDays(isoToBusinessDay(times.pickupAt), 1);
     if (clash !== undefined) {
-      nextDay = addDays(isoToSydneyDay(clash.to), 1);
+      nextDay = addDays(isoToBusinessDay(clash.to), 1);
     }
     times = {
-      pickupAt: sydneyToIso(nextDay, "10:00"),
-      returnAt: sydneyToIso(addDays(nextDay, 3), "10:00"),
+      pickupAt: businessToIso(nextDay, "10:00"),
+      returnAt: businessToIso(addDays(nextDay, 3), "10:00"),
     };
   }
   return times;

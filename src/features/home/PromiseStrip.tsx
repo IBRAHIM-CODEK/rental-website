@@ -23,7 +23,7 @@ const PROMISES = [
   {
     icon: ReceiptTextIcon,
     title: "The price you see",
-    text: "Rates and quotes include GST, with any one-way fee shown up front.",
+    text: "Rates and quotes include any tax, with any one-way fee shown up front.",
   },
   {
     icon: IdCardIcon,

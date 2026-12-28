@@ -11,6 +11,7 @@ import { PageTitle } from "@/components/shared/PageTitle";
 import { useRentalTerms } from "@/features/cars/useCatalog";
 import { formatMoney } from "@/lib/format";
 import type { RentalTerms } from "@/types/site";
+import { distanceUnitName, formatDistance, getRegion } from "@/lib/region";
 
 export const Route = createFileRoute("/terms")({
   head: () => pageTitle("Rental terms"),
@@ -36,6 +37,17 @@ interface TermsContentProps {
   onRetry: () => void;
 }
 
+// How far the price covers. 0 = as far as you like.
+function distanceFees(terms: RentalTerms): { label: string; value: string }[] {
+  if (terms.daily_km_allowance === 0) {
+    return [{ label: "Distance included", value: "Unlimited" }];
+  }
+  return [
+    { label: "Distance included", value: `${formatDistance(terms.daily_km_allowance)} a day` },
+    { label: `Each extra ${distanceUnitName()}`, value: formatMoney(terms.extra_km_fee) },
+  ];
+}
+
 function TermsContent({ terms, status, onRetry }: TermsContentProps) {
   if (status === "failed") {
     return <ErrorPanel message="We couldn't load the rental terms." onRetry={onRetry} />;
@@ -46,8 +58,7 @@ function TermsContent({ terms, status, onRetry }: TermsContentProps) {
 
   const fees = [
     { label: "Youngest driver", value: `${terms.minimum_driver_age} years` },
-    { label: "Kilometres included", value: `${terms.daily_km_allowance} km a day` },
-    { label: "Each extra kilometre", value: formatMoney(terms.extra_km_fee) },
+    ...distanceFees(terms),
     { label: "Late return", value: `${terms.late_grace_minutes} minutes free, then charged` },
     { label: "Cleaning (if needed)", value: formatMoney(terms.cleaning_fee) },
     {
@@ -63,7 +74,11 @@ function TermsContent({ terms, status, onRetry }: TermsContentProps) {
           <h2 id="fees-title" className="text-3xl font-semibold tracking-[-0.035em]">
             Fees and limits
           </h2>
-          <p className="text-foreground/75">Prices include GST ({terms.gst_rate}%).</p>
+          {terms.tax_rate > 0 && (
+            <p className="text-foreground/75">
+              Prices include {getRegion().tax_name} ({terms.tax_rate}%).
+            </p>
+          )}
         </div>
         <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {fees.map((fee) => (
@@ -91,7 +106,11 @@ function TermsContent({ terms, status, onRetry }: TermsContentProps) {
         </section>
         <aside className="flex flex-col gap-1 self-start text-foreground/75 lg:sticky lg:top-28 lg:col-span-3 lg:col-start-10">
           <h2 className="mb-1 text-lg font-semibold text-foreground">{terms.business_name}</h2>
-          {terms.business_abn !== null && <p>ABN {terms.business_abn}</p>}
+          {terms.business_tax_number !== null && (
+            <p>
+              {getRegion().tax_number_label} {terms.business_tax_number}
+            </p>
+          )}
           {terms.business_address !== null && <p>{terms.business_address}</p>}
           {terms.business_phone !== null && <p>{terms.business_phone}</p>}
           {terms.business_email !== null && <p className="break-words">{terms.business_email}</p>}

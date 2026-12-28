@@ -17,9 +17,10 @@
 import { Fragment, useRef } from "react";
 import { formatPrice } from "@/lib/format";
 import { gsap, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { isoToSydneyTime } from "@/lib/sydneyTime";
+import { isoToBusinessTime } from "@/lib/businessTime";
 import { formatClock } from "@/features/cars/branchHours";
 import type { LiveFleet } from "./useLiveFleet";
+import { formatNumber, localTimeName } from "@/lib/region";
 
 interface FleetNumbersProps {
   // null until the first check has come back.
@@ -44,7 +45,7 @@ function plural(count: number, one: string, many: string): string {
 }
 
 function count(value: number): Piece {
-  return { text: value.toLocaleString("en-AU"), figure: "count" };
+  return { text: formatNumber(value), figure: "count" };
 }
 
 function sentence(fleet: LiveFleet): Piece[] {
@@ -164,8 +165,8 @@ export function FleetNumbers({ fleet }: FleetNumbersProps) {
       </p>
       <p className="flex items-center gap-3 text-foreground/75">
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-sky-300" />
-        Checked at {formatClock(isoToSydneyTime(fleet.checkedAt))} Sydney time, and again every
-        minute.
+        Checked at {formatClock(isoToBusinessTime(fleet.checkedAt))} {localTimeName()}, and again
+        every minute.
       </p>
     </section>
   );

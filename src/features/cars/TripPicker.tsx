@@ -4,7 +4,7 @@
 // boxes on wide screens, a sheet from the bottom on phones.
 //
 // Pick a pickup day and it moves on to the return day. The values are
-// ISO text ("" when empty); what the customer sees and picks is Sydney
+// ISO text ("" when empty); what the customer sees and picks is local
 // time, because that is the time at the branch.
 // ---------------------------------------------------------------------
 import { useRef, useState } from "react";
@@ -24,10 +24,10 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   addDays,
   isBranchOpenAt,
-  isoToSydneyDay,
-  isoToSydneyTime,
-  sydneyToIso,
-} from "@/lib/sydneyTime";
+  isoToBusinessDay,
+  isoToBusinessTime,
+  businessToIso,
+} from "@/lib/businessTime";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { BookedPeriod, BranchDay } from "@/types/site";
 import { formatClock } from "./branchHours";
@@ -58,16 +58,16 @@ const USUAL_TIME = "10:00";
 const USUAL_DAYS = 3;
 
 function dayIn(iso: string): string {
-  return iso === "" ? "" : isoToSydneyDay(iso);
+  return iso === "" ? "" : isoToBusinessDay(iso);
 }
 
 function timeIn(iso: string): string {
-  return iso === "" ? USUAL_TIME : isoToSydneyTime(iso);
+  return iso === "" ? USUAL_TIME : isoToBusinessTime(iso);
 }
 
 // "Tue 29 Dec"
 function shortDay(iso: string): string {
-  return dayjs(isoToSydneyDay(iso)).format("ddd D MMM");
+  return dayjs(isoToBusinessDay(iso)).format("ddd D MMM");
 }
 
 export function TripPicker({
@@ -94,15 +94,15 @@ export function TripPicker({
 
   function pickDay(day: string) {
     if (picking === "return" && pickupAt !== "" && day >= dayIn(pickupAt)) {
-      onChange({ pickupAt, returnAt: sydneyToIso(day, timeIn(returnAt)) });
+      onChange({ pickupAt, returnAt: businessToIso(day, timeIn(returnAt)) });
       return;
     }
     // A day before the pickup is a new pickup day.
     let newReturn = returnAt;
     if (returnAt !== "" && dayIn(returnAt) <= day) {
-      newReturn = sydneyToIso(addDays(day, USUAL_DAYS), timeIn(returnAt));
+      newReturn = businessToIso(addDays(day, USUAL_DAYS), timeIn(returnAt));
     }
-    onChange({ pickupAt: sydneyToIso(day, timeIn(pickupAt)), returnAt: newReturn });
+    onChange({ pickupAt: businessToIso(day, timeIn(pickupAt)), returnAt: newReturn });
     setPicking("return");
   }
 
@@ -227,7 +227,7 @@ function TripBox({ boxRef, label, icon, value, active, onOpen }: TripBoxProps) {
   let time = "Add a date";
   if (value !== "") {
     day = shortDay(value);
-    time = formatClock(isoToSydneyTime(value));
+    time = formatClock(isoToBusinessTime(value));
   }
   return (
     <button
@@ -274,7 +274,7 @@ function TimeSelect({ label, value, onChange, hours = [] }: TimeSelectProps) {
         disabled={value === ""}
         onValueChange={(next: string | null) => {
           if (next !== null && day !== "") {
-            onChange(sydneyToIso(day, next));
+            onChange(businessToIso(day, next));
           }
         }}
       >
@@ -292,7 +292,7 @@ function TimeSelect({ label, value, onChange, hours = [] }: TimeSelectProps) {
         >
           <SelectGroup>
             {times.map((item) => {
-              const closed = day !== "" && !isBranchOpenAt(hours, sydneyToIso(day, item));
+              const closed = day !== "" && !isBranchOpenAt(hours, businessToIso(day, item));
               return (
                 <SelectItem
                   key={item}

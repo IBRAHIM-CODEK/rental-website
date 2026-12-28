@@ -98,10 +98,28 @@ export interface Quote {
   rental_total: number;
   one_way_fee: number;
   total: number;
-  gst_included: number;
+  tax_included: number;
   // Why it can't be booked as it is (empty when it can).
   problems: string[];
   can_book: boolean;
+}
+
+// site_region(): where the business is (see lib/region.ts).
+export interface Region {
+  // ISO 3166, e.g. "GB".
+  country_code: string;
+  // ISO 4217, e.g. "GBP".
+  currency_code: string;
+  // IANA, e.g. "Europe/London".
+  time_zone: string;
+  distance_unit: "km" | "mi";
+  // "GST", "VAT"... The rate is a percentage; 0 = no tax.
+  tax_name: string;
+  tax_rate: number;
+  // "ABN", "VAT number"...
+  tax_number_label: string;
+  // Typical prices per day of the cars on the website, low to high.
+  daily_rate_levels: number[];
 }
 
 // site_rental_terms()
@@ -109,17 +127,25 @@ export interface RentalTerms {
   agreement_version: string;
   agreement_text: string;
   minimum_driver_age: number;
+  // In the business's distance unit; 0 = unlimited.
   daily_km_allowance: number;
   extra_km_fee: number;
   late_grace_minutes: number;
   cleaning_fee: number;
   refuel_fee_per_percent: number;
-  gst_rate: number;
+  tax_rate: number;
   business_name: string;
-  business_abn: string | null;
+  business_tax_number: string | null;
   business_address: string | null;
   business_email: string | null;
   business_phone: string | null;
+  // Named on the legal pages; null = not set.
+  privacy_law_name: string | null;
+  privacy_regulator_name: string | null;
+  privacy_regulator_url: string | null;
+  consumer_law_name: string | null;
+  consumer_regulator_name: string | null;
+  consumer_regulator_url: string | null;
 }
 
 // ---------------------------------------------------------------------
@@ -163,7 +189,13 @@ export interface Profile {
 // ---------------------------------------------------------------------
 // Bookings
 // ---------------------------------------------------------------------
-export type BookingStatus = "pending" | "confirmed" | "active" | "completed" | "cancelled" | "no_show";
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "active"
+  | "completed"
+  | "cancelled"
+  | "no_show";
 
 export interface BookingBranch {
   id: string;
@@ -253,7 +285,10 @@ export interface BookingInvoice {
   status: "issued" | "void";
   issued_at: string;
   total: number;
-  gst_amount: number;
+  tax_name: string;
+  tax_amount: number;
+  // The currency it was issued in.
+  currency_code: string;
   amount_paid: number;
 }
 
@@ -289,14 +324,18 @@ export interface Invoice {
   status: "issued" | "void";
   issued_at: string;
   business_name: string;
-  business_abn: string;
+  tax_number_label: string;
+  business_tax_number: string | null;
   business_address: string | null;
   customer_name: string;
   customer_email: string;
   lines: InvoiceLine[];
   total: number;
-  gst_rate: number;
-  gst_amount: number;
+  tax_name: string;
+  tax_rate: number;
+  tax_amount: number;
+  // The currency it was issued in.
+  currency_code: string;
   amount_paid: number;
   void_reason: string | null;
   voided_at: string | null;

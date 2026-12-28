@@ -15,6 +15,7 @@ import { RisingHeading } from "@/components/shared/RisingHeading";
 import { CarCard } from "@/features/cars/CarCard";
 import { reveal, sweepIn, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import type { CarSummary } from "@/types/site";
+import { chargesTax, getRegion } from "@/lib/region";
 
 interface FeaturedCarsProps {
   cars: CarSummary[] | null;
@@ -54,7 +55,8 @@ export function FeaturedCars({ cars, failed }: FeaturedCarsProps) {
         />
         <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:col-start-9 lg:pb-2">
           <p className="text-foreground/75">
-            The lowest daily rates on the website today, GST included.
+            The lowest daily rates on the website today
+            {chargesTax() && `, ${getRegion().tax_name} included`}.
           </p>
           <Button variant="outline" render={<Link to="/cars" />} nativeButton={false}>
             All cars <ArrowRightIcon data-icon="inline-end" />

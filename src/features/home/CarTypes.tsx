@@ -25,6 +25,7 @@ import { gsap, sweepIn, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import type { CarCategory } from "@/types/site";
 import type { CarTypeSummary } from "./useHomeCatalog";
 import "./home.css";
+import { chargesTax, getRegion } from "@/lib/region";
 
 interface CarTypesProps {
   // null while the cars are loading.
@@ -66,6 +67,8 @@ function TypeBand({
 }) {
   const scope = useRef<HTMLElement>(null);
   const count = carTypes.length;
+  // Longer than "$1,500": "from" then gets its own line in every strip.
+  const hasLongPrice = carTypes.some((type) => formatPrice(type.lowestDailyRate).length > 6);
   // The open one. It stays open when the pointer leaves, so the band is
   // never without a car in full view.
   const [open, setOpen] = useState<CarCategory>(carTypes[Math.min(3, count - 1)].category);
@@ -106,7 +109,9 @@ function TypeBand({
           onScroll
           className="text-[clamp(2.75rem,6.4vw,6rem)] leading-[0.92]"
         />
-        <p className="text-foreground/75 lg:pb-2">Prices are per day and include GST.</p>
+        <p className="text-foreground/75 lg:pb-2">
+          Prices are per day{chargesTax() && ` and include ${getRegion().tax_name}`}.
+        </p>
       </div>
 
       <ul data-type-band className="type-band">
@@ -143,7 +148,9 @@ function TypeBand({
                 <span className="type-name decoration-2 underline-offset-8 group-focus-visible/type:underline">
                   {CATEGORY_LABELS[type.category]}
                 </span>
-                <span className="type-price">from {formatPrice(type.lowestDailyRate)}</span>
+                <span className="type-price" data-long={hasLongPrice || undefined}>
+                  <span className="type-price-from">from</span> {formatPrice(type.lowestDailyRate)}
+                </span>
                 <span className="type-more">
                   See {carCountText(type.carCount)}
                   <ArrowRightIcon aria-hidden="true" className="size-5" />

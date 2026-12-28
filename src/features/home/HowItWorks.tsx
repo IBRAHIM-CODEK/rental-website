@@ -19,7 +19,7 @@ import "./home.css";
 const STEPS = [
   {
     title: "Find a car",
-    text: "Search by branch and dates. Every car shows its full price, GST included, and when it's free.",
+    text: "Search by branch and dates. Every car shows its full price, any tax included, and when it's free.",
   },
   {
     title: "Get your licence checked",

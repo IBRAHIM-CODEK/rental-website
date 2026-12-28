@@ -22,6 +22,7 @@
 // browsers that can (view transitions).
 // ---------------------------------------------------------------------
 import { useRef } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon, MapPinIcon } from "lucide-react";
 import { CarTypeIcon, FuelTypeIcon, GearboxIcon, SeatIcon } from "@/components/shared/CarIcons";
@@ -81,6 +82,8 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
     { scope },
   );
 
+  const price = formatPrice(car.daily_rate);
+
   return (
     <Link
       ref={scope}
@@ -94,6 +97,8 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
           sendPhotoTravelling(car.id, photo);
         }
       }}
+      // The price notch grows with long prices ("Rs 13,900"), see cars.css.
+      style={{ "--price-length": price.length } as CSSProperties}
       className="car-card group flex w-full flex-col overflow-hidden rounded-[1.75rem] bg-card outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300"
     >
       <div data-car-photo-frame className="relative">
@@ -111,9 +116,7 @@ export function CarCard({ car, photoPriority = "lazy" }: CarCardProps) {
           <span aria-hidden="true" className="car-card-beam" />
         </div>
         <p className="car-card-price">
-          <span className="text-2xl font-semibold tracking-[-0.03em]">
-            {formatPrice(car.daily_rate)}
-          </span>
+          <span className="text-2xl font-semibold tracking-[-0.03em]">{price}</span>
           <span className="text-sm">a day</span>
         </p>
       </div>
