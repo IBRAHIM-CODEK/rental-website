@@ -11,13 +11,12 @@ import * as Yup from "yup";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SelectField, TextField } from "@/components/form/FormFields";
+import { TextField } from "@/components/form/FormFields";
 import { SubmitButton } from "@/components/form/SubmitButton";
 import { PageTitle } from "@/components/shared/PageTitle";
 import { useAccountActions } from "@/features/account/useAccountActions";
-import { LICENCE_STATE_CHOICES } from "@/features/account/verificationText";
 import { VerificationCard } from "@/features/account/VerificationCard";
-import { sydneyToday } from "@/lib/sydneyTime";
+import { businessToday } from "@/lib/businessTime";
 import { updateMyProfile } from "@/services/accountService";
 import type { ProfileChanges } from "@/services/accountService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -65,34 +64,45 @@ function toFormValues(profile: Profile): ProfileChanges {
 const MIN_AGE_YEARS = 16;
 const MAX_AGE_YEARS = 120;
 
-// Sydney's date today, that many years back: "2010-12-25".
+// Today's date at the business, that many years back: "2010-12-25".
 function yearsAgo(years: number): string {
-  const today = sydneyToday();
+  const today = businessToday();
   const year = Number(today.slice(0, 4)) - years;
   return `${year}${today.slice(4)}`;
 }
 
 const detailsSchema = Yup.object({
-  fullName: Yup.string().trim().min(2, "Enter your full name").max(120, "That name is too long").required("Enter your full name"),
-  phone: Yup.string().trim().matches(/^[0-9 +()-]{6,20}$/, "Enter a phone number, like 0400 000 000"),
+  fullName: Yup.string()
+    .trim()
+    .min(2, "Enter your full name")
+    .max(120, "That name is too long")
+    .required("Enter your full name"),
+  phone: Yup.string()
+    .trim()
+    .matches(/^[0-9 +()-]{6,20}$/, "Enter a phone number, like +44 20 7946 0123"),
   city: Yup.string().trim().max(80, "That is too long"),
   // The same rules as the database: at least 16 years old, and not a
   // date more than 120 years ago (a typo in the year).
   dateOfBirth: Yup.string()
     .test("past", "Enter a date in the past", (value) => {
-      return value === undefined || value === "" || value < sydneyToday();
+      return value === undefined || value === "" || value < businessToday();
     })
-    .test("old-enough", `You need to be at least ${MIN_AGE_YEARS} to have a Flux account`, (value) => {
-      return value === undefined || value === "" || value <= yearsAgo(MIN_AGE_YEARS);
-    })
+    .test(
+      "old-enough",
+      `You need to be at least ${MIN_AGE_YEARS} to have a Flux account`,
+      (value) => {
+        return value === undefined || value === "" || value <= yearsAgo(MIN_AGE_YEARS);
+      },
+    )
     .test("real-year", "Check the year you were born", (value) => {
       return value === undefined || value === "" || value >= yearsAgo(MAX_AGE_YEARS);
     }),
   licenceNumber: Yup.string()
     .trim()
-    .matches(/^[A-Za-z0-9 -]{4,20}$/, "4 to 20 letters or digits, as on the card"),
+    .matches(/^[A-Za-z0-9 ./-]{3,30}$/, "3 to 30 letters or digits, as on the card"),
+  licenceState: Yup.string().trim().min(2, "Write the name in full").max(60, "That is too long"),
   licenceExpiry: Yup.string().test("future", "This licence has expired", (value) => {
-    return value === undefined || value === "" || value >= sydneyToday();
+    return value === undefined || value === "" || value >= businessToday();
   }),
 });
 
@@ -110,7 +120,9 @@ function DetailsCard({ profile }: { profile: Profile }) {
         dispatch(setProfile({ loginId: session.user.id, profile: updated }));
       }
       if (isVerified && updated.verification_status !== "verified") {
-        toast.warning("Saved. Your licence details changed, so please send your licence to be checked again.");
+        toast.warning(
+          "Saved. Your licence details changed, so please send your licence to be checked again.",
+        );
         return;
       }
       toast.success("Your details are saved.");
@@ -163,7 +175,12 @@ function DetailsCard({ profile }: { profile: Profile }) {
                   autoCapitalize="characters"
                   autoCorrect="off"
                 />
-                <SelectField name="licenceState" label="Licence issued in" options={LICENCE_STATE_CHOICES} />
+                <TextField
+                  name="licenceState"
+                  label="Licence issued in"
+                  autoComplete="off"
+                  help="The state, province or country that issued your licence."
+                />
                 <TextField
                   name="licenceExpiry"
                   label="Licence expiry"
@@ -176,8 +193,8 @@ function DetailsCard({ profile }: { profile: Profile }) {
                 <Alert>
                   <AlertTitle>Changing your licence or date of birth</AlertTitle>
                   <AlertDescription>
-                    Your licence is checked. If you change the licence number, state, expiry or
-                    your date of birth, it has to be checked again before you can book.
+                    Your licence is checked. If you change the licence number, where it was issued,
+                    expiry or your date of birth, it has to be checked again before you can book.
                   </AlertDescription>
                 </Alert>
               )}

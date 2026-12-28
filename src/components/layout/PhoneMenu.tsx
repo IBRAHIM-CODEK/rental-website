@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Brand } from "./Brand";
 import type { NavLink } from "./headerLinks";
+import { localTimeName, taxSentence } from "@/lib/region";
 
 interface PhoneMenuProps {
   open: boolean;
@@ -91,7 +92,12 @@ export default function PhoneMenu({
               >
                 Sign in
               </Button>
-              <Button size="lg" className="rounded-full" render={<Link to="/sign-up" onClick={close} />} nativeButton={false}>
+              <Button
+                size="lg"
+                className="rounded-full"
+                render={<Link to="/sign-up" onClick={close} />}
+                nativeButton={false}
+              >
                 Sign up
               </Button>
             </div>
@@ -101,7 +107,9 @@ export default function PhoneMenu({
               Sign out
             </Button>
           )}
-          <p className="text-sm text-muted-foreground">Prices include GST. Times are Sydney time.</p>
+          <p className="text-sm text-muted-foreground">
+            {taxSentence()} Times are {localTimeName()}.
+          </p>
         </div>
       </SheetContent>
     </Sheet>

@@ -10,13 +10,14 @@ import { Button } from "@/components/ui/button";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
 import { LoadingCards } from "@/components/shared/LoadingCards";
 import { PageTitle } from "@/components/shared/PageTitle";
-import { hoursByDay, isOpenNow, sydneyWeekday, WEEKDAY_NAMES } from "@/features/cars/branchHours";
+import { hoursByDay, isOpenNow, businessWeekday, WEEKDAY_NAMES } from "@/features/cars/branchHours";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatMoney } from "@/lib/format";
 import { gsap, reveal, useGSAP, whenMotionAllowed } from "@/lib/motion";
 import { useAppDispatch } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
 import type { Branch } from "@/types/site";
+import { localTimeName } from "@/lib/region";
 
 export const Route = createFileRoute("/branches")({
   head: () => pageTitle("Branches and opening hours"),
@@ -50,7 +51,7 @@ function BranchesPage() {
     <div ref={scope} className="flex flex-col gap-8">
       <PageTitle
         title="Branches"
-        description="Pick up your car at any of these. Opening hours are Sydney time."
+        description={`Pick up your car at any of these. Opening hours are ${localTimeName()}.`}
       />
       <BranchList branches={branches} status={status} onRetry={retry} />
     </div>
@@ -88,7 +89,7 @@ function BranchRow({ branch }: { branch: Branch }) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const hours = hoursByDay(branch.hours);
-  const today = WEEKDAY_NAMES[sydneyWeekday()];
+  const today = WEEKDAY_NAMES[businessWeekday()];
   const isOpen = isOpenNow(branch.hours);
 
   function showCars() {

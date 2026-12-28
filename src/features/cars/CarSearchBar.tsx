@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { suggestedTimes } from "@/lib/sydneyTime";
+import { suggestedTimes } from "@/lib/businessTime";
 import { useAppSelector } from "@/store/hooks";
 import type { CarSearch } from "@/services/catalogService";
 import { ANYWHERE, CITY_PREFIX, PlaceSelect } from "./PlaceSelect";

@@ -1,11 +1,12 @@
 // ---------------------------------------------------------------------
 // The price of a rental, line by line: days × daily rate, the one-way
-// fee, the total and the GST in it. Also lists anything that stops the
+// fee, the total and the tax in it. Also lists anything that stops the
 // booking (car taken, branch closed at that time).
 // ---------------------------------------------------------------------
 import { CircleAlertIcon } from "lucide-react";
 import { formatMoney } from "@/lib/format";
 import type { Quote } from "@/types/site";
+import { chargesTax, getRegion } from "@/lib/region";
 
 interface QuoteSummaryProps {
   quote: Quote;
@@ -44,14 +45,19 @@ export function QuoteSummary({ quote }: QuoteSummaryProps) {
           <dt>Total</dt>
           <dd>{formatMoney(quote.total)}</dd>
         </div>
-        <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-          <dt>Includes GST of</dt>
-          <dd>{formatMoney(quote.gst_included)}</dd>
-        </div>
+        {chargesTax() && (
+          <div className="flex justify-between gap-4 text-xs text-muted-foreground">
+            <dt>Includes {getRegion().tax_name} of</dt>
+            <dd>{formatMoney(quote.tax_included)}</dd>
+          </div>
+        )}
       </dl>
 
       {quote.problems.length > 0 && (
-        <ul className="flex flex-col gap-1.5 rounded-xl bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+        <ul
+          className="flex flex-col gap-1.5 rounded-xl bg-destructive/10 p-3 text-sm text-destructive"
+          role="alert"
+        >
           {quote.problems.map((problem) => (
             <li key={problem} className="flex gap-2">
               <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

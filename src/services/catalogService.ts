@@ -5,7 +5,7 @@
 import { callSite } from "./callSite";
 import { sharedRequest } from "./sharedRequest";
 import { isUuid } from "@/lib/isUuid";
-import type { Branch, CarDetails, CarSummary, Quote, RentalTerms } from "@/types/site";
+import type { Branch, CarDetails, CarSummary, Quote, Region, RentalTerms } from "@/types/site";
 
 // What the car search can filter by. Empty text / null = any.
 export interface CarSearch {
@@ -88,6 +88,11 @@ export function fetchQuote(request: QuoteRequest): Promise<Quote> {
     pickup: request.pickupAt,
     return_by: request.returnAt,
   });
+}
+
+// The country, currency and time zone. Needed before anything can show.
+export function fetchRegion(): Promise<Region> {
+  return sharedRequest("site_region", 0, () => callSite<Region>("site_region"));
 }
 
 export function fetchRentalTerms(): Promise<RentalTerms> {

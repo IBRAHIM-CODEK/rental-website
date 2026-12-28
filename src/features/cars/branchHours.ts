@@ -2,7 +2,9 @@
 // Opening hours in words: "Mon–Fri 8:00 am – 6:00 pm".
 // ---------------------------------------------------------------------
 import dayjs from "dayjs";
-import { BUSINESS_TIME_ZONE } from "@/lib/sydneyTime";
+// Also sets up dayjs's time zones.
+import "@/lib/businessTime";
+import { getRegion } from "@/lib/region";
 import type { BranchDay } from "@/types/site";
 
 // weekday 1 = Monday ... 7 = Sunday (the database's numbering).
@@ -45,23 +47,23 @@ export function hoursByDay(days: BranchDay[]): HoursLine[] {
   return lines;
 }
 
-// Today's weekday in Sydney, in the database's numbering. (dayjs counts
+// Today's weekday at the business, in the database's numbering. (dayjs counts
 // Sunday as 0; the database counts Monday 1 ... Sunday 7.)
-export function sydneyWeekday(now: Date = new Date()): number {
-  const day = dayjs(now).tz(BUSINESS_TIME_ZONE).day();
+export function businessWeekday(now: Date = new Date()): number {
+  const day = dayjs(now).tz(getRegion().time_zone).day();
   if (day === 0) {
     return 7;
   }
   return day;
 }
 
-// Is the branch open at this moment (Sydney time)? A branch with no
+// Is the branch open at this moment (in the business's time)? A branch with no
 // hours set counts as closed, so the website never claims more than the
 // branch has told us. Times are "HH:MM", so they compare as text.
 export function isOpenNow(days: BranchDay[], now: Date = new Date()): boolean {
-  const sydney = dayjs(now).tz(BUSINESS_TIME_ZONE);
-  const weekday = sydneyWeekday(now);
-  const time = sydney.format("HH:mm");
+  const local = dayjs(now).tz(getRegion().time_zone);
+  const weekday = businessWeekday(now);
+  const time = local.format("HH:mm");
   const today = days.find((day) => day.weekday === weekday);
   if (today === undefined || today.opens_at === null || today.closes_at === null) {
     return false;

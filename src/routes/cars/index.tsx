@@ -27,15 +27,16 @@ import { usePageEntrance } from "@/lib/usePageEntrance";
 import { CarSearchBar } from "@/features/cars/CarSearchBar";
 import {
   CATEGORY_CHOICES,
-  PRICE_CHOICES,
+  priceChoices,
   SEAT_CHOICES,
   TRANSMISSION_CHOICES,
 } from "@/features/cars/carOptions";
-import { formatSydney } from "@/lib/sydneyTime";
+import { formatBusinessTime } from "@/lib/businessTime";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch, clearCarSearch, searchCars } from "@/store/slices/carSearchSlice";
 import type { CarSearch } from "@/services/catalogService";
 import type { CarCategory } from "@/types/site";
+import { localTimeName } from "@/lib/region";
 
 export const Route = createFileRoute("/cars/")({
   head: () => pageTitle("Find a car"),
@@ -102,7 +103,7 @@ function CarsPage() {
   const hasTimes = filters.pickupAt !== "" && filters.returnAt !== "";
   let description = "Every car on the website. Pick your times to see only the free ones.";
   if (hasTimes) {
-    description = `Free from ${formatSydney(filters.pickupAt)} to ${formatSydney(filters.returnAt)} (Sydney time).`;
+    description = `Free from ${formatBusinessTime(filters.pickupAt)} to ${formatBusinessTime(filters.returnAt)} (${localTimeName()}).`;
   }
 
   // The search and filters rise in after the title when the page opens. The
@@ -169,7 +170,7 @@ function CarsPage() {
         <FilterSelect
           label="Price per day"
           value={toText(filters.maxDailyRate)}
-          options={PRICE_CHOICES}
+          options={priceChoices()}
           icon={<TagIcon aria-hidden="true" strokeWidth={1.5} className="size-5! text-sky-300" />}
           onChange={(value) => change({ maxDailyRate: toNumberOrNull(value) })}
         />

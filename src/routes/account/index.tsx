@@ -19,7 +19,7 @@ import { CarPhoto } from "@/features/cars/CarPhoto";
 import { carName } from "@/features/cars/carOptions";
 import { useLoad } from "@/lib/useLoad";
 import { reveal, sweepIn, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { formatSydney, isoToSydneyDay, sydneyToday } from "@/lib/sydneyTime";
+import { formatBusinessTime, isoToBusinessDay, businessToday } from "@/lib/businessTime";
 import { fetchMyBookings } from "@/services/bookingsService";
 import { useAppSelector } from "@/store/hooks";
 import type { BookingSummary } from "@/types/site";
@@ -178,12 +178,12 @@ function NextRental({ bookings }: { bookings: BookingSummary[] | null }) {
         <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
           <div>
             <dt className="text-foreground/65">Pickup</dt>
-            <dd>{formatSydney(next.pickup_at)}</dd>
+            <dd>{formatBusinessTime(next.pickup_at)}</dd>
             <dd>{next.pickup_branch.name}</dd>
           </div>
           <div>
             <dt className="text-foreground/65">Return</dt>
-            <dd>{formatSydney(next.return_at)}</dd>
+            <dd>{formatBusinessTime(next.return_at)}</dd>
             <dd>{next.return_branch.name}</dd>
           </div>
         </dl>
@@ -208,13 +208,13 @@ function NextRental({ bookings }: { bookings: BookingSummary[] | null }) {
   );
 }
 
-// "Toyota RAV4 in 3 days", counted in Sydney days.
+// "Toyota RAV4 in 3 days", counted in days at the business.
 function nextRentalTitle(booking: BookingSummary): string {
   const name = `${booking.car.make} ${booking.car.model}`;
   if (booking.status === "active") {
     return `You have the ${name}`;
   }
-  const days = dayjs(isoToSydneyDay(booking.pickup_at)).diff(dayjs(sydneyToday()), "day");
+  const days = dayjs(isoToBusinessDay(booking.pickup_at)).diff(dayjs(businessToday()), "day");
   if (days < 0) {
     return name;
   }

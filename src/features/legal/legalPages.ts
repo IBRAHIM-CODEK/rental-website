@@ -50,6 +50,6 @@ export const LEGAL_PAGES: LegalPageLink[] = [
   {
     to: "/legal/compliance",
     title: "Compliance",
-    summary: "The Australian laws and standards we follow, and how the website keeps to them.",
+    summary: "The laws and standards we follow, and how the website keeps to them.",
   },
 ];

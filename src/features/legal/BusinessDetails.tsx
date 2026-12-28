@@ -5,6 +5,7 @@
 // page still says to use the Help page.
 // ---------------------------------------------------------------------
 import { useRentalTerms } from "@/features/cars/useCatalog";
+import { getRegion } from "@/lib/region";
 
 export function BusinessDetails() {
   const { terms, status } = useRentalTerms();
@@ -23,10 +24,17 @@ export function BusinessDetails() {
   return (
     <address className="flex flex-col gap-1 not-italic">
       <span className="font-semibold">{terms.business_name}</span>
-      {terms.business_abn !== null && <span>ABN {formatAbn(terms.business_abn)}</span>}
+      {terms.business_tax_number !== null && (
+        <span>
+          {getRegion().tax_number_label} {terms.business_tax_number}
+        </span>
+      )}
       {terms.business_address !== null && <span>{terms.business_address}</span>}
       {terms.business_phone !== null && (
-        <a href={`tel:${terms.business_phone.replace(/\s/g, "")}`} className="underline underline-offset-4">
+        <a
+          href={`tel:${terms.business_phone.replace(/\s/g, "")}`}
+          className="underline underline-offset-4"
+        >
           {terms.business_phone}
         </a>
       )}
@@ -60,13 +68,4 @@ export function BusinessName() {
     return <>Flux</>;
   }
   return <>{terms.business_name}</>;
-}
-
-// "51824753556" -> "51 824 753 556", the usual way an ABN is written.
-function formatAbn(abn: string): string {
-  const digits = abn.replace(/\D/g, "");
-  if (digits.length !== 11) {
-    return abn;
-  }
-  return `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
 }

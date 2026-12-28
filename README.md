@@ -54,10 +54,10 @@ checks who is calling and what they may do, so the rules live in one
 place: the admin panel repository's migration
 `supabase/migrations/20261226000100_customer_website.sql`.
 
-| Who | Can call |
-| --- | --- |
-| Anyone | `site_branches`, `site_cars`, `site_car`, `site_quote`, `site_rental_terms` |
-| Signed-in customers | everything else (`site_my_profile`, `site_book_car`, ...) |
+| Who                 | Can call                                                                    |
+| ------------------- | --------------------------------------------------------------------------- |
+| Anyone              | `site_branches`, `site_cars`, `site_car`, `site_quote`, `site_rental_terms` |
+| Signed-in customers | everything else (`site_my_profile`, `site_book_car`, ...)                   |
 
 Errors from those functions are already written for customers. Some also
 carry a short code (for example `account_on_hold`) so a page can react;
@@ -92,7 +92,7 @@ src/
   services/      the calls to the site_* functions
   store/         Redux: who is signed in, the car search
   components/    ui/ (shadcn), shared/ pieces, layout/ (header, footer)
-  lib/           small helpers (Sydney time, money, errors)
+  lib/           small helpers (business time and region, money, errors)
   types/site.ts  what the site_* functions send back
 ```
 

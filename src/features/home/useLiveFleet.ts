@@ -3,7 +3,7 @@
 // again every minute while the page is on screen:
 //   * cars free to pick up in the next hour (no booking in the way),
 //   * how many branches are open right now, out of all open branches
-//     (each branch's opening hours from the admin panel, Sydney time),
+//     (each branch's opening hours from the admin panel, in its own time zone),
 //   * how many cities have a branch,
 //   * the lowest daily rate among the cars free right now.
 // If a check fails, the last numbers stay on screen.

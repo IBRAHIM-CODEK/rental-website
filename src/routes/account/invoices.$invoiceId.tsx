@@ -19,7 +19,8 @@ export const Route = createFileRoute("/account/invoices/$invoiceId")({
     }
     return invoice;
   },
-  head: ({ loaderData }) => pageTitle(loaderData ? `Invoice ${loaderData.invoice_number}` : "Invoice"),
+  head: ({ loaderData }) =>
+    pageTitle(loaderData ? `Invoice ${loaderData.invoice_number}` : "Invoice"),
   component: InvoicePage,
   pendingComponent: () => <Skeleton className="h-[40rem] rounded-2xl" />,
   notFoundComponent: () => <p className="py-20 text-center">Invoice not found.</p>,
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/account/invoices/$invoiceId")({
 function InvoicePage() {
   const invoice = Route.useLoaderData();
   const balance = invoice.total - invoice.amount_paid;
+  // A business that charges no tax issues plain invoices.
+  const taxed = invoice.tax_rate > 0;
 
   return (
     <>
@@ -35,7 +38,9 @@ function InvoicePage() {
         <Button
           variant="ghost"
           size="sm"
-          render={<Link to="/account/bookings/$bookingId" params={{ bookingId: invoice.booking_id }} />}
+          render={
+            <Link to="/account/bookings/$bookingId" params={{ bookingId: invoice.booking_id }} />
+          }
           nativeButton={false}
         >
           <ArrowLeftIcon data-icon="inline-start" />
@@ -55,11 +60,19 @@ function InvoicePage() {
               <img src="/favicon.png" alt="" className="size-8 rounded-md bg-zinc-900 p-1" />
               <span className="text-lg font-semibold">{invoice.business_name}</span>
             </div>
-            <p className="text-zinc-600">ABN {invoice.business_abn}</p>
-            {invoice.business_address !== null && <p className="text-zinc-600">{invoice.business_address}</p>}
+            {invoice.business_tax_number !== null && (
+              <p className="text-zinc-600">
+                {invoice.tax_number_label} {invoice.business_tax_number}
+              </p>
+            )}
+            {invoice.business_address !== null && (
+              <p className="text-zinc-600">{invoice.business_address}</p>
+            )}
           </div>
           <div className="flex flex-col gap-1 text-right">
-            <h1 className="text-2xl font-semibold tracking-tight">Tax invoice</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {taxed ? "Tax invoice" : "Invoice"}
+            </h1>
             <p>{invoice.invoice_number}</p>
             <p className="text-zinc-600">Issued {formatDate(invoice.issued_at)}</p>
             <p className="text-zinc-600">Booking {invoice.booking_number}</p>
@@ -69,7 +82,8 @@ function InvoicePage() {
         {invoice.status === "void" && (
           <p className="mt-6 rounded-lg border border-red-300 bg-red-50 p-3 font-medium text-red-700">
             VOID{invoice.voided_at !== null && <> since {formatDateTime(invoice.voided_at)}</>}
-            {invoice.void_reason !== null && <>: {invoice.void_reason}</>}. This invoice no longer applies.
+            {invoice.void_reason !== null && <>: {invoice.void_reason}</>}. This invoice no longer
+            applies.
           </p>
         )}
 
@@ -90,7 +104,9 @@ function InvoicePage() {
             {invoice.lines.map((line, index) => (
               <tr key={`${line.description}-${index}`} className="border-b border-zinc-100">
                 <td className="py-2 pr-4">{line.description}</td>
-                <td className="py-2 text-right">{formatMoney(line.amount)}</td>
+                <td className="py-2 text-right">
+                  {formatMoney(line.amount, invoice.currency_code)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -98,24 +114,30 @@ function InvoicePage() {
 
         <dl className="mt-6 ml-auto flex w-full max-w-xs flex-col gap-1.5">
           <div className="flex justify-between font-semibold">
-            <dt>Total (GST included)</dt>
-            <dd>{formatMoney(invoice.total)}</dd>
+            <dt>Total{taxed && ` (${invoice.tax_name} included)`}</dt>
+            <dd>{formatMoney(invoice.total, invoice.currency_code)}</dd>
           </div>
-          <div className="flex justify-between text-zinc-600">
-            <dt>GST ({invoice.gst_rate}%)</dt>
-            <dd>{formatMoney(invoice.gst_amount)}</dd>
-          </div>
+          {taxed && (
+            <div className="flex justify-between text-zinc-600">
+              <dt>
+                {invoice.tax_name} ({invoice.tax_rate}%)
+              </dt>
+              <dd>{formatMoney(invoice.tax_amount, invoice.currency_code)}</dd>
+            </div>
+          )}
           <div className="flex justify-between text-zinc-600">
             <dt>Paid</dt>
-            <dd>{formatMoney(invoice.amount_paid)}</dd>
+            <dd>{formatMoney(invoice.amount_paid, invoice.currency_code)}</dd>
           </div>
           <div className="flex justify-between border-t border-zinc-300 pt-1.5 font-semibold">
             <dt>Balance</dt>
-            <dd>{formatMoney(Math.max(balance, 0))}</dd>
+            <dd>{formatMoney(Math.max(balance, 0), invoice.currency_code)}</dd>
           </div>
         </dl>
 
-        <p className="mt-10 text-xs text-zinc-500">Thank you for renting with {invoice.business_name}.</p>
+        <p className="mt-10 text-xs text-zinc-500">
+          Thank you for renting with {invoice.business_name}.
+        </p>
       </article>
     </>
   );

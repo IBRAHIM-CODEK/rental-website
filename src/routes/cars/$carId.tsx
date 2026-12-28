@@ -36,11 +36,12 @@ import { TripPicker } from "@/features/cars/TripPicker";
 import { useBranches } from "@/features/cars/useCatalog";
 import { formatLabel, formatMoney } from "@/lib/format";
 import { gsap, SWEEP_CLOSED, SWEEP_OPEN, useGSAP, whenMotionAllowed } from "@/lib/motion";
-import { firstFreeTimes } from "@/lib/sydneyTime";
+import { firstFreeTimes } from "@/lib/businessTime";
 import { fetchBranches, fetchCar } from "@/services/catalogService";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { changeCarSearch } from "@/store/slices/carSearchSlice";
 import type { BranchDay, CarDetails } from "@/types/site";
+import { chargesTax, getRegion, localTimeName } from "@/lib/region";
 
 export const Route = createFileRoute("/cars/$carId")({
   loader: async ({ params }) => {
@@ -154,7 +155,7 @@ function CarPage() {
               <span className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 {formatMoney(car.daily_rate)}
               </span>{" "}
-              a day, GST included
+              a day{chargesTax() && `, ${getRegion().tax_name} included`}
             </p>
           </div>
         </div>
@@ -171,7 +172,7 @@ function CarPage() {
                 When it's free
               </h2>
               <p className="text-foreground/75">
-                Pick times outside the booked days. All times are Sydney time.
+                Pick times outside the booked days. All times are {localTimeName()}.
               </p>
             </div>
             <BookedDays booked={car.booked} />
@@ -332,7 +333,9 @@ function PriceBox({ car, hours }: { car: CarDetails; hours: BranchDay[] }) {
     <Card>
       <CardHeader>
         <CardTitle>Your rental</CardTitle>
-        <CardDescription>Pick up at {car.branch.name}. Times are Sydney time.</CardDescription>
+        <CardDescription>
+          Pick up at {car.branch.name}. Times are {localTimeName()}.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
