@@ -1,13 +1,15 @@
 // ---------------------------------------------------------------------
 // Messages from Flux: notices sent to every customer, or to this
-// customer alone, from the admin panel's Notifications page. Opening
-// this page marks them all as read.
+// customer alone, from the admin panel's Notifications page, and the
+// messages sent when staff confirm or cancel a booking (those link to
+// the booking). Opening this page marks them all as read.
 // ---------------------------------------------------------------------
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { pageTitle } from "@/lib/pageTitle";
-import { MailIcon } from "lucide-react";
+import { ArrowRightIcon, MailIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { ErrorPanel } from "@/components/shared/ErrorPanel";
@@ -60,7 +62,7 @@ function InboxPage() {
 
   return (
     <>
-      <PageTitle title="Messages" description="News and notices from Flux." />
+      <PageTitle title="Messages" description="Updates on your bookings, and news from Flux." />
       <MessageList messages={messages} loadError={loadError} onRetry={() => setAttempt(attempt + 1)} />
     </>
   );
@@ -103,8 +105,24 @@ function MessageList({ messages, loadError, onRetry }: MessageListProps) {
             </CardTitle>
             <CardDescription>{formatDateTime(message.sent_at)}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col items-start gap-4">
             <p className="text-sm whitespace-pre-line">{message.body}</p>
+            {message.booking_id && (
+              <Button
+                variant="outline"
+                size="sm"
+                render={
+                  <Link
+                    to="/account/bookings/$bookingId"
+                    params={{ bookingId: message.booking_id }}
+                  />
+                }
+                nativeButton={false}
+              >
+                View booking
+                <ArrowRightIcon data-icon="inline-end" />
+              </Button>
+            )}
           </CardContent>
         </Card>
       ))}

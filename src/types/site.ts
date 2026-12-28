@@ -379,6 +379,9 @@ export interface InboxMessage {
   body: string;
   sent_at: string;
   is_new: boolean;
+  // The booking the message is about. null for other messages, and
+  // missing until the admin panel's booking_messages migration is applied.
+  booking_id?: string | null;
 }
 
 // site_my_fines()
